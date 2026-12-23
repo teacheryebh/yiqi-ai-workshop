@@ -429,9 +429,8 @@
     padding:56px 32px;text-align:center;box-shadow:var(--shadow);
   }
   .live-empty .qr{
-    width:120px;height:120px;margin:0 auto 18px;border-radius:2px;
-    background:repeating-conic-gradient(var(--ink) 0% 25%, #fffdf6 0% 50%) 0 0/24px 24px;
-    border:6px solid #fffdf6;box-shadow:var(--shadow);
+    width:132px;height:132px;margin:0 auto 18px;border-radius:2px;
+    background:#fffdf6;border:6px solid #fffdf6;box-shadow:var(--shadow);
   }
   .live-empty h3{font-family:var(--font-kai);font-size:18px;letter-spacing:.01em;margin-bottom:8px;font-weight:600}
   .live-empty p{color:var(--ink-soft);font-size:14px}
@@ -823,7 +822,7 @@
         <div class="q-grid" id="liveWallGrid" style="margin-bottom:36px"></div>
       </div>
       <div class="live-empty">
-        <div class="qr" title="示意图：现场提问二维码"></div>
+        <canvas class="qr" id="liveQr" title="现场提问二维码"></canvas>
         <h3>现场收集问题 · 扫码即上墙</h3>
         <p>每期现场开启。手机扫码填写你的问题，主持人审核后实时投屏上墙。</p>
         <div class="live-strip">
@@ -1279,6 +1278,7 @@
   </div>
 </div>
 
+<script src="board/vendor/qrcode.js"></script>
 <script>
   /* 渐进增强标记：仅 JS 可用时才启用 reveal 初始隐藏，防 JS 失败白屏 */
   document.documentElement.classList.add('js');
@@ -1556,6 +1556,44 @@
     document.addEventListener('keydown', function(e){
       if (e.key === 'Escape' && modal.classList.contains('open')) closePreview();
     });
+  })();
+
+  /* ===== 现场收集问题：真二维码（问题收集表公开页），本地生成不依赖外部服务 =====
+     画法与互动白板分享弹层同款：微圆角模块 + 同心圆角定位角，ECC H 容错最高 */
+  (function(){
+    var LIVE_QR_URL = 'https://workbuddy.link/p/6EXuUXZEp9J6uyWKNPxo4d';
+    var cv = document.getElementById('liveQr');
+    if (!cv || typeof qrcode !== 'function') return;
+    try {
+      var qr = qrcode(0, 'H');
+      qr.addData(LIVE_QR_URL);
+      qr.make();
+      var n = qr.getModuleCount(), quiet = 4, size = 420, scale = size / (n + quiet * 2);
+      cv.width = size; cv.height = size;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, size, size);
+      var isFinder = function(r, c){ return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); };
+      var finder = function(fr, fc){
+        var x = (fc + quiet) * scale, y = (fr + quiet) * scale, u = scale;
+        var b = function(k, rad, fill){
+          var off = (7 - k) / 2 * u;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x + off, y + off, k * u, k * u, rad);
+          else ctx.rect(x + off, y + off, k * u, k * u);
+          ctx.fillStyle = fill; ctx.fill();
+        };
+        b(7, u * 1.25, '#221e19'); b(5, u * 0.9, '#fffdf6'); b(3, u * 0.55, '#221e19');
+      };
+      finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+      var r = scale * 0.3;
+      for (var row = 0; row < n; row++) for (var col = 0; col < n; col++) {
+        if (!qr.isDark(row, col) || isFinder(row, col)) continue;
+        var x = (col + quiet) * scale, y = (row + quiet) * scale;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, scale, scale, r); else ctx.rect(x, y, scale, scale);
+        ctx.fillStyle = '#221e19'; ctx.fill();
+      }
+    } catch (e) { /* 生成失败时静默，占位样式不再存在，留白即可 */ }
   })();
 </script>
 
