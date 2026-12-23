@@ -7,12 +7,9 @@
 | | |
 |---|---|
 | <img src="docs/screenshots/home-hero.png" width="430"> 主站首页：教研纸面设计语言，logo「组装」动画 | <img src="docs/screenshots/home-timeline.png" width="430"> 系列研训档案：往期活动安排/照片/通讯弹层归档 |
-| <img src="docs/screenshots/teacher-home.png" width="430"> 讲师端：课程与互动管理 
-| <img src="docs/screenshots/board-notes.png" width="430"> 大屏白板：便签墙（无限画布 · 围绕中心词聚拢） |
-| <img src="docs/screenshots/board-dart.png" width="430"> 扔飞镖：随机命中一张便签 = 抽签发言 
-| <img src="docs/screenshots/board-share-qr.png" width="430"> 一键下发：二维码 + 互动码 + 访客链接（手机直接扫） |
-| <img src="docs/screenshots/student-mobile.png" width="430"> 访客端（手机）：选色选形贴便签，无需注册 
-| <img src="docs/screenshots/review-workbench.png" width="430"> 审核工作台：提交实时汇入，主持人点「通过」即上墙 |
+| <img src="docs/screenshots/teacher-home.png" width="430"> 讲师端：课程与互动管理 | <img src="docs/screenshots/board-notes.png" width="430"> 大屏白板：便签墙（无限画布 · 围绕中心词聚拢） |
+| <img src="docs/screenshots/board-dart.png" width="430"> 扔飞镖：随机命中一张便签 = 抽签发言 | <img src="docs/screenshots/board-share-qr.png" width="430"> 一键下发：二维码 + 互动码 + 访客链接（手机直接扫） |
+| <img src="docs/screenshots/student-mobile.png" width="430"> 访客端（手机）：选色选形贴便签，无需注册 | <img src="docs/screenshots/review-workbench.png" width="430"> 审核工作台：提交实时汇入，主持人点「通过」即上墙 |
 
 ## 结构
 
