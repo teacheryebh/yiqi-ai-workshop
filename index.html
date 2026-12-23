@@ -639,8 +639,8 @@
       <li><a href="#resources">资源库</a></li>
     </ul>
     <div class="nav-right">
-      <a class="btn btn-ghost btn-sm" href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提问</a>
-      <a class="btn btn-dark btn-sm" href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
+      <a class="btn btn-ghost btn-sm" href="https://workbuddy.link/p/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提问</a>
+      <a class="btn btn-dark btn-sm" href="https://workbuddy.link/p/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
     </div>
   </div>
 </nav>
@@ -817,6 +817,11 @@
     </div>
 
     <div class="tab-panel" id="panel-live">
+      <div id="liveWall" style="display:none">
+        <h3 style="margin:0 0 6px">已上墙问题 · 实时</h3>
+        <p style="font-size:13px;color:var(--ink-soft);margin:0 0 18px">以下问题经主持人审核通过，来自现场与线上收集。</p>
+        <div class="q-grid" id="liveWallGrid" style="margin-bottom:36px"></div>
+      </div>
       <div class="live-empty">
         <div class="qr" title="示意图：现场提问二维码"></div>
         <h3>现场收集问题 · 扫码即上墙</h3>
@@ -828,7 +833,7 @@
           <span class="chip chip-violet">自动生成问题清单</span>
         </div>
         <div class="hero-actions" style="justify-content:center;margin-top:26px;gap:12px">
-          <a class="btn btn-dark" href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" id="btn-question-form" target="_blank" rel="noopener">填写问题收集表</a>
+          <a class="btn btn-dark" href="https://workbuddy.link/p/6EXuUXZEp9J6uyWKNPxo4d" id="btn-question-form" target="_blank" rel="noopener">填写问题收集表</a>
           <a class="btn btn-ghost" href="https://workbuddy.link/p/dBeLEGIJTNsXmSq5hR88Pz" target="_blank" rel="noopener">查看已上墙问题 →</a>
         </div>
       </div>
@@ -883,103 +888,23 @@
       <button class="filter">评价流程卡</button>
       <button class="filter">场景清单</button>
       <button class="filter">skill 沉淀</button>
-      <button class="filter">规范初稿</button>
+      <button class="filter">学生AI规范</button>
+      <button class="filter">其他</button>
     </div>
 
-    <div class="w-grid">
-      <article class="w-card">
-        <div class="w-cover c1">提示词模板 · PROMPT</div>
+    <div class="w-grid" id="worksGrid">
+      <article class="w-card is-on">
+        <div class="w-cover c1">AWAITING · 等待首件</div>
         <div class="w-body">
           <div class="q-meta">
-            <span class="chip chip-blue">提示词模板</span>
-            <span class="chip chip-gray">数学</span>
+            <span class="chip chip-gray">橱窗与审核台实时同步</span>
           </div>
-          <h3>分层作业生成提示词框架</h3>
-          <p>教师定目标 → AI 填题 → 组内核对。含 A/B/C 三层难度变量与教材版本约束段。</p>
+          <h3>还没有已上架的成果</h3>
+          <p>老师们的提交经主持人审核通过后，会自动出现在这里——不用改版、不用重新上线。</p>
         </div>
         <div class="w-foot">
-          <span class="author">数学组 · 陈诗婷</span>
-          <span>▲ 12 · 预览 →</span>
-        </div>
-      </article>
-
-      <article class="w-card">
-        <div class="w-cover c2">评价流程卡 · FLOW</div>
-        <div class="w-body">
-          <div class="q-meta">
-            <span class="chip chip-green">评价流程卡</span>
-            <span class="chip chip-gray">科学</span>
-          </div>
-          <h3>拍照上传—AI 初评—教师复核 轻量流程</h3>
-          <p>回应 11 人次评价诉求。含探究记录单评改提示词与"可用/慎用"边界说明。</p>
-        </div>
-        <div class="w-foot">
-          <span class="author">科学组 · 王可尔</span>
-          <span>▲ 9 · 预览 →</span>
-        </div>
-      </article>
-
-      <article class="w-card">
-        <div class="w-cover c3">场景清单 · GUIDE</div>
-        <div class="w-body">
-          <div class="q-meta">
-            <span class="chip chip-orange">场景清单</span>
-            <span class="chip chip-gray">全员共识</span>
-          </div>
-          <h3>AI 应用"可用、慎用、不用"场景清单</h3>
-          <p>破冰研讨共识性产出。回应"炫工具""过度依赖"担忧，学校可直接用作校本公约底稿。</p>
-        </div>
-        <div class="w-foot">
-          <span class="author">全体 · 破冰共识</span>
-          <span>▲ 15 · 预览 →</span>
-        </div>
-      </article>
-
-      <article class="w-card">
-        <div class="w-cover c4">提示词模板 · PROMPT</div>
-        <div class="w-body">
-          <div class="q-meta">
-            <span class="chip chip-violet">提示词模板</span>
-            <span class="chip chip-gray">语文</span>
-          </div>
-          <h3>习作评改 + 命题组卷双模板</h3>
-          <p>评语去同质化：绑定单元习作目标与本班学情卡。命题模板含双向细目表对齐段。</p>
-        </div>
-        <div class="w-foot">
-          <span class="author">语文组 · 沈倩莹</span>
-          <span>▲ 11 · 预览 →</span>
-        </div>
-      </article>
-
-      <article class="w-card">
-        <div class="w-cover c5">skill 沉淀 · SKILL</div>
-        <div class="w-body">
-          <div class="q-meta">
-            <span class="chip chip-blue">skill 沉淀</span>
-            <span class="chip chip-gray">信息科技</span>
-          </div>
-          <h3>个人 skill 沉淀模板 + 校本推广方案</h3>
-          <p>回应技术骨干"从自己用到教别人用"诉求，含二次培训 30 分钟微课结构。</p>
-        </div>
-        <div class="w-foot">
-          <span class="author">信息科技组 · 邬妤婷</span>
-          <span>▲ 8 · 预览 →</span>
-        </div>
-      </article>
-
-      <article class="w-card">
-        <div class="w-cover c6">规范初稿 · POLICY</div>
-        <div class="w-body">
-          <div class="q-meta">
-            <span class="chip chip-orange">规范初稿</span>
-            <span class="chip chip-gray">区级指导</span>
-          </div>
-          <h3>学生 AI 使用规范与学术诚信引导策略</h3>
-          <p>回应 5 人次学生素养类问题。含课堂话术示例与作业署名约定，区级指导建议初稿。</p>
-        </div>
-        <div class="w-foot">
-          <span class="author">工作组 · 征求意见稿</span>
-          <span>▲ 7 · 预览 →</span>
+          <span class="author">提交入口在下方按钮</span>
+          <span>▲</span>
         </div>
       </article>
     </div>
@@ -987,7 +912,7 @@
     <div style="margin-top:36px;text-align:center">
       <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px">黑客松产出 + 日常教研沉淀，扫码填写成果收集表，审核后上架橱窗，文件同步入 ima 知识库。</p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-        <a class="btn btn-dark" href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" id="btn-work-form" target="_blank" rel="noopener">提交我的成果</a>
+        <a class="btn btn-dark" href="https://workbuddy.link/p/JJg3qpqqKNSqgW4fuumQ5I" id="btn-work-form" target="_blank" rel="noopener">提交我的成果</a>
         <a class="btn btn-ghost" href="https://workbuddy.link/p/dBeLEGIJTNsXmSq5hR88Pz" target="_blank" rel="noopener">查看已上架成果 →</a>
       </div>
     </div>
@@ -1143,8 +1068,8 @@
         </div>
         <div class="foot-col">
           <h4>参与</h4>
-          <a href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提交问题</a>
-          <a href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
+          <a href="https://workbuddy.link/p/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提交问题</a>
+          <a href="https://workbuddy.link/p/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
           <a href="board/teacher.html?sharecode=NJHFSTIGYX">互动白板</a>
           <a href="#events">系列研训</a>
           <a href="#" id="admin-entry" style="font-size:12px;opacity:.55">审核入口</a>
@@ -1405,7 +1330,6 @@
   /* ===== 筛选页签：问题墙 / 成果展示（2026-12-23 之前是摆设，现在真正过滤卡片） ===== */
   document.querySelectorAll('.filter-row').forEach(function(row){
     var scope = row.closest('section') || document.body;
-    var cards = Array.prototype.slice.call(scope.querySelectorAll('.q-card, .w-card'));
     var cats = Array.prototype.slice.call(row.querySelectorAll('.filter')).map(function(b){
       return b.textContent.replace(/\s*\d+\s*$/, '').trim();
     });
@@ -1415,7 +1339,8 @@
       row.querySelectorAll('.filter').forEach(function(b){ b.classList.remove('active'); });
       btn.classList.add('active');
       var cat = btn.textContent.replace(/\s*\d+\s*$/, '').trim();
-      cards.forEach(function(card){
+      /* 每次点击重新收集卡片：橱窗卡片由数据桥动态渲染，不能只认首屏那批 */
+      Array.prototype.slice.call(scope.querySelectorAll('.q-card, .w-card')).forEach(function(card){
         /* 卡片类目取 q-meta 里第一个非灰色 chip（灰色的是人数/学科角标） */
         var chipEl = card.querySelector('.q-meta .chip:not(.chip-gray)');
         var c = chipEl ? chipEl.textContent.trim() : '';
@@ -1481,6 +1406,65 @@
     var inp=document.getElementById('gate-code');
     if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
   })();
+  /* ===== 实时数据桥：拉取「已上墙」条目，渲染进成果橱窗与现场问题区 =====
+     数据由站内 /api/wall.json 提供（server.js 代理审核工作台，只输出已通过条目）；
+   本地 file:// 打开或接口不可用时保持等待卡片，不影响页面其他功能 */
+  (function(){
+    function esc(s){ s=(s==null?'':String(s));
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function one(html){ var d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+    var EN={'提示词模板':'PROMPT','评价流程卡':'FLOW','场景清单':'GUIDE',
+            'skill 沉淀':'SKILL','学生AI规范':'POLICY','其他':'MORE'};
+    var COVERS=['c1','c2','c3','c4','c5','c6'];
+    var CHIP=['chip-blue','chip-green','chip-orange','chip-violet'];
+
+    function workCard(w,i){
+      var type=esc(w.type||'其他');
+      return one('<article class="w-card is-on">'
+        +'<div class="w-cover '+COVERS[i%COVERS.length]+'">'+(w.type?esc(w.type):'成果')+' · '+(EN[w.type]||'WORK')+'</div>'
+        +'<div class="w-body"><div class="q-meta">'
+        +'<span class="chip chip-blue">'+type+'</span>'
+        +(w.subject?'<span class="chip chip-gray">'+esc(w.subject)+'</span>':'')
+        +'</div><h3>'+esc(w.title)+'</h3><p>'+esc(w.summary||'')+'</p></div>'
+        +'<div class="w-foot"><span class="author">'+esc(w.who||'匿名')+'</span>'
+        +(w.link?'<span><a href="'+esc(w.link)+'" target="_blank" rel="noopener">资源 →</a></span>'
+                :'<span>▲ 已上墙</span>')
+        +'</div></article>');
+    }
+    function qCard(q,i){
+      return one('<article class="q-card is-on"><div class="q-meta">'
+        +(q.cat?'<span class="chip '+CHIP[i%CHIP.length]+'">'+esc(q.cat)+'</span>':'')
+        +(q.subject?'<span class="chip chip-gray">'+esc(q.subject)+'</span>':'')
+        +'</div><h3>'+esc(q.title)+'</h3>'
+        +(q.detail?'<p class="quote">“'+esc(q.detail)+'”</p>':'')
+        +'<div class="q-foot"><span>'+esc(q.who||'匿名')+'</span><span class="like">▲ 已上墙</span></div></article>');
+    }
+    function render(payload){
+      var works=(payload&&payload.works)||[], questions=(payload&&payload.questions)||[];
+      var grid=document.getElementById('worksGrid');
+      if(grid && works.length){
+        grid.textContent='';
+        works.forEach(function(w,i){ grid.appendChild(workCard(w,i)); });
+      }
+      if(questions.length){
+        var wall=document.getElementById('liveWall'), wg=document.getElementById('liveWallGrid');
+        if(wall && wg){
+          wall.style.display='block';
+          wg.textContent='';
+          questions.forEach(function(q,i){ wg.appendChild(qCard(q,i)); });
+        }
+      }
+    }
+    function load(){
+      fetch('/api/wall.json',{cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : Promise.reject(0); })
+        .then(render)
+        .catch(function(){ /* 本地 file:// 或接口异常：保持等待卡片 */ });
+    }
+    load();
+    setInterval(load, 90000); /* 服务端缓存 60s，前端 90s 轻刷新 */
+  })();
+
   /* ===== ima 知识库弹层 ===== */
   (function(){
     var modal = document.getElementById('imaModal');

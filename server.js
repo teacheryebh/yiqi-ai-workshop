@@ -11,6 +11,7 @@
  * ============================================================ */
 'use strict';
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -274,6 +275,86 @@ async function api(req, res, seg, query) {
   return fail(res, 'not found', 404);
 }
 
+/* ---------------- 首页橱窗实时聚合（代理审核工作台公开工具接口） ----------------
+ * 审核工作台的 tools/call 接口匿名可调但无 CORS 头，浏览器跨域拿不到；
+ * 由本服务器代理聚合，只输出「已通过（上墙）」的条目，原始提交不出站。
+ * 60 秒内存缓存，避免高频回源；接口失败返回空列表，前端回落到等待卡片。 */
+const WB_PAGE_ID = 'dBeLEGIJTNsXmSq5hR88Pz';
+const WB_CALL_PATH = '/space/api/page/share/workbench/tools/call';
+const TYPE_LABELS = { 'type-prompt': '提示词模板', 'type-flow': '评价流程卡', 'type-guide': '场景清单',
+  'type-skill': 'skill 沉淀', 'type-policy': '学生AI规范', 'type-other': '其他' };
+const SUBJ_LABELS = { 'subj-chinese': '语文', 'subj-math': '数学', 'subj-science': '科学',
+  'subj-it': '信息科技', 'subj-english': '英语', 'subj-art': '美术',
+  'subj-social': '社会（历史与社会）', 'subj-all': '跨学科/全员' };
+const label = (v) => { v = str(v).trim(); return TYPE_LABELS[v] || SUBJ_LABELS[v] || v; };
+const joinWho = (s, keys) => keys.map((k) => str(s[k]).trim()).filter(Boolean).join(' · ');
+
+function wbCall(name, args) {
+  return new Promise((resolve) => {
+    const payload = JSON.stringify({ pageId: WB_PAGE_ID, name: name, arguments: args || {} });
+    const req = https.request({
+      hostname: 'www.workbuddy.link', path: WB_CALL_PATH, method: 'POST', timeout: 9000,
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload),
+        'Referer': 'https://www.workbuddy.link/p/' + WB_PAGE_ID
+      }
+    }, (r) => {
+      let buf = '';
+      r.on('data', (c) => { buf += c; });
+      r.on('end', () => {
+        try {
+          const j = JSON.parse(buf);
+          const content = j && j.data && j.data.content;
+          const text = content && content[0] && content[0].text;
+          const parsed = text ? JSON.parse(text) : null;
+          resolve((parsed && parsed.rows) || []);
+        } catch (e) { resolve([]); }
+      });
+    });
+    req.on('error', () => resolve([]));
+    req.on('timeout', () => { req.destroy(); resolve([]); });
+    req.write(payload);
+    req.end();
+  });
+}
+
+let wallCache = { at: 0, data: null };
+async function wallHandler(res) {
+  const now = Date.now();
+  if (wallCache.data && now - wallCache.at < 60000) return json(res, wallCache.data);
+  const [questions_raw, works_raw, reviews] = await Promise.all([
+    wbCall('list_submissions', { source: 'question' }),
+    wbCall('list_submissions', { source: 'achieve' }),
+    wbCall('list_reviews', {})
+  ]);
+  const status = {};
+  const reviewOf = {};
+  (reviews || []).forEach((r) => {
+    const id = str(r['提交ID']);
+    if (id) { status[id] = str(r['状态']); reviewOf[id] = r; }
+  });
+  const works = (works_raw || [])
+    .filter((s) => status[s._id] === '通过')
+    .map((s) => ({
+      type: label(s['成果类型']), subject: label(s['学科']),
+      title: str(s['成果名称']).trim() || '（未填标题）',
+      summary: str(s['一句话简介']).trim(), link: str(s['资源链接']).trim(),
+      who: joinWho(s, ['作者', '学校', '所属小组']),
+      time: str((reviewOf[s._id] || {})['审核时间'])
+    }));
+  const questions = (questions_raw || [])
+    .filter((s) => status[s._id] === '通过')
+    .map((s) => ({
+      cat: label(s['问题类别']), subject: label(s['任教学科']),
+      title: str(s['问题标题']).trim() || '（未填标题）',
+      detail: str(s['问题详述']).trim(),
+      who: joinWho(s, ['姓名', '学校'])
+    }));
+  wallCache = { at: now, data: { works: works, questions: questions, updated_at: new Date().toISOString() } };
+  return json(res, wallCache.data);
+}
+
 /* ---------------- 静态文件（扩展名白名单） ---------------- */
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -315,6 +396,13 @@ const server = http.createServer((req, res) => {
   const seg = url.pathname.split('/').filter(Boolean).map((s) => {
     try { return decodeURIComponent(s); } catch (e) { return s; }
   });
+  if (seg[0] === 'api' && seg[1] === 'wall.json') {
+    wallHandler(res).catch((e) => {
+      console.error('[ty-api] wall 聚合失败：', e && e.message);
+      if (!res.headersSent) json(res, { works: [], questions: [], updated_at: null });
+    });
+    return;
+  }
   if (seg[0] === 'courses' || seg[0] === 'boards' || seg[0] === 'submissions') {
     api(req, res, seg, url.searchParams).catch((e) => {
       console.error('[ty-api]', e && e.message);
