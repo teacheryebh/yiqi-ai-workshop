@@ -1323,7 +1323,7 @@
       <button class="modal-close" data-gate-close aria-label="关闭">✕</button>
     </div>
     <div style="padding:6px 26px 28px">
-      <p style="font-size:13.5px;color:var(--ink-soft);line-height:1.7;margin:0 0 14px">输入审核码进入审核工作台，通过/驳回后条目即时上墙。</p>
+      <p style="font-size:13.5px;color:var(--ink-soft);line-height:1.7;margin:0 0 14px">输入审核码进入审核工作台，通过/驳回后条目即时上墙。<br><span style="font-size:12px;opacity:.8">需在已登录 WorkBuddy（主持人账号）的浏览器中打开，否则工作台无法识别审核身份。</span></p>
       <input id="gate-code" type="password" inputmode="numeric" autocomplete="off" placeholder="审核码"
         style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;letter-spacing:.2em;text-align:center;background:var(--card)">
       <p id="gate-err" style="display:none;font-size:12px;color:var(--accent);font-weight:700;margin:8px 0 0">审核码不对，再想想。</p>
@@ -1440,9 +1440,11 @@
   (function(){
     var modal = document.getElementById('gateModal');
     if (!modal) return;
-    /* 审核码只是入口屏障；真正的写权限在审核工作台里按登录账号校验（仅主持人可操作） */
+    /* 审核码只是入口屏障；真正的写权限在审核工作台里按登录账号校验（仅主持人可操作）
+       注意：必须跳资料库内页（space/d/…，带登录身份），不能跳 workbuddy.link 公开页——
+       公开页是匿名视图，右上角没有账户入口，会卡在「请先登录」却无处登录 */
     var REVIEW_CODE = 'yiqiai1225';
-    var WORKBENCH = 'https://workbuddy.link/p/dBeLEGIJTNsXmSq5hR88Pz#admin';
+    var WORKBENCH = 'https://www.workbuddy.cn/space/d/dBeLEGIJTNsXmSq5hR88Pz#admin';
     function openGate(){
       modal.classList.add('open');
       modal.setAttribute('aria-hidden','false');
