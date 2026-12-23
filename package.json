@@ -1,0 +1,9 @@
+{
+  "name": "yiqi-ai-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "一起AI工作坊网站（主站 + 互动白板 + 数据 API 一体化，零依赖 Node）",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

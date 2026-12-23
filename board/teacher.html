@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>一起AI · 互动白板</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cg%20transform%3D%22rotate%28-4%2032%2032%29%22%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2212%22%20fill%3D%22%23221e19%22%2F%3E%3Cpath%20d%3D%22M20%2045L32%2021l12%2024H20z%22%20fill%3D%22%23f7f2ea%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2239.2%22%20r%3D%224.6%22%20fill%3D%22%23bf3f1e%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%224.4%22%20fill%3D%22%23bf3f1e%22%2F%3E%3Crect%20x%3D%2247%22%20y%3D%2247%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%224%22%20fill%3D%22%23e6dcc6%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="icon" type="image/png" sizes="48x48" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css?v=20261223c">
+<style>
+  .course-grid{margin-top:24px}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .stat-line{display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .board-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .unit-card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:3px 3px 0 rgba(28,25,23,.08)}
+  .unit-card h3{font-size:16px;font-weight:900;margin-bottom:6px;line-height:1.45}
+  .unit-no{color:var(--ink-3);font-size:11px;font-weight:800;margin-bottom:8px;letter-spacing:.02em}
+  .mat-head{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:3px 3px 0 rgba(28,25,23,.08)}
+  .mat-ico{font-size:26px;flex-shrink:0}
+  .mat-title{font-weight:900;font-size:15px;line-height:1.5}
+  .mat-url{font-size:11.5px;color:var(--ink-3);word-break:break-all;margin-top:4px}
+  .mat-desc{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.7}
+  .open-mat{color:var(--accent-deep);font-weight:800;font-size:12.5px;white-space:nowrap;text-decoration:none;border:1.5px solid var(--accent);background:var(--accent-soft);padding:5px 12px;border-radius:999px;margin-left:auto}
+  .go-row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+  .toolbar-sticky{position:sticky;top:60px;z-index:20;background:rgba(247,242,234,.94);backdrop-filter:blur(10px);padding:10px 0 12px;border-bottom:1.5px dashed var(--line);margin-bottom:16px}
+  /* 分享弹层单列化：只留 二维码 + 互动码 + 访问链接（2026-12-23） */
+  .pub-wrap{justify-content:center}
+  .pub-left{width:100%;max-width:300px}
+  .toolbar-sticky .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .toolbar-sticky h2{font-size:18px;font-weight:900;line-height:1.35}
+  .part-row{border:2px solid var(--line-soft);border-radius:13px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .part-row .part-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:900;font-size:12.5px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:#fff}
+  .chips label.on{background:var(--accent-soft);border-color:var(--accent)}
+  .chips input{display:none}
+  .empty-hero{margin:6px 0 0}
+  .code-chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:900;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;box-shadow:2px 2px 0 rgba(28,25,23,.14);cursor:pointer;letter-spacing:.02em}
+  .code-chip b{font-size:17px;color:var(--accent-deep);font-family:'Montserrat',monospace;letter-spacing:.12em}
+  .code-chip:hover{background:var(--cream);transform:translate(-1px,-1px)}
+  .modal-close{position:absolute;right:14px;top:14px;border:none;background:transparent;font-size:18px;font-weight:900;cursor:pointer;color:var(--ink-3);z-index:10;line-height:1;padding:4px 7px;border-radius:6px}
+  .modal-close:hover{background:var(--accent-soft,#FBE7C9);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo" onclick="location.hash=''"><span class="mark-avatar"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g transform="rotate(-4 16 16)"><rect x="5" y="5" width="24" height="24" rx="6" fill="#221e19"/><path d="M10 22.5L16 10.5l6 12H10z" fill="#f7f2ea"/><circle cx="16" cy="19.6" r="2.3" fill="#bf3f1e"/></g><rect x="1" y="1" width="8.5" height="8.5" rx="2.2" fill="#bf3f1e"/><rect x="23.5" y="23.5" width="7.5" height="7.5" rx="2" fill="#e6dcc6"/></svg></span><span>一起AI<small>互动白板</small></span></div>
+  <a class="backchip" href="../index.html" style="text-decoration:none">← 返回工作坊站</a>
+  <div class="spacer"></div>
+  <span id="tb-right"></span>
+</div>
+
+<!-- ===== 首页 ===== -->
+<div id="view-home" style="display:none">
+  <div class="page">
+    <div class="hero">
+      <span class="deco ring" style="width:150px;height:150px;right:-40px;top:-50px;border:2px solid var(--line-soft)"></span>
+      <span class="deco circle" style="width:10px;height:10px;right:120px;bottom:30px;background:var(--accent)"></span>
+      <div class="float-note" style="--r:-4deg;right:56px;top:26px;background:#f6e7a1;color:#7a5300;animation-delay:.2s"><small>第 3 小组</small>我们想研究 AI 批改！</div>
+      <div class="hero-text">
+        <span class="hero-kicker">课堂互动设计</span>
+        <h1>让每个人的想法，<br><em>一起贴上墙</em></h1>
+        <p>随机点名 · 便签墙 · 选择题 · 填空题 · 词云 · 材料学习 —— 一键分享二维码，访客扫码即贴，结果实时汇聚，按课程自动沉淀。</p>
+      </div>
+    </div>
+    <div class="sec-head">
+      <div><div class="page-title">我的课程</div><div class="page-sub">一门课 = 一学期的一份线性课堂流程，所有互动都沉淀在这里</div></div>
+      <button class="btn btn-primary" onclick="App.newCourse()">＋ 新建课程</button>
+    </div>
+    <div id="course-grid" class="course-grid"></div>
+  </div>
+</div>
+
+<!-- ===== 课程详情 ===== -->
+<div id="view-course" style="display:none">
+  <div class="page page-narrow">
+    <div class="course-head">
+      <button class="backchip" onclick="location.hash=''">← 全部课程</button>
+      <button class="backchip" id="btn-del-course" onclick="App.delCourse()">🗑 删除本课</button>
+    </div>
+    <div style="margin-top:10px"><div class="page-title" id="course-title"></div>
+      <div class="page-sub" id="course-sub"></div></div>
+    <div class="sec-head" style="margin-top:20px">
+      <div class="page-title" style="font-size:17px">这节课的流程</div>
+      <button class="btn btn-primary btn-sm" onclick="App.openNewBoard()">🚀 发起课堂互动</button>
+    </div>
+    <div class="act-hint" id="act-hint" style="display:none">按住每行右侧的 <b>⠿</b> 上下拖动，就能调整课堂顺序</div>
+    <div id="act-list" class="act-list"></div>
+  </div>
+</div>
+
+<!-- ===== 互动大屏 ===== -->
+<div id="view-board" style="display:none">
+  <div class="page">
+    <div class="toolbar-sticky">
+      <div class="row1">
+        <button class="backchip" id="back-course" onclick="App.backToCourse()">← 本课</button>
+        <button class="backchip" onclick="location.hash=''">🏠 首页</button>
+        <h2 id="bt-title">-</h2>
+        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap" id="bt-actions"></div>
+      </div>
+    </div>
+    <div class="go-row">
+      <button class="btn btn-primary btn-sm" onclick="App.publish()">📱 下发二维码</button>
+      <span class="code-chip" id="bt-code" style="display:none" title="点击复制互动码"></span>
+      <span class="pill" id="bt-status"></span>
+      <span class="side-note" id="bt-live"></span>
+    </div>
+    <div id="board-body" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- ===== 新建课程弹窗 ===== -->
+<div id="m-course" class="mask" style="display:none">
+  <div class="modal" style="width:440px">
+    <h3><span class="m-ico">📚</span>新建课程</h3>
+    <div class="m-sub">课程是数据的归档单位。一学期一门课，所有互动都按顺序存在课下面。</div>
+    <div class="field"><label>课程名称</label><input id="c-name" placeholder="例如：AI+教育开放麦 · 第3期"></div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="App.hide('m-course')">取消</button><button class="btn btn-primary" onclick="App.saveCourse()">创建课程</button></div>
+  </div>
+</div>
+
+<!-- ===== 发起互动（两步） ===== -->
+<div id="m-board" class="mask" style="display:none">
+  <div class="modal" style="width:640px">
+    <h3><span class="m-ico">🚀</span>发起课堂互动</h3>
+    <div class="m-sub" id="mb-sub"></div>
+    <div id="mb-step1">
+      <div class="type-cards" id="mb-types"></div>
+      <div class="modal-foot" style="margin-top:16px">
+        <button class="btn btn-ghost" onclick="App.hide('m-board')">取消</button>
+        <button class="btn btn-primary" id="mb-next" onclick="App.boardStep(2)">下一步：填写内容 →</button>
+      </div>
+    </div>
+    <div id="mb-step2" style="display:none">
+      <div class="step-crumbs" style="cursor:pointer" onclick="App.boardStep(1)">← 重新选择形式</div>
+      <div class="field"><label>互动标题（可选）</label><input id="b-title" placeholder="例如：第 3 步 · 开放麦投票"></div>
+      <div id="b-config"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="App.hide('m-board')">取消</button>
+        <button class="btn btn-primary" onclick="App.createBoard()">✓ 确定，发布互动</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 下发二维码 ===== -->
+<div id="m-pub" class="mask" style="display:none">
+  <div class="modal" style="width:460px;position:relative">
+    <button type="button" class="modal-close" onclick="App.hide('m-pub')" title="关闭">✕</button>
+    <h3><span class="m-ico">📱</span>分享给访客</h3>
+    <div class="m-sub">投屏二维码，访客微信扫码即贴（无需注册）。</div>
+    <div class="pub-wrap">
+      <div class="pub-left">
+        <!-- ① 二维码 ← 主入口 -->
+        <div class="qr-box"><canvas id="qr-cv" width="420" height="420"></canvas></div>
+        <!-- ② 互动码 ← 与二维码同级主入口（原版样式：大号码 + 复制） -->
+        <div class="pub-code" id="pub-code" style="margin-top:12px">
+          <div class="pc-label">互动码</div>
+          <b id="pc-num" class="pc-num"></b>
+          <button class="btn btn-ghost btn-sm pc-copy" onclick="App.copyCode()">复制</button>
+          <div class="pc-hint">访客打开互动页，输入互动码也能进入</div>
+        </div>
+        <div class="qr-link" id="qr-link"></div>
+        <div class="qr-hint">微信扫码打开 · 或复制链接发给访客</div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="App.copyLink()">📋 复制链接</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js?v=20261223d"></script>
+<script src="config.local.js"></script>
+<script src="js/store.local.js?v=20261223c"></script>
+<script src="js/store.api.js?v=20261223c"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js?v=20261223e"></script>
+<script src="js/db.js?v=20261223c"></script>
+<script>
+/* ================= Teacher App ================= */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* 顶部模式徽标：让使用者一眼看出数据存在哪里 */
+function modeBadge() {
+  return TY.isLocal
+    ? '<span class="ver" title="数据保存在本机浏览器里，换设备或换浏览器就看不到了">本地模式</span>'
+    : '<span class="ver">云端同步</span>';
+}
+
+/* 随机点名 / 随机分组用到的小工具（纯函数，无副作用） */
+function shuffleArr(arr) {
+  const a = (arr || []).slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+/* 把名字平均分成 k 组：余数摊给前面的组，尽量均衡。
+ * 用它而不是「按 size 切块」，是为了不出现「1 人组」（切块法 7 人 3 人/组 → 3/3/1） */
+function splitIntoK(names, k) {
+  const n = (names || []).length;
+  if (!n) return [];
+  k = Math.max(1, Math.min(Math.round(k) || 1, n));
+  const base = Math.floor(n / k), rem = n % k;
+  const out = [];
+  let i = 0;
+  for (let g = 0; g < k; g++) {
+    const size = base + (g < rem ? 1 : 0);
+    out.push(names.slice(i, i + size));
+    i += size;
+  }
+  return out;
+}
+
+/* 飞镖插画（无靶盘）：银针头 + 金环镖筒 + 红橙蓝镖杆 + 暗红/红镖翼；水平绘制，CSS rotate(-45deg) 后镖尖朝左下 */
+/* 细长型飞镖（无靶盘）：细针 + 窄镖筒 + 细镖杆 + 薄镖翼 —— 贴合站点的轻快感，不喧宾夺主 */
+const DART_SVG = '<svg viewBox="0 0 260 56" width="112" height="24" aria-hidden="true">'
+  + '<polygon points="6,28 66,23.5 66,32.5" fill="#C7CCD3"/>'
+  + '<rect x="62" y="21" width="30" height="14" rx="4" fill="#D9B36A"/>'
+  + '<rect x="68" y="21" width="2.5" height="14" fill="#A8813F"/>'
+  + '<rect x="74" y="21" width="2.5" height="14" fill="#A8813F"/>'
+  + '<rect x="80" y="21" width="2.5" height="14" fill="#A8813F"/>'
+  + '<rect x="92" y="24" width="28" height="8" rx="2" fill="#E23D2E"/>'
+  + '<rect x="120" y="24" width="30" height="8" rx="2" fill="#F08A3C"/>'
+  + '<rect x="150" y="24" width="26" height="8" rx="2" fill="#2E6FD9"/>'
+  + '<rect x="176" y="24" width="10" height="8" rx="2" fill="#B32B22"/>'
+  + '<polygon points="182,26 218,8 225,13 192,28" fill="#5A1E1A"/>'
+  + '<polygon points="182,30 218,48 225,43 192,32" fill="#D9382F"/>'
+  + '</svg>';
+const App = {
+  ctx: {},            // { course, boards, board }
+  poll: null,
+  boardRows: [],
+  /* 随机点名的「临时状态」（抽中的人、分组结果、正在抽的动画）
+   * ⚠️ 必须放在这里而不是 DOM 里：大屏每 2.5s 轮询重绘一次整块 body，
+   *    DOM 里的东西会被冲掉。见 AGENTS.md「随机点名子系统」。 */
+  rc: null,
+
+  /* ---------- 基础 ---------- */
+  show(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.classList.contains('mask') ? 'flex' : 'block';
+  },
+  hide(id) { document.getElementById(id).style.display = 'none'; },
+  go(courseId, boardId) {
+    const p = [];
+    if (courseId) p.push('c=' + courseId);
+    if (boardId) p.push('b=' + boardId);
+    location.hash = p.join('&');
+  },
+  parseHash() {
+    const h = location.hash.replace(/^#/, '');
+    const o = {};
+    h.split('&').forEach((s) => { const [k, v] = s.split('='); if (k) o[k] = decodeURIComponent(v || ''); });
+    return o;
+  },
+  boot() {
+    this.ensureReady().then(() => {
+      this.router();
+      window.addEventListener('hashchange', () => this.router());
+    }).catch((e) => {
+      document.body.innerHTML = `<div class="page"><div class="card" style="padding:30px"><h1 style="font-weight:900">连接失败</h1><p class="muted" style="margin-top:10px">${esc(e && e.message || e)}</p><p class="muted" style="margin-top:6px">请检查 config.js 里的 api 数据服务地址是否填对，以及数据服务是否在线。</p></div></div>`;
+    });
+  },
+  async ensureReady() { await TY.db.currentUid(); },
+
+  async router() {
+    const { c, b } = this.parseHash();
+    this.stopPoll();
+    this.hide('m-pub'); this.hide('m-board'); this.hide('m-course');
+    ['view-home', 'view-course', 'view-board'].forEach((v) => this.hide(v));
+    document.getElementById('tb-right').innerHTML = '';
+    if (b && c) return this.viewBoard(c, b);
+    if (c) return this.viewCourse(c);
+    return this.viewHome();
+  },
+
+  /* ============ 首页 ============ */
+  async viewHome() {
+    this.show('view-home');
+    document.getElementById('tb-right').innerHTML = modeBadge();
+    const g = document.getElementById('course-grid');
+    g.innerHTML = '<div class="loading-zone">正在读取' + (TY.isLocal ? '本地' : '云端') + '课程…</div>';
+    try {
+      const courses = await TY.db.listCourses();
+      if (!courses.length) { g.innerHTML = `<div class="empty"><span class="big">🎈</span>还没有课程<br><br><button class="btn btn-primary" onclick="App.newCourse()">＋ 新建第一门课</button></div>`; return; }
+      g.innerHTML = '';
+      courses.forEach((c, i) => {
+        const el = document.createElement('div'); el.className = 'course-card';
+        el.onclick = () => this.go(c.id);
+        el.innerHTML = `
+          <button class="card-del" style="top:10px;left:10px" title="删除课程" onclick="event.stopPropagation();App.askDelCourse('${c.id}')">🗑</button>
+          <div class="cc-cover" style="background:${COVERS[i % COVERS.length]}">
+            ${c.cover ? `<img src="${esc(c.cover)}" alt="课程封面">` : ''}
+            ${c.cover ? '' : `<span class="cc-emoji">${esc(c.emoji || '📘')}</span>`}
+            <div class="cc-edit">
+              <button title="上传 / 替换这张封面图" onclick="event.stopPropagation();App.pickCover('${c.id}')">🖼 换封面</button>
+              ${c.cover ? `<button class="ghost" title="恢复默认封面" onclick="event.stopPropagation();App.clearCover('${c.id}')">↩︎ 恢复默认</button>` : ''}
+            </div>
+          </div>
+          <div class="cc-body"><h3>${esc(c.name)}</h3><div class="cc-meta">创建于 ${fmtTime(c.created_at)}</div>
+          <div class="cc-stats"><span>🎒 点击进入本课</span></div></div>`;
+        g.appendChild(el);
+      });
+    } catch (e) { g.innerHTML = `<div class="empty">读取失败：${esc(e.message)}<br>请打开控制台看详细报错</div>`; }
+  },
+  newCourse() { document.getElementById('c-name').value = ''; this.show('m-course'); setTimeout(() => document.getElementById('c-name').focus(), 60); },
+  async saveCourse() {
+    const name = document.getElementById('c-name').value.trim();
+    if (!name) { toast('请输入课程名称'); return; }
+    try {
+      const id = await TY.db.createCourse({ name, emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)] });
+      this.hide('m-course'); this.go(id); toast('课程已创建 🎉');
+    } catch (e) { toast('创建失败：' + e.message); }
+  },
+  async askDelCourse(id) {
+    const ok = await TY.askDialog({ mode: 'confirm', title: '删除课程', sub: '课程下的所有互动和访客提交会一起删除，且无法恢复。', icon: '🗑️', danger: true, okText: '删除' });
+    if (!ok) return;
+    try { await TY.db.deleteCourse(id); toast('课程已删除'); location.hash = ''; } catch (e) { toast('删除失败：' + e.message); }
+  },
+  /* ---------- 课程封面 ---------- */
+  coverInput() {
+    let fi = document.getElementById('cover-input');
+    if (!fi) {
+      fi = document.createElement('input');
+      fi.type = 'file'; fi.accept = 'image/*'; fi.id = 'cover-input'; fi.hidden = true;
+      document.body.appendChild(fi);
+    }
+    return fi;
+  },
+  pickCover(cid) {
+    const fi = this.coverInput();
+    fi.onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';   // 清空，允许连续选同一张图
+      if (!f) return;
+      toast('封面处理中…');
+      this.compressImage(f, { max: 1100, quality: 0.78 })   // 封面是横幅，压得比便签图宽一点
+        .then((d) => TY.db.updateCourse(cid, { cover: d }))
+        .then(() => { toast('封面已更新 🖼'); this.viewHome(); })
+        .catch((err) => toast('封面更新失败：' + (err && err.message || err)));
+    };
+    fi.click();
+  },
+  async clearCover(cid) {
+    try { await TY.db.updateCourse(cid, { cover: '' }); toast('已恢复默认封面'); this.viewHome(); }
+    catch (e) { toast('操作失败：' + e.message); }
+  },
+
+  /* ============ 课程详情 ============ */
+  async viewCourse(cid) {
+    this.show('view-course');
+    document.getElementById('tb-right').innerHTML = modeBadge();
+    try {
+      const course = await TY.db.getCourse(cid);
+      const boards = await TY.db.listBoards(cid);
+      this.ctx.course = course; this.ctx.boards = boards;
+      if (!course) { location.hash = ''; return; }
+      document.getElementById('course-title').textContent = `${course.emoji || '📘'} ${course.name}`;
+      const live = boards.filter((b) => b.status === 'active').length;
+      document.getElementById('course-sub').textContent = `共 ${boards.length} 个互动 · ${live ? live + ' 个进行中' : '均已归档'} · 全部按顺序沉淀在本课`;
+      document.getElementById('btn-del-course').style.display = boards.length ? 'inline-flex' : 'inline-flex';
+      const list = document.getElementById('act-list');
+      const hint = document.getElementById('act-hint');
+      if (hint) hint.style.display = boards.length > 1 ? 'block' : 'none';
+      if (!boards.length) { list.innerHTML = `<div class="empty"><span class="big">🎈</span>这节课还没有互动<br><br><button class="btn btn-primary" onclick="App.openNewBoard()">🚀 发起第 1 个课堂互动</button></div>`; return; }
+      list.innerHTML = '';
+      boards.forEach((b, i) => {
+        const t = TYPES[b.type];
+        const stat = this.statOf(b);
+        const el = document.createElement('div'); el.className = 'act-row';
+        el.dataset.id = b.id;
+        el.onclick = () => { const wasDrag = this._actDragged; this._actDragged = false; if (wasDrag) return; this.go(cid, b.id); };
+        el.innerHTML = `
+          <span class="step-no">${i + 1}</span>
+          <div class="act-row-inner">
+            <div class="ar-top">
+              <span class="ac-mode" style="background:${b.status === 'active' ? '#FFF' : '#F0EBDF'};color:${t.c}">${t.icon} ${t.name}</span>
+              <span class="ar-step">第 ${i + 1} 步</span>
+              <span class="pill ${b.status === 'active' ? 'pill-live' : 'pill-archived'}">${b.status === 'active' ? '进行中' : '已归档'}</span>
+            </div>
+            <h4>${esc(b.title || t.name)}</h4>
+            <div class="ar-sum">${this.summaryOf(b)}</div>
+            <div class="ar-foot">${stat}</div>
+          </div>
+          <div class="ar-actions">
+            <button class="drag-handle" title="按住上下拖动，调整课堂顺序" aria-label="拖动调整顺序">⠿</button>
+            <button class="del" title="删除" onclick="event.stopPropagation();App.delOneBoard('${cid}','${b.id}')">🗑</button>
+          </div>`;
+        list.appendChild(el);
+      });
+      this.bindActDrag(cid);
+    } catch (e) { document.getElementById('act-list').innerHTML = `<div class="empty">读取失败：${esc(e.message)}</div>`; }
+  },
+  summaryOf(b) {
+    const cfg = b.config || {};
+    if (b.type === 'rollcall') return cfg.question || '访客先报名，再随机点名 / 随机分组';
+    if (b.type === 'notes') { const a = noteAnchorLabels(cfg); return a.length ? '中心关键词：' + a.join(' / ') : '自由白板 · 随意贴'; }
+    if (b.type === 'material') return `材料：${((cfg.material || {}).title || '') || ''} · ${(cfg.parts || []).length} 个配套问题`;
+    return cfg.question || '';
+  },
+  statOf(b) {
+    return '⏱ ' + fmtTime(b.created_at);
+  },
+  /* ---------- 互动顺序：拖动排序（指针事件，鼠标 / 触屏都能用） ---------- */
+  bindActDrag(cid) {
+    const list = document.getElementById('act-list');
+    if (!list) return;
+    list.querySelectorAll('.act-row').forEach((row) => {
+      const handle = row.querySelector('.drag-handle');
+      if (!handle) return;
+      handle.addEventListener('pointerdown', (e) => this.startActDrag(e, row, list, cid));
+      // 手柄上松手不该被当成「点了这一行」进到互动里 —— 位移小于 6px 阈值时，
+      // 浏览器仍会补一个 click，所以要在这里吃掉它，否则「按一下手柄」会误进教室
+      handle.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); });
+    });
+  },
+  startActDrag(e, row, list, cid) {
+    if (e.button != null && e.button !== 0) return;   // 只响应鼠标主键
+    e.preventDefault();
+    e.stopPropagation();
+    const handle = e.currentTarget;
+    try { handle.setPointerCapture(e.pointerId); } catch (err) { /* 合成事件可能不支持，忽略 */ }
+    const startY = e.clientY;
+    const rect = row.getBoundingClientRect();
+    const grabOffset = e.clientY - rect.top;          // 按住的位置，拖动时保持不变
+    let dragging = false;
+
+    const onMove = (ev) => {
+      if (!dragging) {
+        if (Math.abs(ev.clientY - startY) < 6) return;   // 6px 阈值：防手抖误触
+        dragging = true;
+        row.classList.add('is-dragging');
+        row.style.width = rect.width + 'px';
+        row.style.height = rect.height + 'px';
+        row.style.left = rect.left + 'px';
+      }
+      row.style.top = (ev.clientY - grabOffset) + 'px';
+      // 实时重排：插到「指针越过的第一行」之前，越过分界线才换位
+      const others = Array.from(list.querySelectorAll('.act-row')).filter((x) => x !== row);
+      let placed = false;
+      for (const o of others) {
+        const r = o.getBoundingClientRect();
+        if (ev.clientY < r.top + r.height / 2) { list.insertBefore(row, o); placed = true; break; }
+      }
+      if (!placed) list.appendChild(row);
+    };
+
+    const finish = async () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', finish);
+      document.removeEventListener('pointercancel', finish);
+      try { handle.releasePointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+      row.classList.remove('is-dragging');
+      row.removeAttribute('style');
+      if (!dragging) return;
+      // 拖完紧跟的那次 click 不能当成「进入互动」，用一个一次性标记吃掉它
+      this._actDragged = true;
+      clearTimeout(this._actDragTimer);
+      this._actDragTimer = setTimeout(() => { this._actDragged = false; }, 400);
+      const ids = Array.from(list.querySelectorAll('.act-row')).map((x) => x.dataset.id);
+      await this.reorderAct(cid, ids);
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', finish);
+  },
+  async reorderAct(cid, ids) {
+    const before = (this.ctx.boards || []).map((b) => b.id);
+    if (ids.join(',') === before.join(',')) return;   // 顺序没变就不写库
+    try {
+      await TY.db.reorderBoards(cid, ids);
+      toast('顺序已调整 ✨');
+    } catch (e) {
+      toast('顺序保存失败：' + (e && e.message || e));
+    }
+    this.viewCourse(cid);   // 无论成败都按库里的真实顺序重绘，避免界面和实际不一致
+  },
+  async delOneBoard(cid, bid) {
+    const ok = await TY.askDialog({ mode: 'confirm', title: '删除互动', sub: '所有访客提交会一起删除，且无法恢复。', icon: '🗑️', danger: true, okText: '删除' });
+    if (!ok) return;
+    TY.db.deleteBoard(bid).then(() => { toast('已删除'); this.go(cid); }).catch((e) => toast(e.message));
+  },
+  async delCourse() {
+    if (!this.ctx.course) return;
+    this.askDelCourse(this.ctx.course.id);
+  },
+  backToCourse() { const { c } = this.parseHash(); if (c) this.go(c); },
+
+  /* ============ 发起互动 ============ */
+  newType: 'choice',
+  async openNewBoard() {
+    this.boardStep(1);
+    this.show('m-board');
+    document.getElementById('b-title').value = '';
+  },
+  boardStep(step) {
+    this.show('mb-step' + step);
+    this.hide('mb-step' + (step === 1 ? 2 : 1));
+    if (step === 1) {
+      const box = document.getElementById('mb-types'); box.innerHTML = '';
+      const keys = ['rollcall', 'notes', 'choice', 'blank', 'cloud', 'material'];
+      keys.forEach((k) => {
+        const t = TYPES[k];
+        const el = document.createElement('div'); el.className = 'type-card' + (k === this.newType ? ' on' : '');
+        el.innerHTML = `<span class="tc-icon">${t.icon}</span><b>${t.name}</b><span>${t.tip}</span>`;
+        el.onclick = () => {
+          this.newType = k;
+          [...box.children].forEach((x) => x.classList.remove('on'));
+          el.classList.add('on');
+          this.boardStep(2);   // 选完直接进入内容填写
+        };
+        box.appendChild(el);
+      });
+      document.getElementById('mb-sub').textContent = '先选一种互动形式，再进入内容设置';
+    } else {
+      document.getElementById('mb-sub').textContent = '填写「' + TYPES[this.newType].name + '」的内容';
+      this.renderConfig();
+    }
+  },
+  renderConfig() {
+    const host = document.getElementById('b-config'); host.innerHTML = '';
+    const T = TYPES[this.newType];
+    const row = (label, html) => `<div class="field"><label>${label}</label>${html}</div>`;
+    if (this.newType === 'rollcall') {
+      host.innerHTML =
+        row('点名说明（可选，访客扫码后第一眼看到）', `<input id="cfg-q" placeholder="例如：先报个名，一会儿随机抽一位分享">`) +
+        `<div class="side-note">访客扫码 → 填上自己的名字提交 → 名册实时汇聚到大屏。<br>
+        之后你可以随时「🎲 随机点名」抽一位，或「👥 随机分组」按组数 / 每组人数分队。<br>
+        <b>建议把这块大屏一直开着</b>：一节课随时都能抽，不用重新发起。</div>`;
+    } else if (this.newType === 'notes') {
+      host.innerHTML =
+        row('中心关键词（可选，每行一个，作为白板锚点）', `<textarea id="cfg-qs" placeholder="例如：&#10;AI 批改&#10;AI 出题&#10;AI 答疑&#10;留空 = 完全自由白板"></textarea>`);
+    } else if (this.newType === 'choice') {
+      host.innerHTML =
+        row('题目', `<input id="cfg-q" placeholder="例如：下学期最想先用 AI 做哪件事？">`) +
+        `<div class="field"><label>选项（每行一个，最多 6 个）</label><textarea id="cfg-opts" rows="5" placeholder="AI 批改作业&#10;AI 出题&#10;AI 答疑助手"></textarea></div>` +
+        `<div class="chips"><label><input type="checkbox" id="cfg-multi"><span>支持多选</span></label></div>`;
+    } else if (this.newType === 'blank') {
+      host.innerHTML = row('题目', `<input id="cfg-q" placeholder="例如：用一个词形容你对 AI 课堂的期待">`);
+    } else if (this.newType === 'cloud') {
+      host.innerHTML = row('请大家贡献的词', `<input id="cfg-q" placeholder="例如：一句话讲你最想了解的方向">`);
+    } else { // material
+      host.innerHTML =
+        `<div class="field"><label>材料形式</label><select id="cfg-kind"><option value="article">📄 文章链接</option><option value="video">🎬 视频链接</option><option value="link">🔗 其他链接</option></select></div>` +
+        row('材料标题', `<input id="cfg-mt" placeholder="例如：当 Flinga 走进课堂">`) +
+        row('材料链接', `<input id="cfg-mu" placeholder="https://mp.weixin.qq.com/... 或视频链接">`) +
+        row('阅读提示（可选）', `<input id="cfg-md" placeholder="先看完材料，再回答下面的问题">`) +
+        `<div class="field"><label>配套问题（每个问题独立作答）</label><div id="parts"></div><button class="btn btn-ghost btn-sm" onclick="App.addPart()">＋ 添加一个问题</button></div>`;
+      this.parts = [];
+      this.addPart();
+      this.addPart();
+    }
+    this._bindChips();
+  },
+  _bindChips() {
+    document.querySelectorAll('.chips label').forEach((l) => {
+      const inp = l.querySelector('input');
+      const sync = () => l.classList.toggle('on', inp.checked);
+      inp.addEventListener('change', sync); sync();
+    });
+  },
+  parts: [],
+  addPart() {
+    const wrap = document.createElement('div'); wrap.className = 'part-row';
+    const idx = this.parts.length;
+    this.parts.push({ ptype: 'choice', question: '', options: '', multi: false });
+    const self = this;
+    const sync = () => { wrap.innerHTML = `
+      <div class="part-head">第 ${idx + 1} 题
+        <select onchange="App.parts[${idx}].ptype=this.value;App.parts[${idx}].options='';App.refreshPart(${idx})" style="margin-left:auto;border:1.5px solid var(--line);border-radius:9px;padding:3px 8px;font-size:12.5px;background:#fff">
+          <option value="choice" ${self.parts[idx].ptype === 'choice' ? 'selected' : ''}>选择题</option>
+          <option value="blank" ${self.parts[idx].ptype === 'blank' ? 'selected' : ''}>填空题</option>
+          <option value="cloud" ${self.parts[idx].ptype === 'cloud' ? 'selected' : ''}>词云</option>
+        </select>
+        <span style="cursor:pointer;color:var(--bad);font-size:13px" onclick="App.parts.splice(${idx},1);document.getElementById('parts').removeChild(document.getElementById('part-${idx}'));document.getElementById('parts').querySelectorAll('.part-row').forEach((r,i)=>App.renumPart(r,i))">✕</span>
+      </div>
+      <div class="field" style="margin-bottom:8px"><input placeholder="题目" value="${esc(self.parts[idx].question)}" oninput="App.parts[${idx}].question=this.value"></div>
+      ${self.parts[idx].ptype === 'choice'
+        ? `<div class="field" style="margin-bottom:8px"><input placeholder="选项，逗号分隔，例如：A方案,B方案,C方案" value="${esc(self.parts[idx].options)}" oninput="App.parts[${idx}].options=this.value"></div>`
+        : ''}`;
+      document.getElementById('parts').insertBefore(wrap, null);
+    };
+    wrap.id = 'part-' + idx; sync();
+    document.getElementById('parts').appendChild(wrap);
+    document.getElementById('parts').querySelectorAll('.part-row').forEach((r, i) => this.renumPart(r, i));
+  },
+  renumPart(row, i) { row.id = 'part-' + i; },
+  refreshPart(idx) {
+    // 重绘该题行
+    const row = document.getElementById('part-' + idx);
+    const p = this.parts[idx];
+    row.innerHTML = `
+      <div class="part-head">第 ${idx + 1} 题
+        <select onchange="App.parts[${idx}].ptype=this.value;App.refreshPart(${idx})" style="margin-left:auto;border:1.5px solid var(--line);border-radius:9px;padding:3px 8px;font-size:12.5px;background:#fff">
+          <option value="choice" ${p.ptype === 'choice' ? 'selected' : ''}>选择题</option>
+          <option value="blank" ${p.ptype === 'blank' ? 'selected' : ''}>填空题</option>
+          <option value="cloud" ${p.ptype === 'cloud' ? 'selected' : ''}>词云</option>
+        </select>
+        <span style="cursor:pointer;color:var(--bad)" onclick="App.delPart(${idx})">✕</span>
+      </div>
+      <div class="field" style="margin-bottom:8px"><input placeholder="题目" value="${esc(p.question)}" oninput="App.parts[${idx}].question=this.value"></div>
+      ${p.ptype === 'choice' ? `<div class="field" style="margin-bottom:8px"><input placeholder="选项，逗号分隔" value="${esc(p.options)}" oninput="App.parts[${idx}].options=this.value"></div>` : ''}`;
+  },
+  delPart(idx) {
+    this.parts.splice(idx, 1);
+    const partsEl = document.getElementById('parts');
+    partsEl.removeChild(document.getElementById('part-' + idx));
+    partsEl.querySelectorAll('.part-row').forEach((r, i) => { r.id = 'part-' + i; });
+  },
+  async createBoard() {
+    const cfg = {};
+    let title = document.getElementById('b-title').value.trim();
+    const t = this.newType;
+    const v = (id) => (document.getElementById(id) || {}).value || '';
+    try {
+      if (t === 'rollcall') {
+        cfg.question = v('cfg-q').trim() || '先报个名，一会儿随机点同学';
+        if (!title) title = '随机点名 · 先报名';
+      } else if (t === 'notes') {
+        const qs = txtRows(v('cfg-qs'));
+        cfg.anchors = qs.map((label, i) => ({ id: 'a' + i, label }));
+        if (!title) title = '便签墙 · ' + (qs[0] || '自由表达');
+      } else if (t === 'choice') {
+        const q = v('cfg-q').trim(); const opts = txtRows(v('cfg-opts'));
+        if (!q) throw new Error('请填写题目'); if (opts.length < 2) throw new Error('至少 2 个选项');
+        cfg.question = q; cfg.options = opts;
+        // ⚠️ 必须读 `.checked`。原来写的是 `!!document.getElementById('cfg-multi')` ——
+        // 那是 DOM 元素对象，**永远是 true**，所以「不勾多选」也会存成 multi:true，
+        // 结果里每个人都标着「（多选）」，访客端也变成可多选。不勾 = 单选。
+        cfg.multi = !!(document.getElementById('cfg-multi') || {}).checked;
+        if (!title) title = '选择 · ' + q.slice(0, 18);
+      } else if (t === 'blank') {
+        const q = v('cfg-q').trim(); if (!q) throw new Error('请填写题目');
+        cfg.question = q; if (!title) title = '填空 · ' + q.slice(0, 18);
+      } else if (t === 'cloud') {
+        const q = v('cfg-q').trim(); if (!q) throw new Error('请填写题目');
+        cfg.question = q; if (!title) title = '词云 · ' + q.slice(0, 18);
+      } else if (t === 'material') {
+        const mt = v('cfg-mt').trim(); const mu = v('cfg-mu').trim();
+        if (!mt) throw new Error('请填写材料标题'); if (!mu) throw new Error('请填写材料链接');
+        cfg.material = { kind: v('cfg-kind'), title: mt, url: mu, desc: v('cfg-md').trim() };
+        const parts = [];
+        this.parts.forEach((p) => {
+          const question = (p.question || '').trim(); if (!question) return;
+          if (p.ptype === 'choice') {
+            const opts = p.options.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+            if (opts.length < 2) return;
+            parts.push({ ptype: 'choice', question, options: opts, multi: false });
+          } else parts.push({ ptype: p.ptype, question, options: [], multi: false });
+        });
+        if (!parts.length) throw new Error('请至少添加一个有内容的配套问题');
+        cfg.parts = parts;
+        if (!title) title = '材料学习 · ' + mt.slice(0, 18);
+      }
+      const cid = this.parseHash().c;
+      const { id, step, code } = await TY.db.createBoard({ courseId: cid, type: t, title, config: cfg });
+      this.hide('m-board');
+      toast(`已发布为第 ${step} 步 🎉 互动码 ${fmtCode(code)}`);
+      this.go(cid, id);
+    } catch (e) { toast(e.message || '保存失败'); }
+  },
+
+  /* ============ 互动大屏 ============ */
+  async viewBoard(cid, bid) {
+    this.show('view-board');
+    document.getElementById('tb-right').innerHTML = modeBadge();
+    this.ctx = { cid, bid };
+    if (!this.rc || this.rc.bid !== bid) this.resetRC(bid);
+    document.getElementById('back-course').style.display = 'inline-flex';
+    try {
+      const course = await TY.db.getCourse(cid);
+      const board = await TY.db.getBoard(bid);
+      if (!board) { toast('互动不存在'); location.hash = 'c=' + cid; return; }
+      this.ctx.course = course; this.ctx.board = board;
+      this.renderBoardHead();
+      this.refreshBoard();
+      this.startPoll();
+    } catch (e) { document.getElementById('board-body').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
+  },
+  renderBoardHead() {
+    const b = this.ctx.board, c = this.ctx.course;
+    const t = TYPES[b.type];
+    document.getElementById('bt-title').textContent = b.title || t.name;
+    document.getElementById('bt-status').innerHTML = `<span class="pill ${b.status === 'active' ? 'pill-live' : 'pill-archived'}">${b.status === 'active' ? '● 进行中' : '已归档'}</span>`;
+    const codeChip = document.getElementById('bt-code');
+    if (b.code) {
+      codeChip.style.display = 'inline-flex';
+      codeChip.innerHTML = `🔢 互动码 <b>${fmtCode(b.code)}</b>`;
+      codeChip.onclick = () => this.copyCode();
+    } else codeChip.style.display = 'none';
+    document.getElementById('board-body').innerHTML = '<div class="loading-zone">同步中…</div>';
+    const act = document.getElementById('bt-actions');
+    act.innerHTML = '';
+    const mk = (label, cls, fn, tip) => { const x = document.createElement('button'); x.className = 'btn ' + cls + ' btn-sm'; x.textContent = label; if (tip) x.title = tip; x.onclick = fn; act.appendChild(x); };
+    mk('📱 下发', 'btn-primary', () => this.publish());
+    mk('📄 导出', 'btn-ghost', () => this.exportText());
+    if (b.type === 'choice') {
+      // 单选/多选事后可改：老互动（建之前那个复选框 bug 存成 multi:true 的）不用删了重建
+      const isMulti = !!(b.config && b.config.multi);
+      mk(isMulti ? '☑️ 多选' : '🔘 单选', 'btn-ghost', () => this.toggleMulti(),
+        isMulti ? '现在是多选（访客可勾多项）。点一下改成单选' : '现在是单选（访客只能选一项）。点一下改成多选');
+    }
+    if (b.status === 'active') mk('⏹ 结束互动', 'btn-danger', () => this.endBoard());
+    else mk('▶ 重新开启', 'btn-ok', () => this.reopenBoard());
+    mk('🗑 删除', 'btn-danger', () => this.delOneBoard(c.id, b.id));
+  },
+  async refreshBoard(silent) {
+    if (!this.ctx.bid) return;
+    if (silent && TY.noteUiBusy && TY.noteUiBusy()) return; // 正在拖拽/输入时不重绘，避免打断
+    if (silent && this.rc && this.rc.rolling) return;        // 点名动画进行中，别把舞台重绘掉
+    try {
+      const [board, rows] = await Promise.all([TY.db.getBoard(this.ctx.bid), TY.db.listSubmissions(this.ctx.bid)]);
+      this.ctx.board = board; this.boardRows = rows;
+      if (!silent) this.renderBoardHead();
+      this.renderBoardBody();
+    } catch (e) { if (!silent) document.getElementById('board-body').innerHTML = `<div class="empty">刷新失败：${esc(e.message)}</div>`; }
+  },
+  renderBoardBody() {
+    const b = this.ctx.board; if (!b) return;
+    const { units, meta } = boardUnits(b);
+    const isRosterBoard = (b.type === 'rollcall');
+    const total = isRosterBoard ? rosterItems(this.boardRows).length : this.boardRows.filter((r) => r.type !== 'comment').length;
+    const body = document.getElementById('board-body');
+    body.innerHTML = `<div class="side-note" style="margin-bottom:14px;display:flex;gap:10px;align-items:center"><span class="live-dot"></span><b style="color:var(--ok)">实时 · ${total} ${isRosterBoard ? '人已报名' : '条提交'}</b></div>`;
+    if (meta && meta.material) {
+      const m = meta.material;
+      const ic = m.kind === 'video' ? '🎬' : (m.kind === 'article' ? '📄' : '🔗');
+      const hd = document.createElement('div'); hd.className = 'mat-head';
+      hd.innerHTML = `<span class="mat-ico">${ic}</span><div style="min-width:0"><div class="mat-title">${esc(m.title)}</div>${m.url ? `<div class="mat-url">${esc(m.url)}</div>` : ''}${m.desc ? `<div class="mat-desc">${esc(m.desc)}</div>` : ''}</div>
+        <a class="open-mat" href="${esc(m.url)}" target="_blank" rel="noopener">打开材料 ↗</a>`;
+      body.appendChild(hd);
+    }
+    units.forEach((u, i) => {
+      const card = document.createElement('div'); card.className = 'unit-card';
+      const rows = subsOf(this.boardRows, u);
+      const isRoster = (u.subType === 'signin');
+      const cnt = isRoster ? rosterItems(rows).length : rows.length;   // 点名看「人数」，同一人只算一次
+      let tag = '题目';
+      if (b.type === 'rollcall') tag = '报名名册';
+      else if (b.type === 'notes') tag = '自由白板';
+      else if (b.type === 'material') tag = '配套问题 ' + (i + 1) + ' · ' + TYPES[u.subType === 'note' ? 'notes' : u.subType].name;
+      else tag = TYPES[b.type].name;
+      card.innerHTML = `<div class="unit-no">${esc(tag)} · ${cnt} ${isRoster ? '人报名' : '条'}</div>${u.title ? '<h3>' + esc(u.title) + '</h3>' : ''}`;
+      const res = document.createElement('div'); res.className = 'unit-res';
+      if (u.subType === 'note') {
+        const active = b.status === 'active';
+        /* 整理条：只留「按点赞排序」一个动作。
+         * 老师反馈原来六个按钮（关键词聚拢/时间/颜色/形状/打散）在课堂上用不上，
+         * 而且最左边那个「一键整理」标签在全屏白板里每 2.5s 闪一次。
+         * 其余排布模式在 js/common.js 的 arrangeLayout 里保留着，想加回来只需在这里补按钮。
+         * ⚠️ 这个元素必须交给 renderNotes 去摆放（opts.arrangeBar），
+         *    不要在 renderBoardBody 里自己 insertBefore —— 那会让它在全屏时先落在卡片里、
+         *    再被搬进白板浮层，每轮轮询闪一次（见 common.js 里的详细注释）。 */
+        let bar = null;
+        if (active) {
+          bar = document.createElement('div'); bar.className = 'note-arrange';
+          /* 点击后立刻 blur：蓝色焦点框是浏览器 :focus 给鼠标点击也画的，
+             不收掉就会一直挂在按钮上（2026-12-22 反馈「选中框还在点赞排序上」） */
+          const tap = (fn) => (e) => { if (e.currentTarget.blur) e.currentTarget.blur(); fn(); };
+          const likeBtn = document.createElement('button');
+          likeBtn.type = 'button';
+          likeBtn.className = 'ar-btn ar-main';
+          likeBtn.innerHTML = '👍 按点赞排序';
+          likeBtn.title = '点赞多的排在前面，整整齐齐铺在眼前';
+          likeBtn.onclick = tap(() => this.arrangeNotes(u, 'like'));
+          bar.appendChild(likeBtn);
+          /* 围绕中心词整理：把提到中心词关键词的便签聚拢到对应圆圈周围 */
+          if (u.anchors && u.anchors.length) {
+            const clusterBtn = document.createElement('button');
+            clusterBtn.type = 'button';
+            clusterBtn.className = 'ar-btn';
+            clusterBtn.innerHTML = '🧺 围绕中心词';
+            clusterBtn.title = '把提到中心词的便签聚拢到对应圆圈周围（按文字含关键词归堆，其余放一堆）';
+            clusterBtn.onclick = tap(() => this.arrangeNotes(u, 'anchor'));
+            bar.appendChild(clusterBtn);
+          }
+          /* 扔飞镖：从卡片里随机抽（等价于抽签定谁发言），全场压暗、命中卡片聚光点亮 */
+          const dartBtn = document.createElement('button');
+          dartBtn.type = 'button';
+          dartBtn.className = 'ar-btn ar-dart';
+          dartBtn.innerHTML = '<span class="ar-dart-ico">' + DART_SVG + '</span> 扔飞镖';
+          dartBtn.title = '从现有卡片里随机抽一张（本轮抽过的不再重复），抽签定谁发言';
+          dartBtn.onclick = tap(() => this.throwDart(u));
+          bar.appendChild(dartBtn);
+          if (this.dartPicked && this.dartPicked.length) {
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'ar-btn';
+            resetBtn.innerHTML = '↺ 重来一轮（已抽 ' + this.dartPicked.length + '）';
+            resetBtn.onclick = tap(() => this.resetDarts());
+            bar.appendChild(resetBtn);
+          }
+          /* 加中心词：板中随时加锚点（底层锚点系统本就有，这里是补上 UI 入口） */
+          const anchorBtn = document.createElement('button');
+          anchorBtn.type = 'button';
+          anchorBtn.className = 'ar-btn';
+          anchorBtn.innerHTML = '➕ 中心词';
+          anchorBtn.title = '在白板上加一个中心词（圆形锚点），便签可以围着它聚拢';
+          anchorBtn.onclick = tap(() => this.addCenterWord(u));
+          bar.appendChild(anchorBtn);
+        }
+        const vp = renderNotes(res, u, rows, {
+          canDel: active,
+          draggable: active,
+          resizable: active,
+          arrangeBar: bar,
+          viewKey: 'tb:' + b.id + ':' + i,
+          canvasH: 660,
+          /* 首屏自动「适应内容」一次（每页加载只 fit 一次，之后视口状态跨轮询保留）。
+           * 教师端卡片视口很矮（~420px），默认视野只盖住基准区中段，整理后的网格
+           * 落在下方就看不见了 —— 老师会以为「点了没反应」（2026-12-22 实测踩坑）。 */
+          fitView: true,
+          anchorEditable: active,
+          dartHitIds: (this.dartPicked && this.dartPicked.length) ? new Set(this.dartPicked) : null,
+          rankMap: this.likeRanks || null,
+          comments: (this.boardRows || []).filter((r) => r.type === 'comment'),
+          onAnchorMove: (id, x, y) => this.moveAnchor(u, id, x, y),
+          onAnchorDelete: (id) => this.deleteCenterWord(u, id),
+          onMove: (id, x, y) => {
+            const sub = this.boardRows.find((s) => s.id === id);
+            if (!sub) return;
+            /* moved=true：这张是人手摆的，渲染兜底去重叠（declutterPos）永不挪它 */
+            const data = Object.assign({}, sub.data || {}, { px: x, py: y, moved: true });
+            delete data.x; delete data.y;   // 迁到世界坐标，旧归一化字段作废
+            TY.db.updateSubmission(id, { data }).catch((e) => toast(e.message));
+          },
+          onResize: (id, w) => {
+            const sub = this.boardRows.find((s) => s.id === id);
+            if (!sub) return;
+            const data = Object.assign({}, sub.data || {}, { w });
+            TY.db.updateSubmission(id, { data }).catch((e) => toast(e.message));
+          },
+          bind: (op, id) => {
+            const sub = this.boardRows.find((s) => s.id === id);
+            if (!sub) return;
+            if (op === 'like') TY.db.toggleLike(sub).then(() => this.refreshBoard(true)).catch((e) => toast(e.message));
+            else if (op === 'comment') this.openComments(sub);
+            else TY.db.removeSubmission(id).then(() => this.refreshBoard(true)).catch((e) => toast(e.message));
+          }
+        });
+        if (active && vp && vp.viewport) vp.viewport.appendChild(this.buildNoteDock());
+      } else if (u.subType === 'choice') renderChoice(res, u, rows);
+      else if (u.subType === 'blank') renderBlank(res, u, rows);
+      else if (u.subType === 'cloud') renderCloud(res, u, rows);
+      else if (u.subType === 'signin') {
+        // 名册本身（可移除写错的人）—— 渲染完再挂面板，避免被渲染器清掉
+        renderRoster(res, u, rows, { canDel: true, onDel: (id) => this.removeSignin(id) });
+      }
+      card.appendChild(res);
+      if (isRoster) card.appendChild(this.buildRollCallPanel(rows));
+      body.appendChild(card);
+    });
+    if (!units.length) body.innerHTML += '<div class="empty">这个互动还没有题目</div>';
+  },
+  /* ---------- 随机点名 / 随机分组 ----------
+   * 名册来源：submissions 里 type='signin' 的行（访客扫码报名时写入），
+   * 用 rosterItems() 去重（按名字，理由见 common.js 里那段注释）——
+   * 刻意不新增表、不新增 TY.db.* 接口，所以本地模式和云端模式都不用动数据层。
+   *
+   * ⚠️ 抽中的人 / 分组结果只存在 this.rc，绝不能只写在 DOM 里：
+   *    大屏每 2.5s 轮询重绘一次 renderBoardBody()，DOM 里的东西会被整块换掉，
+   *    表现为「刚抽出来的人 3 秒后自己消失，且不报任何错」。
+   *    正确做法 = 状态存 this.rc + 重绘时从状态幂等还原（见 AGENTS.md 约束 4）。
+   */
+  resetRC(bid) {
+    this.rc = {
+      bid: bid || '',
+      picked: [],          // 已抽到的人（勾了「抽过的不再抽」时用来排除）
+      current: '',         // 当前抽中的人
+      rolling: false,      // 抽名动画进行中（轮询要让路）
+      groups: null,        // 分组结果 [[名字…], …]
+      groupMode: 'count',  // count = 按组数；size = 按每组人数
+      groupN: 4,
+      noRepeat: true
+    };
+  },
+  buildRollCallPanel(rows) {
+    const rc = this.rc;
+    const items = rosterItems(rows);
+    const total = items.length;
+    const remain = rc.noRepeat ? Math.max(0, total - rc.picked.length) : total;
+    const wrap = document.createElement('div');
+    wrap.className = 'rc-panel';
+
+    const bar = document.createElement('div');
+    bar.className = 'rc-bar';
+    bar.innerHTML =
+      '<button type="button" class="btn btn-primary btn-sm" data-rc="pick">🎲 随机点名</button>'
+      + '<label class="rc-check" title="勾上后，抽过的人不会在下一轮里被重复抽到"><input type="checkbox" data-rc="norepeat"' + (rc.noRepeat ? ' checked' : '') + '><span>抽过的不再抽</span></label>'
+      + '<span class="rc-remain">' + (total ? ('可抽 ' + remain + ' / ' + total + ' 人') : '还没有人报名') + '</span>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-rc="reset" title="清空已抽记录，重新开始一轮">↺ 重置</button>'
+      + '<span class="rc-split"></span>'
+      + '<span class="rc-hint">随机分组</span>'
+      + '<select class="rc-sel" data-rc="mode">'
+      +   '<option value="count"' + (rc.groupMode === 'count' ? ' selected' : '') + '>按组数</option>'
+      +   '<option value="size"' + (rc.groupMode === 'size' ? ' selected' : '') + '>按每组人数</option>'
+      + '</select>'
+      + '<input class="rc-num" type="number" min="2" max="12" step="1" value="' + rc.groupN + '" data-rc="n" title="组数 / 每组人数">'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-rc="group">👥 分组</button>'
+      + (rc.groups ? '<button type="button" class="btn btn-ghost btn-sm" data-rc="copygroup">📋 复制分组</button>' : '');
+    wrap.appendChild(bar);
+
+    const stage = document.createElement('div');
+    stage.className = 'rc-stage';
+    stage.id = 'rc-stage';
+    stage.innerHTML = this.rcStageHTML(total, (rows || []).length);   // 从状态还原，不是从上一轮 DOM 抄
+    wrap.appendChild(stage);
+
+    const gbox = document.createElement('div');
+    gbox.className = 'rc-groups';
+    gbox.innerHTML = this.rcGroupsHTML();
+    wrap.appendChild(gbox);
+
+    const q = (k) => wrap.querySelector('[data-rc="' + k + '"]');
+    q('pick').onclick = () => this.rollCall(items);
+    q('reset').onclick = () => {
+      rc.picked = []; rc.current = ''; rc.rolling = false;
+      this.renderBoardBody(); toast('已重置，可以重新抽一轮');
+    };
+    q('norepeat').onchange = (e) => { rc.noRepeat = e.target.checked; this.renderBoardBody(); };
+    q('mode').onchange = (e) => { rc.groupMode = e.target.value; };
+    q('n').onchange = (e) => { rc.groupN = clampNum(parseInt(e.target.value, 10) || 4, 2, 12); e.target.value = rc.groupN; };
+    q('group').onclick = () => this.makeGroups(items);
+    const cg = q('copygroup');
+    if (cg) cg.onclick = () => this.copyGroups();
+    return wrap;
+  },
+  rcStageHTML(total, raw) {
+    const rc = this.rc;
+    if (rc.rolling) {
+      return '<div class="rc-display is-rolling"><div class="rc-lbl">🎲 抽选中…</div><div class="rc-name">…</div></div>';
+    }
+    if (rc.current) {
+      const foot = (rc.noRepeat && total) ? ('已抽 ' + rc.picked.length + ' / ' + total + ' 人') : '';
+      return '<div class="rc-display is-final"><div class="rc-lbl">🎉 请你来分享</div>'
+        + '<div class="rc-name">' + esc(rc.current) + '</div>'
+        + (foot ? '<div class="rc-foot">' + foot + '</div>' : '') + '</div>';
+    }
+    // 同名会被合并成一条，这里把原始提交数露出来，免得老师以为有人没报名上
+    const dup = (raw && raw > total) ? ('（' + raw + ' 条报名，同名已合并）') : '';
+    return '<div class="rc-display is-idle"><span class="rc-big">🎯</span><div class="rc-idle-txt"><b>'
+      + (total ? '名册就绪，点「随机点名」抽一位' : '等访客扫码报名') + '</b>'
+      + '<div class="rc-sub">' + (total ? ('共 ' + total + ' 人已报名' + dup) : '访客扫码 → 填上名字提交 → 名字会出现在这里') + '</div></div></div>';
+  },
+  rcGroupsHTML() {
+    const gs = this.rc.groups;
+    if (!gs || !gs.length) return '';
+    const people = gs.reduce((n, g) => n + g.length, 0);
+    return '<div class="rc-glist-head">分组结果<span>' + gs.length + ' 组 · ' + people + ' 人</span></div>'
+      + '<div class="rc-glist">' + gs.map((g, i) =>
+        '<div class="rc-group"><div class="rc-gtitle">第 ' + (i + 1) + ' 组<span>' + g.length + ' 人</span></div>'
+        + '<div class="rc-gmembers">' + g.map((n) => '<span class="rc-gm">' + esc(n) + '</span>').join('') + '</div></div>'
+      ).join('') + '</div>';
+  },
+  rollCall(items) {
+    const rc = this.rc;
+    if (rc.rolling) return;
+    const all = (items || []).map((x) => x.name);
+    if (!all.length) { toast('还没有人报名，先把二维码发下去'); return; }
+    const pool = rc.noRepeat ? all.filter((n) => rc.picked.indexOf(n) < 0) : all.slice();
+    if (!pool.length) { toast('全班都抽过一轮了，点「↺ 重置」再来一轮'); return; }
+    const finalName = pool[Math.floor(Math.random() * pool.length)];
+    rc.rolling = true;
+    this.renderBoardBody();                       // 切到「抽选中」舞台
+    const t0 = Date.now(), DUR = 1700;
+    const step = () => {
+      const el = document.getElementById('rc-stage');
+      if (!el || !el.isConnected) { rc.rolling = false; return; }   // 舞台被换掉就安静收工，不动状态
+      const nameEl = el.querySelector('.rc-name');
+      const p = Math.min(1, (Date.now() - t0) / DUR);
+      if (nameEl) nameEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+      if (p >= 1) {
+        rc.rolling = false;
+        rc.current = finalName;
+        if (rc.picked.indexOf(finalName) < 0) rc.picked.push(finalName);
+        this.renderBoardBody();                   // 结果从状态重画，不依赖动画残留的 DOM
+        toast('🎯 ' + finalName);
+        return;
+      }
+      setTimeout(step, 45 + 300 * p * p);         // 越往后越慢，有「抽奖」的减速感
+    };
+    step();
+  },
+  makeGroups(items) {
+    const rc = this.rc;
+    const names = shuffleArr((items || []).map((x) => x.name));
+    if (names.length < 2) { toast('至少要有 2 个人才能分组'); return; }
+    const n = clampNum(parseInt(rc.groupN, 10) || 4, 2, 12);
+    // 「按组数」→ 组数就是 n；「按每组人数」→ 反推组数（向上取整，所以每组人数是「大约」）
+    const k = (rc.groupMode === 'size') ? Math.ceil(names.length / n) : n;
+    const groups = splitIntoK(names, k);
+    rc.groups = groups;
+    this.renderBoardBody();
+    toast('已随机分成 ' + groups.length + ' 组 ✨');
+  },
+  copyGroups() {
+    const gs = this.rc.groups;
+    if (!gs || !gs.length) return;
+    const txt = gs.map((g, i) => '第 ' + (i + 1) + ' 组（' + g.length + ' 人）：' + g.join('、')).join('\n');
+    const showTxt = () => TY.askDialog({ mode: 'text', title: '分组结果', sub: '复制失败，可手动全选复制下面的内容。', icon: '📋', text: txt });
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => toast('分组结果已复制'), showTxt);
+    } else showTxt();
+  },
+  async removeSignin(id) {
+    const sub = (this.boardRows || []).find((s) => s.id === id);
+    if (!sub) return;
+    const nm = signinName(sub);
+    if (!nm) return;
+    const ok = await TY.askDialog({ mode: 'confirm', title: '移出名册', sub: '把「' + nm + '」从名册里移除？', icon: '🙋', danger: true, okText: '移除' });
+    if (!ok) return;
+    try {
+      // ⚠️ 要删掉**这个名字的全部行**，不能只删被点的那一条：
+      //    同名同学用两台设备报名过、或改过名留下了旧行时，只删一条会让
+      //    这个名字「点掉又弹回来」（名册是按名字去重的，剩下那条会重新兜住它）。
+      const same = (this.boardRows || []).filter((s) => s.type === 'signin' && signinName(s) === nm);
+      for (const s of same) await TY.db.removeSubmission(s.id);   // 串行，保证本地/云端行为一致
+      this.rc.picked = this.rc.picked.filter((x) => x !== nm);
+      if (this.rc.current === nm) this.rc.current = '';
+      this.rc.groups = null;                                      // 名册变了，分组结果作废
+      await this.refreshBoard(true);
+      toast('已移除「' + nm + '」');
+    } catch (e) { toast('移除失败：' + e.message); }
+  },
+
+  /* ---------- 便签白板：一键整理 / 锚点预设 / 老师参与 ---------- */
+  noteRows() { return (this.boardRows || []).filter((r) => r.type === 'note'); },
+  /* 留言：便签脚部 💬 点开，老师可回复（对齐 teacheryo 的点赞+留言） */
+  openComments(sub) {
+    const mine = (this.boardRows || []).filter((r) => r.type === 'comment' && r.data && r.data.ref === sub.id);
+    TY.commentDialog({
+      author: sub.author, text: (sub.data || {}).text, comments: mine, me: '老师',
+      onSend: async (txt) => {
+        await TY.db.submit({ boardId: this.ctx.board.id, type: 'comment', partIdx: sub.part_idx || 0, author: '老师', data: { ref: sub.id, text: txt, role: 'teacher' } });
+        await this.refreshBoard(true);
+      }
+    });
+  },
+  async arrangeNotes(unit, mode) {
+    const rows = this.noteRows();
+    if (!rows.length) { toast('还没有便签可以整理'); return; }
+    /* 排布要围着「你现在看得见的那块地方」做，所以把视口的中心和世界尺寸都传进去。
+     * 只传中心（老写法）时，网格是按 1560×1080 基准区算的，比真实视口宽/高，
+     * 排完便签有一半落在视野外面 —— 老师点了会觉得「整理没反应」。 */
+    const cur = document.querySelector('.note-viewport');
+    const box = (cur && cur.__worldSize) ? cur.__worldSize() : null;
+    const plan = arrangeLayout(mode, rows, unit.anchors || [], TY._ncCenterLast, box);
+    if (!plan.length) { toast('没有可整理的便签'); return; }
+    /* 赞赏榜排名徽标：按点赞排序时按 plan 顺序盖 1/2/3…，其他整理方式清掉 */
+    this.likeRanks = (mode === 'like')
+      ? plan.reduce((m, p, i) => { m[p.id] = i + 1; return m; }, {})
+      : null;
+    toast('整理中…');
+    try {
+      for (let i = 0; i < plan.length; i++) {
+        const p = plan[i];
+        const sub = rows.find((rr) => rr.id === p.id);
+        if (!sub) continue;
+        const data = Object.assign({}, sub.data || {}, { px: Math.round(p.x), py: Math.round(p.y) });
+        delete data.x; delete data.y;
+        await TY.db.updateSubmission(p.id, { data });
+      }
+      await this.refreshBoard(true);
+      /* 整理完自动「适应内容」：把排好的网格框进视口，省得老师自己缩放去找。
+       * ⚠️ 不能在这里直接判断 `vp.__fitContent` —— `refreshBoard` 只负责把 DOM 建出来，
+       *    真正挂上 `__fitContent` 的 `TY.setupInfiniteCanvas` 要等下一个 rAF 才跑，
+       *    所以**此刻它还是 undefined**，`if (vp && vp.__fitContent)` 恒为假、定时器根本没排上。
+       *    表现就是「便签其实排整齐了，但没对准视野，看起来像没反应」。
+       *    改成延迟之后**重新取一次 DOM**（那时可能已经换成新元素了），并允许重试几帧。 */
+      const tryFit = (n) => {
+        const v = document.querySelector('.note-viewport');
+        if (v && v.__fitContent) { v.__fitContent(); return; }
+        if (n > 0) setTimeout(() => tryFit(n - 1), 80);
+      };
+      setTimeout(() => tryFit(5), 180);
+      toast(mode === 'anchor' ? '已围绕中心词聚拢 ✨' : '已按点赞排序 ✨');
+    } catch (e) { toast('整理失败：' + e.message); }
+  },
+  async moveAnchor(unit, id, x, y) {
+    // x/y 是世界坐标（可为负、可远超基准区）；锚点仍按归一化存，渲染时用 NC_BASE_* 还原
+    const b = this.ctx.board; if (!b) return;
+    const cfg = Object.assign({}, b.config || {});
+    cfg.anchors = (cfg.anchors || []).map((a) => (a.id === id
+      ? Object.assign({}, a, { x: x / NC_BASE_W, y: y / NC_BASE_H }) : a));
+    try { await TY.db.updateBoard(b.id, { config: cfg }); b.config = cfg; }
+    catch (e) { toast(e.message); }
+  },
+  /* ---------- 扔飞镖：随机抽卡（抽签定谁发言）---------- */
+  // 状态必须挂在 App 上，不能放 DOM —— 大屏每 2.5s 重绘一次整块 body，DOM 会被冲掉
+  dartPicked: [],
+  likeRanks: null,   // 赞赏榜排名徽标 {noteId: 名次}，按点赞排序后生效
+  throwDart(unit) {
+    const rows = this.noteRows();
+    if (!rows.length) { toast('还没有卡片，先贴几张便签'); return; }
+    const picked = this.dartPicked || [];
+    const pool = rows.filter((r) => picked.indexOf(r.id) < 0 && r.id !== this.dartPending);   // 本轮抽过的不再重复（含在飞的）
+    if (!pool.length) {
+      toast('本轮 ' + rows.length + ' 张都抽过了 · 点「重来一轮」再开一局');
+      return;
+    }
+    const hit = pool[Math.floor(Math.random() * pool.length)];
+    /* 抽签演出（2026-12-22 重做）：压暗 → 小飞镖**一口气**从屏幕右上飞进来直接戳中卡片 →
+       命中卡在暗层上点亮（克隆体，无蓝框）→ 停 2s 收场。飞镖扎在卡上不单独摘走。
+       ⚠️ dartPicked 要等落地才记账 —— 起飞就记的话，2.5s 轮询会抢先把命中高亮刷出来。 */
+    this.dartPending = hit.id;
+    const veil = document.createElement('div');
+    veil.className = 'dart-veil';
+    document.body.appendChild(veil);
+    const el = document.querySelector('.note-mini[data-id="' + hit.id + '"]');
+    let spot = null, rect = null, dart = null;
+    if (el) {
+      rect = el.getBoundingClientRect();
+      spot = el.cloneNode(true);
+      spot.classList.add('dart-spot');
+      spot.style.left = rect.left + 'px';
+      spot.style.top = rect.top + 'px';
+      spot.style.width = rect.width + 'px';
+      spot.style.height = rect.height + 'px';
+      spot.style.transform = 'rotate(-1.2deg) scale(1.04)';
+      spot.style.opacity = '0';                   // 飞镖还在飞，先藏着 —— 落点瞬间才亮
+      document.body.appendChild(spot);
+    }
+    const cleanup = () => {
+      veil.classList.add('dart-out');
+      if (spot) spot.classList.add('dart-out');
+      if (dart) dart.classList.add('dart-out');
+      setTimeout(() => { veil.remove(); if (spot) spot.remove(); if (dart) dart.remove(); }, 400);
+    };
+    if (el) {
+      dart = this.flyDart(rect.left + rect.width / 2, rect.top + rect.height / 2, () => {
+        this.dartPicked = picked.concat([hit.id]);   // 落地才记账
+        this.dartPending = null;
+        if (dart) dart.classList.add('dart-out');    // 飞中的镖就地淡出，让位给钉在卡右上角的小飞镖（.note-hit::after）
+        /* 命中标记要同时打在聚光克隆体上：用户看到的是克隆体（暗层之上），
+           真卡在画布里被暗层和克隆体盖着 —— 只画真卡的话，小飞镖会「躲在贴纸后面」 */
+        if (spot) { spot.style.opacity = '1'; spot.classList.add('on', 'note-hit'); }
+        this.refreshBoard(true);
+        setTimeout(cleanup, 2000);                  // 点亮停 2s 再收场（给现场看清谁被抽中）
+      });
+    } else {
+      this.dartPicked = picked.concat([hit.id]);
+      this.dartPending = null;
+      this.refreshBoard(true); setTimeout(cleanup, 700);
+    }
+    toast('命中：' + (hit.author || '匿名访客') + (hit.data && hit.data.text ? ' · ' + String(hit.data.text).slice(0, 18) : ''));
+  },
+  resetDarts() {
+    this.dartPicked = [];
+    this.dartPending = null;
+    this.refreshBoard(true);
+    toast('新一轮开始 · 所有卡片都能再抽');
+  },
+  flyDart(tx, ty, done) {
+    /* 小飞镖一口气飞进屏幕直接戳中卡片：从屏幕外右上沿直线飞入，落点镖尖正好扎在卡片中心，
+       然后就地「扎」着不摘走（由 throwDart 的 cleanup 统一收走）。返回飞镖元素供清理。
+       几何：SVG 尺寸 112×24，镖尖在 (2.5,12)；落点转角 -74° 时镖尖相对元素中心偏移 (-14.5, 50.5)。 */
+    const d = document.createElement('div');
+    d.className = 'dart-fly';
+    d.innerHTML = DART_SVG;
+    const W = 112, H = 24;
+    const startCx = tx + Math.max(220, window.innerWidth * 0.22), startCy = -40;   // 屏幕外右上起手
+    d.style.left = (startCx - W / 2) + 'px';
+    d.style.top = (startCy - H / 2) + 'px';
+    d.style.transform = 'rotate(-28deg)';
+    document.body.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      d.style.left = (tx - W / 2 + 14.5) + 'px';
+      d.style.top = (ty - H / 2 - 50.5) + 'px';
+      d.style.transform = 'rotate(-74deg)';
+    }));
+    setTimeout(() => { if (done) done(); }, 630);
+    return d;
+  },
+  /* ---------- 加中心词：板中随时补锚点（原版「加中心词」）---------- */
+  async addCenterWord(unit) {
+    const b = this.ctx.board; if (!b) return;
+    const label = (await TY.askDialog({
+      mode: 'input', title: '加中心词', icon: '🎯',
+      sub: '中心词会成为板上的正圆锚点，便签围绕它聚拢。双击圆圈可删除。',
+      placeholder: '例如：AI 批改', okText: '上板'
+    }) || '').trim();
+    if (!label) return;
+    const cfg = Object.assign({}, b.config || {});
+    const list = (cfg.anchors || []).slice();
+    list.push({ id: 'a' + Date.now().toString(36), label: label.slice(0, 16), x: 0.5, y: 0.2 + 0.2 * Math.floor(list.length / 5) });
+    cfg.anchors = list;
+    TY.db.updateBoard(b.id, { config: cfg })
+      .then(() => { b.config = cfg; this.refreshBoard(true); toast('中心词「' + label + '」已上板 · 可拖动摆位'); })
+      .catch((e) => toast(e.message));
+  },
+  deleteCenterWord(unit, id) {
+    const b = this.ctx.board; if (!b) return;
+    const cfg = Object.assign({}, b.config || {});
+    cfg.anchors = (cfg.anchors || []).filter((a) => a.id !== id);
+    TY.db.updateBoard(b.id, { config: cfg })
+      .then(() => { b.config = cfg; this.refreshBoard(true); toast('中心词已删除'); })
+      .catch((e) => toast(e.message));
+  },
+  /* 老师端贴便签：平时收成右下角一个小按钮，点开才展开面板；支持传图、带「老师」标识 */
+  buildNoteDock() {
+    const colors = ['yellow', 'red', 'green', 'blue', 'purple', 'orange', 'pink'];
+    const me = localStorage.getItem('ty_teacher_name') || '老师';
+    let selColor = 'yellow', selShape = 'square', imgData = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'note-dock-wrap';
+    wrap.innerHTML = '<button type="button" class="dk-fab" title="老师也可以直接贴便签">✍️ 我也贴一张</button>'
+      + '<div class="note-dock">'
+      +   '<div class="dk-head"><span class="dk-avatar">👩🏻‍🏫</span><b>以「老师」身份贴一张</b><button type="button" class="dk-close" title="收起">✕</button></div>'
+      +   '<textarea class="dk-text" placeholder="写下你的想法…（也可以只传一张图片）"></textarea>'
+      +   '<div class="dk-preview" hidden></div>'
+      +   '<div class="dk-row"><input class="dk-name" value="' + esc(me) + '" title="署名" placeholder="署名">'
+      +     '<button type="button" class="dk-file">📎 图片</button>'
+      +     '<input type="file" class="dk-file-input" accept="image/*" hidden></div>'
+      +   '<div class="dk-row"><span class="dk-hint">颜色</span><div class="dk-swatches">'
+      +     colors.map((c, i) => {
+              const col = TY_NOTE_COLORS[c] || TY_NOTE_COLORS.yellow;
+              return '<button type="button" class="dk-sw' + (i === 0 ? ' on' : '') + '" data-c="' + c + '" style="background:' + col.bg + '"></button>';
+            }).join('')
+      +   '</div></div>'
+      +   '<div class="dk-row"><span class="dk-hint">形状</span><div class="dk-shapes">'
+      +     NOTE_SHAPES.map((s, i) => '<button type="button" class="dk-sh' + (i === 0 ? ' on' : '') + '" data-s="' + s.k + '" title="' + s.name + '">' + s.icon + '</button>').join('')
+      +   '</div></div>'
+      +   '<button type="button" class="btn btn-primary btn-sm dk-send">贴上 ✨</button>'
+      + '</div>';
+    const dock = wrap.querySelector('.note-dock');
+    const setOpen = (on) => wrap.classList.toggle('open', on);
+
+    const preview = dock.querySelector('.dk-preview');
+    const setPreview = () => {
+      if (!imgData) { preview.hidden = true; preview.innerHTML = ''; return; }
+      preview.hidden = false;
+      preview.innerHTML = '<img src="' + esc(imgData) + '" alt="预览"><button type="button" class="dk-clear" title="移除图片">✕</button>';
+      preview.querySelector('.dk-clear').onclick = () => { imgData = ''; setPreview(); };
+    };
+
+    wrap.querySelector('.dk-fab').onclick = () => {
+      setOpen(true);
+      setTimeout(() => { const t = dock.querySelector('.dk-text'); if (t) t.focus(); }, 60);
+    };
+    dock.querySelector('.dk-close').onclick = () => setOpen(false);
+    dock.querySelectorAll('.dk-sw').forEach((x) => { x.onclick = () => { selColor = x.dataset.c; dock.querySelectorAll('.dk-sw').forEach((y) => y.classList.remove('on')); x.classList.add('on'); }; });
+    dock.querySelectorAll('.dk-sh').forEach((x) => { x.onclick = () => { selShape = x.dataset.s; dock.querySelectorAll('.dk-sh').forEach((y) => y.classList.remove('on')); x.classList.add('on'); }; });
+
+    dock.querySelector('.dk-file').onclick = () => dock.querySelector('.dk-file-input').click();
+    dock.querySelector('.dk-file-input').onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      toast('图片处理中…');
+      this.compressImage(f)
+        .then((d) => { imgData = d; setPreview(); toast('图片已加上，点「贴上」即可'); })
+        .catch((err) => toast(err.message));
+    };
+
+    dock.querySelector('.dk-send').onclick = () => {
+      const ta = dock.querySelector('.dk-text');
+      const text = (ta.value || '').trim();
+      if (!text && !imgData) { toast('写点内容或传张图片再贴吧'); return; }
+      const who = (dock.querySelector('.dk-name').value || '').trim() || '老师';
+      localStorage.setItem('ty_teacher_name', who);
+      const spot = findFreeSpot(this.noteRows(), TY._ncCenterLast, null, (this.ctx.board.config || {}).anchors);
+      const data = { text, color: selColor, shape: selShape, px: spot.x, py: spot.y, w: imgData ? 230 : 190, role: 'teacher' };
+      if (imgData) data.img = imgData;
+      TY.db.submit({ boardId: this.ctx.board.id, type: 'note', partIdx: 0, author: who, data })
+        .then(() => { ta.value = ''; imgData = ''; setPreview(); setOpen(false); toast('贴好啦 ✨'); return this.refreshBoard(true); })
+        .catch((e) => toast(e.message));
+    };
+    return wrap;
+  },
+  /* 图片压缩：等比压到 max 内 + JPEG quality，避免把大图塞进数据库
+   * opts 可选：{ max: 最长边像素, quality: 0~1 }，默认 720 / 0.72（便签图用） */
+  compressImage(file, opts) {
+    const max = (opts && opts.max) || 720;
+    const quality = (opts && typeof opts.quality === 'number') ? opts.quality : 0.72;
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('图片读取失败'));
+      fr.onload = () => {
+        const im = new Image();
+        im.onerror = () => reject(new Error('图片解析失败'));
+        im.onload = () => {
+          let w = im.width || max, h = im.height || max;
+          if (w > max) { h = Math.round(h * max / w); w = max; }
+          if (h > max) { w = Math.round(w * max / h); h = max; }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);   // PNG 透明底转白，免得变黑块
+          cx.drawImage(im, 0, 0, w, h);
+          try { resolve(cv.toDataURL('image/jpeg', quality)); }
+          catch (err) { resolve(fr.result); }
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  },
+  async endBoard() {
+    const ok = await TY.askDialog({ mode: 'confirm', title: '结束并归档', sub: '归档后访客端停止提交，数据永久保存。', icon: '📦', danger: true, okText: '结束并归档' });
+    if (!ok) return;
+    try { await TY.db.archiveBoard(this.ctx.bid); toast('已归档'); await this.refreshBoard(); } catch (e) { toast(e.message); }
+  },
+  async reopenBoard() {
+    try { await TY.db.reopenBoard(this.ctx.bid); toast('已重新开启，访客可继续参与'); await this.refreshBoard(); } catch (e) { toast(e.message); }
+  },
+  /* 选择题：单选 ⇄ 多选。只改 config.multi，不动已提交的数据 ——
+     已投过的票照旧统计；访客端下一次轮询（约 8s）就会换成对应的可点方式。 */
+  async toggleMulti() {
+    const b = this.ctx.board;
+    if (!b || b.type !== 'choice') return;
+    const cfg = Object.assign({}, b.config || {});
+    cfg.multi = !cfg.multi;
+    try {
+      await TY.db.updateBoard(b.id, { config: cfg });
+      b.config = cfg;
+      toast(cfg.multi ? '已改成多选 ☑️ 访客可以勾多项' : '已改成单选 🔘 访客只能选一项');
+      await this.refreshBoard();   // 非静默刷新，顺手把按钮文案也换过来
+    } catch (e) { toast('切换失败：' + e.message); }
+  },
+  startPoll() {
+    this.stopPoll();
+    this.poll = setInterval(() => { if (document.hidden) return; if (this.ctx.bid) this.refreshBoard(true); }, 2500);
+  },
+  stopPoll() { if (this.poll) { clearInterval(this.poll); this.poll = null; } },
+
+  /* ============ 下发 ============ */
+  drawQR(canvas, text) {
+    /* 本地生成精致二维码：微圆角模块 + 同心圆角定位角 + 白底静区，不依赖外部 API（机房断网也能下发） */
+    const qr = qrcode(0, 'H');   // ECC H：容错率高，投屏被拍糊也能扫
+    qr.addData(text);
+    qr.make();
+    const n = qr.getModuleCount();
+    const quiet = 4;             // 静区 4 格（扫码器更稳）
+    const total = n + quiet * 2;
+    const size = 420;
+    const scale = size / total;  // 浮点铺满，模块不浪费像素
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+    /* 三个定位角（7×7）：同心圆角方（外框→白环→实心核），比 49 个小模块拼出来精致 */
+    const isFinder = (row, col) =>
+      (row < 7 && col < 7) || (row < 7 && col >= n - 7) || (row >= n - 7 && col < 7);
+    const drawFinder = (fr, fc) => {
+      const x = (fc + quiet) * scale, y = (fr + quiet) * scale, u = scale;
+      const box = (k, rad) => {                       // 以 7×7 外框为基准居中画 k×k
+        const off = (7 - k) / 2 * u;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x + off, y + off, k * u, k * u, rad);
+        else ctx.rect(x + off, y + off, k * u, k * u);
+        ctx.fill();
+      };
+      ctx.fillStyle = '#1C1917'; box(7, u * 1.25);
+      ctx.fillStyle = '#fff'; box(5, u * 0.9);
+      ctx.fillStyle = '#1C1917'; box(3, u * 0.55);
+    };
+    drawFinder(0, 0); drawFinder(0, n - 7); drawFinder(n - 7, 0);
+    const r = scale * 0.3;       // 模块微圆角：清爽不碎
+    for (let row = 0; row < n; row++) {
+      for (let col = 0; col < n; col++) {
+        if (!qr.isDark(row, col) || isFinder(row, col)) continue;
+        const x = (col + quiet) * scale, y = (row + quiet) * scale;
+        ctx.fillStyle = '#1C1917';
+        ctx.beginPath();
+        if (ctx.roundRect) { ctx.roundRect(x, y, scale, scale, r); }
+        else { ctx.rect(x, y, scale, scale); }
+        ctx.fill();
+      }
+    }
+  },
+  async publish() {
+    const b = this.ctx.board; if (!b) return;
+    const url = TY.studentUrl(b.id);
+    // 互动码：一级信息（大号码 + 复制），投屏/口头场景直接念码
+    const codeBox = document.getElementById('pub-code');
+    if (b.code) {
+      codeBox.style.display = 'block';
+      document.getElementById('pc-num').textContent = fmtCode(b.code);
+    } else { codeBox.style.display = 'none'; }
+    document.getElementById('qr-link').textContent = url;
+    const cv = document.getElementById('qr-cv');
+    if (cv) this.drawQR(cv, url);
+    this.show('m-pub');
+  },
+  async copyCode() {
+    const code = this.ctx.board && this.ctx.board.code;
+    const s = code ? String(code) : '';
+    if (!s) { toast('暂无互动码'); return; }
+    try { await navigator.clipboard.writeText(s); toast('互动码 ' + fmtCode(s) + ' 已复制'); }
+    catch (e) { TY.askDialog({ mode: 'text', title: '互动码', sub: '复制失败，可手动全选复制。', icon: '🔑', text: s }); }
+  },
+  async copyLink() {
+    const url = TY.studentUrl(this.ctx.board.id);
+    try { await navigator.clipboard.writeText(url); toast('访客链接已复制'); }
+    catch (e) { TY.askDialog({ mode: 'text', title: '访客链接', sub: '复制失败，可手动全选复制。', icon: '🔗', text: url }); }
+  },
+
+  /* ============ 导出 ============ */
+  exportText() {
+    const b = this.ctx.board;
+    const { units, meta } = boardUnits(b);
+    let out = `【一起AI · 互动白板】${b.title}\n类型：${TYPES[b.type].name}\n时间：${fmtTime(b.created_at)}\n${'='.repeat(26)}\n`;
+    if (meta && meta.material) { out += `材料：${meta.material.title}\n链接：${meta.material.url}\n${meta.material.desc ? '提示：' + meta.material.desc + '\n' : ''}`; }
+    units.forEach((u, i) => {
+      const rows = subsOf(this.boardRows, u);
+      out += `\n◆ ${u.title}\n`;
+      if (u.subType === 'choice') u.options.forEach((o, j) => { const cn = rows.filter((r) => Array.isArray(r.data.sel) && r.data.sel.includes(j)).length; out += `  ${String.fromCharCode(65 + j)}. ${o} — ${cn} 票\n`; });
+      else if (u.subType === 'blank') rows.forEach((r) => { out += `  ${r.author}：${r.data.text || ''}\n`; });
+      else if (u.subType === 'signin') {
+        const items = rosterItems(rows);
+        out += `  报名 ${items.length} 人\n`;
+        items.forEach((it, k) => { out += `  ${k + 1}. ${it.name}（${fmtTime(it.created_at)}）\n`; });
+        if (this.rc && this.rc.current) out += `\n  本次点名抽中：${this.rc.current}\n`;
+        if (this.rc && this.rc.groups) {
+          this.rc.groups.forEach((g, gi) => { out += `  第 ${gi + 1} 组（${g.length} 人）：${g.join('、')}\n`; });
+        }
+      }
+      else if (u.subType === 'cloud') { const f = {}; rows.forEach((r) => { const k = String(r.data.text || '').trim(); if (k) f[k] = (f[k] || 0) + 1; }); Object.entries(f).sort((a, b2) => b2[1] - a[1]).forEach(([w, cn]) => { out += `  ${w} × ${cn}\n`; }); }
+      else rows.forEach((r) => { out += `  [👍${r.likes || 0}] ${r.author}：${r.data.text || ''}\n`; });
+    });
+    const doCopy = (s) => (navigator.clipboard ? navigator.clipboard.writeText(s).then(() => toast('结果已复制，可粘贴存档')) : toast('复制失败'));
+    doCopy(out).catch(() => { TY.askDialog({ mode: 'text', title: '复制内容', sub: '复制失败，可手动全选复制。', icon: '📋', text: out }); });
+  }
+};
+window.App = App;
+window.addEventListener('DOMContentLoaded', () => App.boot());
+</script>
+</body>
+</html>

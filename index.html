@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一起AI · 智汇共研 — 普陀区AI赋能工作坊</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cg%20transform%3D%22rotate%28-4%2032%2032%29%22%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2212%22%20fill%3D%22%23221e19%22%2F%3E%3Cpath%20d%3D%22M20%2045L32%2021l12%2024H20z%22%20fill%3D%22%23f7f2ea%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2239.2%22%20r%3D%224.6%22%20fill%3D%22%23bf3f1e%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%224.4%22%20fill%3D%22%23bf3f1e%22%2F%3E%3Crect%20x%3D%2247%22%20y%3D%2247%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%224%22%20fill%3D%22%23e6dcc6%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+<style>
+  :root{
+    --paper:#f7f2ea;
+    --paper-2:#ede6d9;
+    --ink:#221e19;
+    --ink-soft:rgba(34,30,25,.62);
+    --line:rgba(34,30,25,.25);
+    --accent:#bf3f1e;
+    --sticky-yellow:#f6e7a1;
+    --sticky-green:#cfe3cf;
+    --sticky-pink:#f2cfcb;
+    --sticky-blue:#cbdce8;
+    --shadow:3px 4px 0 rgba(34,30,25,.12);
+    --shadow-hover:4px 6px 0 rgba(34,30,25,.18);
+    --radius:4px;
+    --ease-out:cubic-bezier(.22,.61,.36,1);
+    --ease-stick:cubic-bezier(.34,1.56,.64,1);
+    --ease-in:cubic-bezier(.4,0,1,1);
+    --font-kai:'LXGW WenKai Screen','Kaiti SC','KaiTi',serif;
+    --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-padding-top:80px}
+  @media (prefers-reduced-motion: no-preference){
+    html{scroll-behavior:smooth}
+  }
+  body{
+    font-family:'LXGW WenKai Screen','Kaiti SC','KaiTi',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.85;
+    overflow-x:hidden;
+  }
+  /* 纸纹噪点覆层 */
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");}
+  .container{max-width:1120px;margin:0 auto;padding:0 32px}
+
+  /* ===== NAV ===== */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(247,242,234,.92);
+    border-bottom:1px dashed var(--line);
+  }
+  .nav-inner{
+    max-width:1120px;margin:0 auto;padding:0 32px;
+    height:64px;display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--font-kai);font-weight:600;font-size:18px;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+  .logo-mark{width:30px;height:30px;flex-shrink:0}
+  .logo-dot{color:var(--accent)}
+  .nav-links{display:flex;gap:28px;list-style:none}
+  .nav-links a{
+    position:relative;text-decoration:none;color:var(--ink-soft);
+    font-family:var(--font-kai);font-size:14.5px;font-weight:600;
+    transition:color .15s var(--ease-out);
+  }
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:-4px;width:0;height:0;
+    border-bottom:1px dashed var(--accent);
+    transition:width .18s var(--ease-out);
+  }
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a:hover::after{width:100%}
+
+  /* ===== BOARD PREVIEW ===== */
+  .board-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .board-stage{
+    position:relative;height:380px;overflow:hidden;
+    background:var(--paper-2);
+    border:1px solid rgba(34,30,25,.3);border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .bnote{
+    position:absolute;width:158px;padding:12px 14px;border-radius:2px;
+    font-size:12px;font-weight:600;line-height:1.55;color:var(--ink);
+    border:1px solid rgba(34,30,25,.14);box-shadow:2px 3px 0 rgba(34,30,25,.12);
+  }
+  .bnote small{display:block;font-family:var(--font-mono);font-size:9.5px;opacity:.7;font-weight:600;margin-bottom:3px;letter-spacing:.08em}
+  .bnote .who{display:block;margin-top:8px;font-size:10px;opacity:.62;font-weight:600}
+  .bnote.is-teacher{outline:2px solid var(--accent);outline-offset:1px}
+  .board-feature-list{display:flex;flex-direction:column;gap:12px;margin:22px 0 26px}
+  .bf{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--ink-soft);line-height:1.75}
+  .bf b{color:var(--ink);font-weight:600}
+  .bf-ico{width:34px;height:34px;border-radius:2px;border:1px solid rgba(34,30,25,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+
+  /* ===== EVENTS LIST（缝线 + 朱砂节点） ===== */
+  .ev-list{position:relative;border-top:1px dashed var(--line)}
+  .ev-list::before{
+    content:'';position:absolute;left:11px;top:14px;bottom:14px;width:0;
+    border-left:1px dashed rgba(34,30,25,.4);
+  }
+  .ev-list.is-on::before{animation:sew .9s var(--ease-out)}
+  @keyframes sew{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+  .ev-item{position:relative;border-bottom:1px dashed var(--line);padding-left:34px}
+  .ev-item::before{
+    content:'';position:absolute;left:7px;top:27px;width:9px;height:9px;
+    border-radius:50%;background:var(--accent);
+    transform:scale(0);
+    transition:transform .3s var(--ease-stick);
+    transition-delay:calc(.3s + var(--i,0)*.18s);
+  }
+  .ev-list.is-on .ev-item::before{transform:scale(1)}
+  .ev-row{
+    width:100%;display:flex;align-items:center;gap:16px;
+    padding:20px 6px;background:none;border:none;cursor:pointer;text-align:left;
+    transition:background .15s;font-family:inherit;
+  }
+  .ev-row:hover{background:rgba(255,253,246,.7)}
+  .ev-no{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--accent);border:1px solid rgba(34,30,25,.3);padding:3px 9px;border-radius:2px;flex-shrink:0;letter-spacing:.08em}
+  .ev-date{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);width:86px;flex-shrink:0;letter-spacing:.04em}
+  .ev-title{font-family:var(--font-kai);font-size:15.5px;font-weight:600;letter-spacing:.01em;flex:1;min-width:0;color:var(--ink)}
+  .ev-meta{font-size:12.5px;color:var(--ink-soft);flex-shrink:0}
+  .ev-arrow{
+    width:30px;height:30px;border-radius:2px;border:1px solid rgba(34,30,25,.35);background:transparent;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    font-size:15px;color:var(--ink-soft);transition:transform .25s var(--ease-out), background .15s, color .15s;
+  }
+  .ev-item.open .ev-arrow{transform:rotate(90deg);background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .ev-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease-out);perspective:700px}
+  .ev-item.open .ev-panel{grid-template-rows:1fr}
+  .ev-fold{overflow:hidden;min-height:0}
+  .ev-card{
+    margin:0 6px 26px;background:#fffdf6;border:1px solid rgba(34,30,25,.3);
+    border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);
+    transform-origin:top center;transform:rotateX(.5deg);
+    transition:transform .5s var(--ease-out);
+  }
+  .ev-item.open .ev-card{transform:rotateX(0)}
+  .ev-card-desc{font-size:13.5px;color:var(--ink-soft);margin-bottom:16px;line-height:1.8}
+  .ev-materials{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .ev-mat{
+    display:flex;flex-direction:column;gap:8px;align-items:flex-start;
+    background:var(--paper-2);border:1px solid rgba(34,30,25,.3);border-radius:2px;padding:18px;
+    cursor:pointer;text-align:left;font-family:inherit;
+    transition:transform .15s var(--ease-out), box-shadow .15s var(--ease-out);
+  }
+  .ev-mat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .ev-mat:active{transform:translateY(1px);box-shadow:1px 1px 0 rgba(34,30,25,.14)}
+  .ev-mat h4{font-family:var(--font-kai);font-size:15px;font-weight:600;color:var(--ink)}
+  .ev-mat p{font-size:12px;color:var(--ink-soft);line-height:1.7;flex:1}
+  .ev-mat .go{font-size:12.5px;font-weight:600;color:var(--accent)}
+  .series-note{
+    margin:26px 0 0;font-size:13px;color:var(--ink-soft);
+    display:flex;align-items:center;gap:8px;
+  }
+  .series-note::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+  /* ===== PREVIEW MODAL ===== */
+  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;padding:48px 20px}
+  .modal.open{display:flex}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(34,30,25,.45)}
+  .modal-card{
+    position:relative;background:var(--paper);border:1px solid rgba(34,30,25,.35);border-radius:var(--radius);
+    width:min(760px,100%);max-height:calc(100vh - 96px);overflow:auto;
+    box-shadow:6px 8px 0 rgba(34,30,25,.18);
+  }
+  .modal-head{
+    position:sticky;top:0;background:var(--paper);z-index:2;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:22px 28px;border-bottom:1px dashed var(--line);
+  }
+  .modal-head h2{font-family:var(--font-kai);font-size:22px;font-weight:600;letter-spacing:.01em}
+  .modal-close{
+    width:36px;height:36px;border-radius:2px;border:1px solid rgba(34,30,25,.35);
+    background:transparent;cursor:pointer;font-size:18px;color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,color .15s;
+  }
+  .modal-close:hover{background:var(--ink);color:var(--paper)}
+  .modal-body{padding:28px}
+  .modal-lead{font-size:15px;color:var(--ink-soft);line-height:1.85;margin-bottom:26px}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .photo-tile{
+    aspect-ratio:4/3;border-radius:2px;border:1.5px dashed rgba(34,30,25,.35);
+    background:var(--paper-2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    color:var(--ink-soft);font-size:12px;font-weight:600;
+  }
+  .photo-tile svg{width:26px;height:26px;opacity:.55}
+  .photo-tip{margin-top:18px;font-size:13px;color:var(--ink-soft);background:var(--paper-2);border:1px dashed var(--line);border-radius:2px;padding:12px 16px}
+  .doc{border:1px solid rgba(34,30,25,.35);border-radius:var(--radius);overflow:hidden}
+  .doc-head{background:var(--ink);color:var(--paper);padding:28px 30px}
+  .doc-head .kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+  .doc-head h3{font-family:var(--font-kai);font-size:20px;font-weight:600;letter-spacing:.01em;margin-top:8px;line-height:1.5}
+  .doc-head .doc-meta{margin-top:10px;font-family:var(--font-mono);font-size:12px;opacity:.65}
+  .doc-body{padding:26px 30px;background:#fffdf6}
+  .doc-outline{list-style:none;counter-reset:part}
+  .doc-outline li{counter-increment:part;position:relative;padding:12px 0 12px 40px;border-bottom:1px dashed var(--line);font-size:15px;font-weight:600}
+  .doc-outline li:last-child{border-bottom:none}
+  .doc-outline li::before{content:counter(part,cjk-ideographic) "、";position:absolute;left:0;top:12px;color:var(--accent);font-size:13px;font-weight:600}
+  .doc-outline li span{display:block;font-size:12.5px;font-weight:400;color:var(--ink-soft);margin-top:2px}
+  .doc-state{margin-top:18px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--accent);background:transparent;border:1px dashed var(--accent);padding:8px 14px;border-radius:2px}
+
+  @media (max-width:900px){
+    .board-wrap{grid-template-columns:1fr}
+    .board-stage{height:320px}
+    .ev-materials{grid-template-columns:1fr}
+    .ev-row{flex-wrap:wrap;gap:10px}
+    .ev-meta{display:none}
+    .photo-grid{grid-template-columns:repeat(2,1fr)}
+    .modal{padding:20px 12px}
+    .modal-body{padding:20px}
+  }
+  .nav-right{display:flex;align-items:center;gap:10px}
+
+  /* ===== BUTTONS ===== */
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:10px 22px;border-radius:2px;
+    font-family:var(--font-kai);font-size:14px;font-weight:600;letter-spacing:.02em;
+    text-decoration:none;cursor:pointer;border:none;
+    background:var(--ink);color:var(--paper);
+    box-shadow:2px 3px 0 rgba(34,30,25,.2);
+    transition:transform .15s var(--ease-out), box-shadow .15s var(--ease-out);
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:3px 4px 0 rgba(34,30,25,.24)}
+  .btn:active{transform:translateY(1px);box-shadow:0 0 0 rgba(34,30,25,.2)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn-ghost:hover{box-shadow:3px 4px 0 rgba(34,30,25,.18)}
+  .btn-sm{padding:7px 16px;font-size:13px}
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;overflow:hidden;
+    padding:88px 0 72px;
+  }
+  .hero-announce{display:flex;justify-content:center;margin-bottom:52px}
+  .announce-pill{
+    display:inline-flex;align-items:center;gap:10px;
+    background:#fffdf6;border:1px solid var(--ink);border-radius:var(--radius);
+    padding:6px 12px 6px 8px;font-size:13px;color:var(--ink-soft);
+    box-shadow:var(--shadow);text-decoration:none;cursor:pointer;
+    transition:transform .15s var(--ease-out), box-shadow .15s var(--ease-out);
+  }
+  .announce-pill:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+  .announce-pill:active{transform:translateY(1px);box-shadow:1px 1px 0 rgba(34,30,25,.14)}
+  .announce-pill .tag{
+    background:var(--sticky-yellow);color:var(--ink);
+    font-family:var(--font-kai);font-weight:600;font-size:11.5px;padding:3px 9px;border-radius:2px;
+    border:1px solid rgba(34,30,25,.25);
+  }
+  .announce-pill strong{color:var(--ink);font-weight:600}
+  .announce-pill .arrow{color:var(--ink-soft);padding-right:6px}
+
+  .hero-grid{
+    display:grid;grid-template-columns:1.1fr .9fr .9fr;
+    gap:40px;align-items:center;
+  }
+  .hero h1{
+    font-family:var(--font-kai);
+    font-size:clamp(44px, 5.6vw, 72px);
+    line-height:1.28;letter-spacing:.01em;font-weight:600;
+  }
+  .hero h1 .zhusha{position:relative;display:inline-block;color:var(--ink)}
+  .hero h1 .zhusha svg{position:absolute;left:-2%;bottom:-8px;width:104%;height:16px}
+  .hero h1 .zhusha path{stroke:var(--accent);stroke-width:5;fill:none;stroke-linecap:round;
+    stroke-dasharray:620;stroke-dashoffset:620;animation:drawline .8s var(--ease-out) 1.15s forwards}
+  @keyframes drawline{to{stroke-dashoffset:0}}
+  .hero-sub{margin-top:20px;font-size:16px;color:var(--ink-soft);max-width:400px;line-height:1.85}
+  .hero-actions{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap}
+
+  /* Hero 三拍入场 */
+  .beat{opacity:0;animation:rise .5s var(--ease-out) forwards}
+  .beat-1{animation-delay:.1s}.beat-2{animation-delay:.32s}.beat-3{animation-delay:.54s}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .beat-stick{opacity:0;animation:stick .5s var(--ease-stick) .78s forwards}
+  @keyframes stick{0%{opacity:0;transform:rotate(-4deg) scale(.94) translateY(10px)}
+    70%{opacity:1;transform:rotate(-.4deg) scale(1.02) translateY(-2px)}
+    100%{opacity:1;transform:rotate(-1deg) scale(1) translateY(0)}}
+
+  .hero-visual{display:flex;justify-content:center;align-items:center}
+  .visual-note{
+    position:relative;width:300px;height:300px;
+    background:var(--sticky-yellow);
+    box-shadow:var(--shadow);
+    transform:rotate(-1deg);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .visual-note::before{
+    content:'';position:absolute;top:-10px;left:50%;margin-left:-36px;width:72px;height:20px;
+    background:rgba(242,239,230,.85);
+    box-shadow:0 1px 2px rgba(34,30,25,.12);transform:rotate(-3deg);
+  }
+
+  /* Logo 组装动画：分件飞入，点击可重播 */
+  .visual-note{cursor:pointer}
+  .lg{display:block;overflow:visible}
+  .lg .p{opacity:0;transform-box:fill-box;transform-origin:center}
+  .lg.play .p-board{animation:lgBoard .65s var(--ease-stick) 1.05s forwards}
+  .lg.play .p-tri{animation:lgTri .55s var(--ease-stick) 1.42s forwards}
+  .lg.play .p-dot{animation:lgDot .5s var(--ease-stick) 1.78s forwards}
+  .lg.play .p-chip-r{animation:lgChipR .45s var(--ease-stick) 2.02s forwards}
+  .lg.play .p-chip-c{animation:lgChipC .45s var(--ease-stick) 2.16s forwards}
+  @keyframes lgBoard{
+    0%{opacity:0;transform:translate(-64px,-44px) rotate(-38deg) scale(.55)}
+    62%{opacity:1;transform:translate(3px,2px) rotate(2deg) scale(1.05)}
+    100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+  }
+  @keyframes lgTri{
+    0%{opacity:0;transform:translateY(-88px) rotate(26deg)}
+    65%{opacity:1;transform:translateY(6px) rotate(-4deg)}
+    100%{opacity:1;transform:translateY(0) rotate(0)}
+  }
+  @keyframes lgDot{
+    0%{opacity:0;transform:scale(0)}
+    60%{opacity:1;transform:scale(1.4)}
+    80%{transform:scale(.88)}
+    100%{opacity:1;transform:scale(1)}
+  }
+  @keyframes lgChipR{
+    0%{opacity:0;transform:translate(-52px,-50px) rotate(-100deg) scale(.6)}
+    70%{opacity:1;transform:translate(2px,2px) rotate(8deg) scale(1.08)}
+    100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+  }
+  @keyframes lgChipC{
+    0%{opacity:0;transform:translate(54px,48px) rotate(90deg) scale(.6)}
+    70%{opacity:1;transform:translate(-2px,-2px) rotate(-8deg) scale(1.08)}
+    100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+  }
+
+  .hero-side{display:flex;flex-direction:column;gap:18px}
+  .side-item{display:flex;flex-direction:column;gap:2px}
+  .side-item .label{font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+  .side-item .value{font-family:var(--font-kai);font-size:16.5px;font-weight:600;letter-spacing:.01em}
+  .side-item .value span{color:var(--ink-soft);font-weight:400;font-size:13px}
+
+  .logo-row{
+    margin-top:72px;padding-top:32px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;
+  }
+  .logo-row .org{font-family:var(--font-kai);font-size:14px;font-weight:600;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
+  .logo-row .org small{display:block;font-family:var(--font-mono);font-size:11px;font-weight:400;color:var(--ink-soft);letter-spacing:.06em}
+
+  /* ===== SECTION ===== */
+  section{padding:88px 0;border-top:1px dashed var(--line)}
+  .section-head{margin-bottom:44px;max-width:720px}
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12px;font-weight:600;
+    color:var(--accent);letter-spacing:.2em;
+    margin-bottom:14px;
+  }
+  h2{font-family:var(--font-kai);font-size:clamp(30px,3.6vw,40px);letter-spacing:.01em;line-height:1.3;font-weight:600}
+  .section-desc{margin-top:14px;font-size:16px;color:var(--ink-soft);line-height:1.85}
+
+  /* ===== reveal（仅 JS 可用时初始隐藏，防白屏） ===== */
+  .js .reveal,.js .section-head{opacity:0;transform:translateY(14px);
+    transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);
+    transition-delay:calc(var(--i,0)*80ms)}
+  .js .reveal.is-on,.js .section-head.is-on{opacity:1;transform:translateY(0)}
+
+  /* ===== TABS ===== */
+  .tabs{
+    display:inline-flex;gap:8px;
+    margin-bottom:28px;
+  }
+  .tab{
+    padding:8px 20px;border-radius:2px;font-family:var(--font-kai);font-size:13.5px;font-weight:600;
+    color:var(--ink-soft);cursor:pointer;border:1px solid rgba(34,30,25,.4);background:transparent;
+    transform:scale(.96);
+    transition:transform .22s var(--ease-stick), background .18s var(--ease-out), color .18s var(--ease-out), border-color .18s var(--ease-out);
+  }
+  .tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:scale(1)}
+  .tab .cnt{
+    display:inline-block;margin-left:6px;font-family:var(--font-mono);font-size:10.5px;
+    border:1px solid rgba(34,30,25,.3);color:var(--accent);padding:0 7px;border-radius:2px;
+    font-weight:600;
+  }
+  .tab.active .cnt{color:var(--paper);border-color:rgba(247,242,234,.5)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* ===== QUESTION CARDS（便签贴墙） ===== */
+  .q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .q-card{
+    position:relative;background:#fffdf6;border:1px solid rgba(34,30,25,.15);
+    border-radius:2px;
+    padding:26px 22px 16px;display:flex;flex-direction:column;gap:12px;
+    box-shadow:var(--shadow);
+  }
+  .q-card::before{
+    content:'';position:absolute;top:-9px;left:50%;margin-left:-34px;width:68px;height:19px;
+    background:rgba(242,239,230,.85);transform:rotate(-2.5deg);
+    box-shadow:0 1px 2px rgba(34,30,25,.12);
+  }
+  .js .q-card{opacity:0;transform:rotate(var(--tilt,0deg)) translateY(16px);
+    transition:opacity .45s var(--ease-stick),transform .45s var(--ease-stick),box-shadow .18s var(--ease-out);
+    transition-delay:calc(var(--i,0)*80ms)}
+  .js .q-card.is-on{opacity:1;transform:rotate(var(--tilt,0deg)) translateY(0)}
+  .js .q-card.is-on:hover,.q-card:hover{transform:rotate(0deg) translateY(-4px);box-shadow:var(--shadow-hover);transition-delay:0ms}
+  .js .q-card.is-on:active,.q-card:active{transform:translateY(1px);box-shadow:1px 1px 0 rgba(34,30,25,.14);transition-delay:0ms}
+  .q-grid .q-card:nth-child(1){--i:0;--tilt:-1.1deg;background:var(--sticky-yellow)}
+  .q-grid .q-card:nth-child(2){--i:1;--tilt:.8deg;background:var(--sticky-green)}
+  .q-grid .q-card:nth-child(3){--i:2;--tilt:-.6deg;background:var(--sticky-pink)}
+  .q-grid .q-card:nth-child(4){--i:3;--tilt:1deg;background:var(--sticky-blue)}
+  .q-grid .q-card:nth-child(5){--i:4;--tilt:-.9deg;background:var(--sticky-yellow)}
+  .q-grid .q-card:nth-child(6){--i:5;--tilt:.7deg;background:var(--sticky-green)}
+  .q-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{font-family:var(--font-kai);font-size:11px;font-weight:600;padding:2px 9px;border-radius:2px;border:1px solid rgba(34,30,25,.3)}
+  .chip-blue{background:var(--sticky-blue);color:var(--ink)}
+  .chip-green{background:var(--sticky-green);color:var(--ink)}
+  .chip-orange{background:var(--sticky-yellow);color:var(--ink)}
+  .chip-violet{background:var(--sticky-pink);color:var(--ink)}
+  .chip-gray{background:transparent;color:var(--ink-soft);border-style:dashed}
+  .q-card h3{font-family:var(--font-kai);font-size:16px;line-height:1.65;letter-spacing:.01em;font-weight:600}
+  .q-card .quote{
+    font-size:13px;color:var(--ink-soft);line-height:1.8;
+    padding-left:12px;border-left:1px dashed rgba(34,30,25,.4);
+  }
+  .q-foot{
+    margin-top:auto;display:flex;align-items:center;justify-content:space-between;
+    padding-top:10px;border-top:1px dashed var(--line);
+    font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);
+  }
+  .q-foot .like{display:flex;align-items:center;gap:5px;font-weight:600;color:var(--accent)}
+
+  .live-empty{
+    background:#fffdf6;border:1.5px dashed rgba(34,30,25,.4);border-radius:var(--radius);
+    padding:56px 32px;text-align:center;box-shadow:var(--shadow);
+  }
+  .live-empty .qr{
+    width:120px;height:120px;margin:0 auto 18px;border-radius:2px;
+    background:repeating-conic-gradient(var(--ink) 0% 25%, #fffdf6 0% 50%) 0 0/24px 24px;
+    border:6px solid #fffdf6;box-shadow:var(--shadow);
+  }
+  .live-empty h3{font-family:var(--font-kai);font-size:18px;letter-spacing:.01em;margin-bottom:8px;font-weight:600}
+  .live-empty p{color:var(--ink-soft);font-size:14px}
+  .live-strip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+
+  /* ===== WORKS ===== */
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  .filter{
+    padding:6px 14px;border-radius:2px;font-family:var(--font-kai);font-size:12.5px;font-weight:600;
+    border:1px solid rgba(34,30,25,.4);background:transparent;color:var(--ink-soft);cursor:pointer;
+    transform:scale(.96);
+    transition:transform .22s var(--ease-stick), background .18s var(--ease-out), color .18s var(--ease-out), border-color .18s var(--ease-out);
+  }
+  .filter:hover{color:var(--ink);border-color:var(--ink)}
+  .filter.active{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:scale(1)}
+  .w-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .w-card{
+    position:relative;background:#fffdf6;border:1px solid rgba(34,30,25,.2);
+    border-radius:2px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;
+  }
+  .w-card::before{
+    content:'';position:absolute;top:-8px;left:18px;width:58px;height:17px;
+    background:rgba(242,239,230,.85);transform:rotate(-3deg);
+    box-shadow:0 1px 2px rgba(34,30,25,.12);z-index:2;
+  }
+  .w-card::after{
+    content:'';position:absolute;right:0;bottom:0;width:0;height:0;
+    border-style:solid;border-width:0 0 16px 16px;
+    border-color:transparent transparent var(--paper-2) transparent;
+    filter:drop-shadow(-1px -1px 1px rgba(34,30,25,.2));
+    opacity:0;transition:opacity .2s var(--ease-out);
+  }
+  .w-card:hover::after{opacity:1}
+  .js .w-card{opacity:0;transform:rotate(var(--tilt,0deg)) translateY(14px);
+    transition:opacity .45s var(--ease-stick),transform .45s var(--ease-stick),box-shadow .18s var(--ease-out);
+    transition-delay:calc(var(--i,0)*80ms)}
+  .js .w-card.is-on{opacity:1;transform:rotate(var(--tilt,0deg)) translateY(0)}
+  .js .w-card.is-on:hover,.w-card:hover{transform:rotate(0deg) translateY(-4px);box-shadow:var(--shadow-hover);transition-delay:0ms}
+  .js .w-card.is-on:active,.w-card:active{transform:translateY(1px);box-shadow:1px 1px 0 rgba(34,30,25,.14);transition-delay:0ms}
+  #works .w-grid .w-card:nth-child(1){--i:0;--tilt:-.7deg}
+  #works .w-grid .w-card:nth-child(2){--i:1;--tilt:.5deg}
+  #works .w-grid .w-card:nth-child(3){--i:2;--tilt:-.4deg}
+  #works .w-grid .w-card:nth-child(4){--i:3;--tilt:.8deg}
+  #works .w-grid .w-card:nth-child(5){--i:4;--tilt:-.5deg}
+  #works .w-grid .w-card:nth-child(6){--i:5;--tilt:.6deg}
+  #resources .w-grid .w-card:nth-child(1){--i:0;--tilt:-.6deg}
+  #resources .w-grid .w-card:nth-child(2){--i:1;--tilt:.5deg}
+  #resources .w-grid .w-card:nth-child(3){--i:2;--tilt:-.4deg}
+  .w-cover{
+    height:120px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-kai);font-size:14px;font-weight:600;letter-spacing:.08em;
+    color:var(--ink);border-radius:2px 2px 0 0;
+  }
+  .w-cover.c1{background:var(--sticky-yellow)}
+  .w-cover.c2{background:var(--sticky-green)}
+  .w-cover.c3{background:var(--sticky-pink)}
+  .w-cover.c4{background:var(--sticky-blue)}
+  .w-cover.c5{background:var(--sticky-pink)}
+  .w-cover.c6{background:var(--sticky-yellow)}
+  .w-body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .w-body h3{font-family:var(--font-kai);font-size:15px;letter-spacing:.01em;line-height:1.6;font-weight:600}
+  .w-body p{font-size:12.5px;color:var(--ink-soft);line-height:1.75}
+  .w-foot{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 18px;border-top:1px dashed var(--line);
+    font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);
+  }
+  .w-foot .author{font-weight:600;color:var(--ink)}
+
+  /* ===== GROUPS ===== */
+  .g-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .g-card{
+    background:#fffdf6;border:1px solid rgba(34,30,25,.25);border-radius:2px;
+    padding:22px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);
+  }
+  .g-card .g-icon{
+    width:40px;height:40px;border-radius:2px;
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;
+    border:1px solid rgba(34,30,25,.25);
+  }
+  .g-card h3{font-family:var(--font-kai);font-size:16px;letter-spacing:.01em;font-weight:600}
+  .g-card .num{font-family:var(--font-mono);font-size:26px;font-weight:600;line-height:1}
+  .g-card .num span{font-family:var(--font-kai);font-size:12px;font-weight:400;color:var(--ink-soft);margin-left:3px}
+  /* 组员名单：一行一个姓名，进场扫一眼就能对号入座（2026-12-23 用户要求去掉学校标签直出姓名） */
+  .g-names{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+  .g-names span{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+  .g-names .pending{color:var(--ink-soft);font-size:12px}
+
+  /* ===== TIMELINE（弹层内：缝线描画） ===== */
+  .timeline{position:relative;padding-left:34px}
+  .timeline::before{
+    content:'';position:absolute;left:9px;top:6px;bottom:6px;width:0;
+    border-left:1px dashed rgba(34,30,25,.4);
+  }
+  .timeline.is-on::before{animation:sew .9s var(--ease-out)}
+  .t-item{position:relative;padding-bottom:28px}
+  .t-item:last-child{padding-bottom:0}
+  .t-item::before{
+    content:'';position:absolute;left:-30px;top:6px;width:11px;height:11px;
+    border-radius:50%;background:var(--accent);
+    transform:scale(0);
+    transition:transform .3s var(--ease-stick);
+    transition-delay:calc(.3s + var(--i,0)*.18s);
+  }
+  .timeline.is-on .t-item::before{transform:scale(1)}
+  .t-item:nth-child(1){--i:0}.t-item:nth-child(2){--i:1}.t-item:nth-child(3){--i:2}
+  .t-item:nth-child(4){--i:3}.t-item:nth-child(5){--i:4}.t-item:nth-child(6){--i:5}
+  .t-time{font-family:var(--font-mono);font-size:12.5px;color:var(--accent);letter-spacing:.04em}
+  .t-title{font-family:var(--font-kai);font-size:16px;font-weight:600;letter-spacing:.01em;margin-top:3px}
+  .t-desc{font-size:13px;color:var(--ink-soft);margin-top:3px}
+
+  /* ===== CTA（大便签按钮） ===== */
+  .cta{
+    background:var(--paper-2);color:var(--ink);
+    border:1.5px solid var(--ink);border-radius:var(--radius);
+    padding:72px 56px;text-align:center;position:relative;
+    box-shadow:var(--shadow);
+  }
+  .cta::before{
+    content:'';position:absolute;top:-11px;left:50%;margin-left:-44px;width:88px;height:22px;
+    background:rgba(242,239,230,.85);transform:rotate(-2.5deg);
+    box-shadow:0 1px 2px rgba(34,30,25,.12);
+  }
+  .cta h2{color:var(--ink);position:relative}
+  .cta p{color:var(--ink-soft);margin:14px auto 36px;max-width:560px;font-size:15px;position:relative;line-height:1.85}
+  .cta .hero-actions{justify-content:center;position:relative}
+  .btn-light{
+    background:var(--sticky-yellow);color:var(--ink);
+    padding:16px 32px;font-size:16px;
+    box-shadow:var(--shadow);position:relative;transform:rotate(-1deg);
+  }
+  .btn-light::before{
+    content:'';position:absolute;top:-9px;left:30%;width:64px;height:19px;
+    background:rgba(242,239,230,.85);transform:rotate(-4deg);
+    box-shadow:0 1px 2px rgba(34,30,25,.12);
+  }
+  .btn-light:hover{transform:rotate(0deg) translateY(-3px);box-shadow:var(--shadow-hover)}
+  .btn-light:active{transform:translateY(2px);box-shadow:1px 1px 0 rgba(34,30,25,.14)}
+  .btn-outline-light{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+
+  /* ===== FOOTER ===== */
+  footer{padding:56px 0 48px;border-top:1px dashed var(--line)}
+  .foot-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex-wrap:wrap}
+  .foot-brand{font-family:var(--font-kai);font-size:15px;font-weight:600;letter-spacing:.01em}
+  .foot-brand p{font-size:12.5px;color:var(--ink-soft);font-weight:400;margin-top:8px;max-width:320px;line-height:1.8}
+  .foot-cols{display:flex;gap:64px;flex-wrap:wrap}
+  .foot-col h4{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;font-weight:600}
+  .foot-col a{display:block;font-size:13px;color:var(--ink-soft);text-decoration:none;margin-bottom:8px;transition:color .15s}
+  .foot-col a:hover{color:var(--accent)}
+  .foot-bottom{
+    margin-top:40px;padding-top:20px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:48px}
+    .hero-visual{order:-1}
+    .q-grid,.w-grid{grid-template-columns:1fr 1fr}
+    .g-grid{grid-template-columns:1fr 1fr}
+    .nav-links{display:none}
+    .visual-note{width:260px;height:260px}
+  }
+  @media(max-width:640px){
+    .q-grid,.w-grid,.g-grid{grid-template-columns:1fr}
+    .hero{padding:56px 0}
+    .cta{padding:48px 24px}
+    .visual-note{width:220px;height:220px}
+    .visual-note svg{width:120px;height:120px}
+  }
+
+  /* ===== 降级 ===== */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    html{scroll-behavior:auto}
+    .beat,.beat-stick,.js .reveal,.js .section-head,.js .q-card,.js .w-card{opacity:1!important;transform:none!important}
+    .ev-item::before,.t-item::before{transform:scale(1)!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#">
+      <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <g transform="rotate(-4 16 16)">
+          <rect x="5" y="5" width="24" height="24" rx="6" fill="#221e19"/>
+          <path d="M10 22.5L16 10.5l6 12H10z" fill="#f7f2ea"/>
+          <circle cx="16" cy="19.6" r="2.3" fill="#bf3f1e"/>
+        </g>
+        <rect x="1" y="1" width="8.5" height="8.5" rx="2.2" fill="#bf3f1e"/>
+        <rect x="23.5" y="23.5" width="7.5" height="7.5" rx="2" fill="#e6dcc6"/>
+      </svg>
+      <span class="logo-word">一起AI<span class="logo-dot">.</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#questions">问题墙</a></li>
+      <li><a href="#board">互动白板</a></li>
+      <li><a href="#works">成果展示</a></li>
+      <li><a href="#events">往期活动</a></li>
+      <li><a href="#resources">资源库</a></li>
+    </ul>
+    <div class="nav-right">
+      <a class="btn btn-ghost btn-sm" href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提问</a>
+      <a class="btn btn-dark btn-sm" href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-announce">
+      <a class="announce-pill beat beat-1" href="#events">
+        <span class="tag">系列研训</span>
+        <strong>一起AI · 智汇共研</strong>
+        <span class="arrow">最新一期 12/25 · 进修学校 213 机房 ›</span>
+      </a>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1><span class="beat beat-1" style="display:block">从一个问题</span><span class="beat beat-2" style="display:block"><span class="zhusha">到一件作品<svg viewBox="0 0 620 16" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C 120 4, 300 12, 616 7"/></svg></span></span></h1>
+        <p class="hero-sub beat beat-3">普陀区 AI 赋能工作坊的问题墙、成果橱窗与分组共创阵地。一线提问，黑客松作答，把可复用的提示词与评价流程带回每一间教室。</p>
+        <div class="hero-actions beat beat-3">
+          <a class="btn btn-dark" href="#questions">进入问题墙</a>
+          <a class="btn btn-ghost" href="#works">看看成果</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-note beat-stick">
+          <svg class="lg play" width="160" height="160" viewBox="0 0 160 160" fill="none" aria-hidden="true" role="img" aria-label="一起AI logo">
+            <g transform="rotate(-4 80 80)">
+              <rect class="p p-board" x="30" y="30" width="100" height="100" rx="10" fill="#221e19"/>
+              <path class="p p-tri" d="M55 105 L80 52 L105 105 Z" fill="#f7f2ea"/>
+              <circle class="p p-dot" cx="80" cy="92" r="8" fill="#bf3f1e"/>
+            </g>
+            <rect class="p p-chip-r" x="16" y="16" width="26" height="26" rx="4" fill="#bf3f1e"/>
+            <rect class="p p-chip-c" x="118" y="118" width="22" height="22" rx="4" fill="#e6dcc6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="side-item beat beat-3">
+          <div class="label">Workshop</div>
+          <div class="value">一起AI · 智汇共研 <span>系列研训</span></div>
+        </div>
+        <div class="side-item beat beat-3" style="animation-delay:.62s">
+          <div class="label">For</div>
+          <div class="value">教研员 × 工作坊成员 <span>49 人 · 17 校</span></div>
+        </div>
+        <div class="side-item beat beat-3" style="animation-delay:.7s">
+          <div class="label">Format</div>
+          <div class="value">WorkBuddy 实操 + 教师 AI 黑客松</div>
+        </div>
+        <div class="side-item beat beat-3" style="animation-delay:.78s">
+          <div class="label">Output</div>
+          <div class="value">提示词模板 · 评价流程卡 <span>可带走 · 可复用</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="logo-row reveal">
+      <div class="org">普陀区教育局教研室<small>主办</small></div>
+      <div class="org">腾讯 SSV 数字教育实验室<small>技术支持</small></div>
+      <div class="org">WorkBuddy 教育公益版<small>工具平台</small></div>
+      <div class="org">智汇海<small>资源沉淀</small></div>
+    </div>
+  </div>
+</header>
+
+<!-- 问题墙 -->
+<section id="questions">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">QUESTION WALL</div>
+      <h2>问题墙</h2>
+      <p class="section-desc">研训从真问题开始。历史 51 问已按 9 大类归档，现场新问题扫码即上墙——提问的人越多，能带走的答案越准。</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="hist" role="tab">历史收集问题 <span class="cnt">51</span></button>
+      <button class="tab" data-tab="live" role="tab">现场收集问题 <span class="cnt">扫码</span></button>
+    </div>
+
+    <div class="tab-panel active" id="panel-hist">
+      <div class="filter-row">
+        <button class="filter active">全部 51</button>
+        <button class="filter">分层作业与命题 13</button>
+        <button class="filter">过程性评价 11</button>
+        <button class="filter">教材学情适配 7</button>
+        <button class="filter">学生AI素养 5</button>
+        <button class="filter">设备平台 4</button>
+        <button class="filter">应用时机 4</button>
+        <button class="filter">其他 7</button>
+      </div>
+
+      <div class="q-grid">
+        <article class="q-card">
+          <div class="q-meta">
+            <span class="chip chip-blue">分层作业与命题</span>
+            <span class="chip chip-gray">13 人次</span>
+          </div>
+          <h3>AI 出的题与教材进度不对版，分层作业靠人工拆改</h3>
+          <p class="quote">"希望跑通教师定目标—AI 填题—组内核对的流程"</p>
+          <div class="q-foot">
+            <span>语文 5 · 信息科技 4 · 数学 3</span>
+            <span class="like">▲ 置顶</span>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="q-meta">
+            <span class="chip chip-green">过程性评价</span>
+            <span class="chip chip-gray">11 人次</span>
+          </div>
+          <h3>探究记录单评语空泛、对不上素养维度，习作评语同质化</h3>
+          <p class="quote">"实验单手写识别不准，评改流程太重"</p>
+          <div class="q-foot">
+            <span>科学 4 · 语文 3 · 信息科技 2</span>
+            <span class="like">▲ 置顶</span>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="q-meta">
+            <span class="chip chip-orange">教材学情适配</span>
+            <span class="chip chip-gray">7 人次</span>
+          </div>
+          <h3>AI 味太重，通用教案对不上教材版本与课时实际</h3>
+          <p class="quote">"二次加工成本高，几乎每张报名表都提到"</p>
+          <div class="q-foot">
+            <span>数学 3 · 语文 3 · 信息科技 1</span>
+            <span class="like">▲ 共性</span>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="q-meta">
+            <span class="chip chip-violet">学生AI素养</span>
+            <span class="chip chip-gray">5 人次</span>
+          </div>
+          <h3>学生用 AI 搜答案、复制 AI 代码提交，学术诚信怎么引导？</h3>
+          <p class="quote">"照搬 AI 画面弱化构思，边界在哪"</p>
+          <div class="q-foot">
+            <span>语文 2 · 美术 1 · 数学 1 · 信息 1</span>
+            <span class="like">▲</span>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="q-meta">
+            <span class="chip chip-gray">应用时机</span>
+            <span class="chip chip-gray">4 人次</span>
+          </div>
+          <h3>不清楚哪些环节值得用 AI，课堂容易变成炫工具</h3>
+          <p class="quote">"希望沉淀个人 skill，找到校本推广抓手"</p>
+          <div class="q-foot">
+            <span>语文 2 · 信息科技 1 · 社会 1</span>
+            <span class="like">▲</span>
+          </div>
+        </article>
+
+        <article class="q-card">
+          <div class="q-meta">
+            <span class="chip chip-blue">学科专业性</span>
+            <span class="chip chip-gray">3 人次</span>
+          </div>
+          <h3>数学符号、公式识别混乱，AI 难以理解数量关系</h3>
+          <p class="quote">"通用大模型能力短板，需要学科知识投喂绕行"</p>
+          <div class="q-foot">
+            <span>数学 3</span>
+            <span class="like">▲ 较难</span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-live">
+      <div class="live-empty">
+        <div class="qr" title="示意图：现场提问二维码"></div>
+        <h3>现场收集问题 · 扫码即上墙</h3>
+        <p>每期现场开启。手机扫码填写你的问题，主持人审核后实时投屏上墙。</p>
+        <div class="live-strip">
+          <span class="chip chip-blue">匿名可选</span>
+          <span class="chip chip-green">现场实时</span>
+          <span class="chip chip-orange">可认领回应</span>
+          <span class="chip chip-violet">自动生成问题清单</span>
+        </div>
+        <div class="hero-actions" style="justify-content:center;margin-top:26px;gap:12px">
+          <a class="btn btn-dark" href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" id="btn-question-form" target="_blank" rel="noopener">填写问题收集表</a>
+          <a class="btn btn-ghost" href="https://workbuddy.link/p/dBeLEGIJTNsXmSq5hR88Pz" target="_blank" rel="noopener">查看已上墙问题 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 成果展示 -->
+<!-- 互动白板 -->
+<section id="board">
+  <div class="container">
+    <div class="board-wrap">
+      <div>
+        <div class="eyebrow">BOARD · 互动白板</div>
+        <h2>互动白板</h2>
+        <p class="section-desc">每期研训的现场互动阵地。手机扫码贴纸条——提问、感想、金句随手贴，投屏同屏生长。彩色纸条可拖动、可点赞、可一键整理，会后导出沉淀。</p>
+        <div class="board-feature-list">
+          <div class="bf"><span class="bf-ico" style="background:var(--sticky-blue)">📱</span><div><b>扫码即贴</b>——免注册、免装 App，现场二维码一扫进板</div></div>
+          <div class="bf"><span class="bf-ico" style="background:var(--sticky-green)">🎨</span><div><b>彩色纸条</b>——7 色便签、4 种形状，观点自带分区</div></div>
+          <div class="bf"><span class="bf-ico" style="background:var(--sticky-yellow)">👍</span><div><b>点赞排序</b>——一键把最想说的话排到最前</div></div>
+          <div class="bf"><span class="bf-ico" style="background:var(--sticky-pink)">🗂</span><div><b>沉淀导出</b>——白板内容导出文本，进 ima 知识库</div></div>
+        </div>
+        <div class="hero-actions" style="margin-top:0">
+          <a class="btn btn-dark" href="board/teacher.html?sharecode=NJHFSTIGYX">打开互动白板</a>
+          <a class="btn btn-ghost" href="board/student.html?sharecode=NJHFSTIGYX">手机贴纸条</a>
+        </div>
+      </div>
+
+      <div class="board-stage" aria-hidden="true">
+        <div class="bnote" style="left:34px;top:30px;background:var(--sticky-yellow);transform:rotate(-3deg)"><small>问题墙</small>怎么让 AI 生成的作业更贴学情？<span class="who">语文 · 王老师</span></div>
+        <div class="bnote" style="left:216px;top:66px;background:var(--sticky-blue);transform:rotate(2deg)"><small>实践</small>拍照上传—AI 初评—教师复核，这条流程真香<span class="who">数学 · 李老师</span></div>
+        <div class="bnote is-teacher" style="left:402px;top:26px;background:var(--sticky-green);transform:rotate(-1.5deg)"><small>主持人</small>本期问题池已更新，欢迎认领～<span class="who">叶老师</span></div>
+        <div class="bnote" style="left:52px;top:210px;background:var(--sticky-pink);transform:rotate(1.5deg)"><small>金句</small>先会用工具，再带着真问题进黑客松<span class="who">科学 · 张老师</span></div>
+        <div class="bnote" style="left:238px;top:228px;background:var(--sticky-yellow);transform:rotate(-2deg)"><small>方法</small>提示词模板可以直接套用到复习课<span class="who">信息科技 · 陈老师</span></div>
+        <div class="bnote" style="left:420px;top:212px;background:var(--sticky-blue);transform:rotate(2.5deg)"><small>思考</small>学生用 AI 的边界，要不要课堂约定？<span class="who">英语 · 周老师</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="works">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">SHOWCASE</div>
+      <h2>老师们的成果展示</h2>
+      <p class="section-desc">黑客松限时创作 + 日常教研沉淀，每一件都标注学科、类型与作者，可预览、可下载、可带回学校二次培训。</p>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter active">全部</button>
+      <button class="filter">提示词模板</button>
+      <button class="filter">评价流程卡</button>
+      <button class="filter">场景清单</button>
+      <button class="filter">skill 沉淀</button>
+      <button class="filter">规范初稿</button>
+    </div>
+
+    <div class="w-grid">
+      <article class="w-card">
+        <div class="w-cover c1">提示词模板 · PROMPT</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-blue">提示词模板</span>
+            <span class="chip chip-gray">数学</span>
+          </div>
+          <h3>分层作业生成提示词框架</h3>
+          <p>教师定目标 → AI 填题 → 组内核对。含 A/B/C 三层难度变量与教材版本约束段。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">数学组 · 陈诗婷</span>
+          <span>▲ 12 · 预览 →</span>
+        </div>
+      </article>
+
+      <article class="w-card">
+        <div class="w-cover c2">评价流程卡 · FLOW</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-green">评价流程卡</span>
+            <span class="chip chip-gray">科学</span>
+          </div>
+          <h3>拍照上传—AI 初评—教师复核 轻量流程</h3>
+          <p>回应 11 人次评价诉求。含探究记录单评改提示词与"可用/慎用"边界说明。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">科学组 · 王可尔</span>
+          <span>▲ 9 · 预览 →</span>
+        </div>
+      </article>
+
+      <article class="w-card">
+        <div class="w-cover c3">场景清单 · GUIDE</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-orange">场景清单</span>
+            <span class="chip chip-gray">全员共识</span>
+          </div>
+          <h3>AI 应用"可用、慎用、不用"场景清单</h3>
+          <p>破冰研讨共识性产出。回应"炫工具""过度依赖"担忧，学校可直接用作校本公约底稿。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">全体 · 破冰共识</span>
+          <span>▲ 15 · 预览 →</span>
+        </div>
+      </article>
+
+      <article class="w-card">
+        <div class="w-cover c4">提示词模板 · PROMPT</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-violet">提示词模板</span>
+            <span class="chip chip-gray">语文</span>
+          </div>
+          <h3>习作评改 + 命题组卷双模板</h3>
+          <p>评语去同质化：绑定单元习作目标与本班学情卡。命题模板含双向细目表对齐段。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">语文组 · 沈倩莹</span>
+          <span>▲ 11 · 预览 →</span>
+        </div>
+      </article>
+
+      <article class="w-card">
+        <div class="w-cover c5">skill 沉淀 · SKILL</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-blue">skill 沉淀</span>
+            <span class="chip chip-gray">信息科技</span>
+          </div>
+          <h3>个人 skill 沉淀模板 + 校本推广方案</h3>
+          <p>回应技术骨干"从自己用到教别人用"诉求，含二次培训 30 分钟微课结构。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">信息科技组 · 邬妤婷</span>
+          <span>▲ 8 · 预览 →</span>
+        </div>
+      </article>
+
+      <article class="w-card">
+        <div class="w-cover c6">规范初稿 · POLICY</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-orange">规范初稿</span>
+            <span class="chip chip-gray">区级指导</span>
+          </div>
+          <h3>学生 AI 使用规范与学术诚信引导策略</h3>
+          <p>回应 5 人次学生素养类问题。含课堂话术示例与作业署名约定，区级指导建议初稿。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">工作组 · 征求意见稿</span>
+          <span>▲ 7 · 预览 →</span>
+        </div>
+      </article>
+    </div>
+
+    <div style="margin-top:36px;text-align:center">
+      <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px">黑客松产出 + 日常教研沉淀，扫码填写成果收集表，审核后上架橱窗，文件同步入 ima 知识库。</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-dark" href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" id="btn-work-form" target="_blank" rel="noopener">提交我的成果</a>
+        <a class="btn btn-ghost" href="https://workbuddy.link/p/dBeLEGIJTNsXmSq5hR88Pz" target="_blank" rel="noopener">查看已上架成果 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 资源库 -->
+<!-- 往期活动 -->
+<section id="events">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">EVENTS · 系列研训</div>
+      <h2>往期活动</h2>
+      <p class="section-desc">工作坊系列研训逐期归档。每期的活动安排、活动照片、活动通讯都在列表里——点右侧箭头展开，再点栏目看详情。</p>
+    </div>
+
+    <div class="ev-list">
+      <div class="ev-item" id="ev-ep1">
+        <button class="ev-row" type="button" aria-expanded="false">
+          <span class="ev-no">第一期</span>
+          <span class="ev-date">2026.12.25</span>
+          <span class="ev-title">一起AI · 智汇共研 第一次研训活动</span>
+          <span class="ev-meta">14:00–17:00 · 进修学校 213 机房</span>
+          <span class="chip chip-green">即将开始</span>
+          <span class="ev-arrow">›</span>
+        </button>
+        <div class="ev-panel">
+          <div class="ev-fold">
+          <div class="ev-card">
+            <p class="ev-card-desc">半天 180 分钟：WorkBuddy 教育公益版应用 + 教师 AI 黑客松（规则 → 限时创作 → 抽签路演）。</p>
+            <div class="ev-materials">
+              <button class="ev-mat" data-open="agenda" type="button">
+                <h4>活动安排</h4>
+                <p>180 分钟流程时间轴，从工具讲座到抽签路演。</p>
+                <span class="go">预览 →</span>
+              </button>
+              <button class="ev-mat" data-open="photos" type="button">
+                <h4>活动照片</h4>
+                <p>分环节相册：全景、讲座、黑客松、路演，活动后上传。</p>
+                <span class="go">预览 →</span>
+              </button>
+              <button class="ev-mat" data-open="report" type="button">
+                <h4>活动通讯</h4>
+                <p>五段结构纪实稿，活动结束后发布全文。</p>
+                <span class="go">预览 →</span>
+              </button>
+              <button class="ev-mat" data-open="groups" type="button">
+                <h4>分组情况</h4>
+                <p>学科横向 × 学校纵向的矩阵分组，活动详情页里查看。</p>
+                <span class="go">预览 →</span>
+              </button>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="series-note">第二期及后续各期研训确定后，将在本列表继续归档活动安排、照片与通讯，逐期可查。</p>
+  </div>
+</section>
+
+<section id="resources">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">RESOURCES</div>
+      <h2>资源库</h2>
+      <p class="section-desc">成果文件本体统一归档到「一起AI」ima 共享知识库，可检索、可问答、可带走。工具与素材准备也在这里。</p>
+    </div>
+
+    <div class="w-grid">
+      <article class="w-card">
+        <div class="w-cover c5">ima 共享知识库</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-blue">知识库</span>
+            <span class="chip chip-gray">成果仓库</span>
+          </div>
+          <h3>「一起AI · 智汇共研」共享知识库</h3>
+          <p>提示词模板、评价流程卡、场景清单全部入库。直接问"有没有分层作业提示词"就能检索到。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author" id="ima-join" role="button" tabindex="0" style="cursor:pointer;border-bottom:1px dashed var(--accent)">扫码/申请加入</span>
+          <a href="https://ima.qq.com/wiki/?shareId=d49b15416a44df4fd347e6372ee5d13e5cd49f9a26f9d15c98ef07d682644746" target="_blank" rel="noopener" style="text-decoration:none">进入 →</a>
+        </div>
+      </article>
+
+      <article class="w-card">
+        <div class="w-cover c1">WorkBuddy 教育公益版</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-violet">工具</span>
+            <span class="chip chip-gray">研训必装</span>
+          </div>
+          <h3>提前安装，自带笔记本电脑</h3>
+          <p>官网下载客户端 → 手机号登录 → 账号列表手动选择「教育公益版」。每期实操环节直接用。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">www.workbuddy.cn</span>
+          <span>下载指引 →</span>
+        </div>
+      </article>
+
+      <article class="w-card">
+        <div class="w-cover c3">参训准备清单</div>
+        <div class="w-body">
+          <div class="q-meta">
+            <span class="chip chip-orange">物料</span>
+            <span class="chip chip-gray">自带</span>
+          </div>
+          <h3>本学科数字资源</h3>
+          <p>课程标准、电子教材、优质教学设计等。黑客松限时创作环节要投喂给自己搭建的 AI 流程。</p>
+        </div>
+        <div class="w-foot">
+          <span class="author">各学科自备</span>
+          <span>查看清单 →</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" style="padding-top:0">
+  <div class="container">
+    <div class="cta">
+      <h2>把问题留下，把作品带走</h2>
+      <p>系列研训常设阵地：每期一个问题池、一场黑客松、一批可带走的成果。最新一期 12/25 14:00 · 进修学校 213 计算机房，带上笔记本和你学科的数字资源，我们一起 AI。</p>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="#events">查看往期活动</a>
+        <a class="btn btn-outline-light" href="#questions">提交我的问题</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        一起AI · 智汇共研
+        <p>普陀区 AI 赋能工作坊系列研训阵地。问题墙收集真问题，黑客松产出真作品，成果橱窗沉淀真资源。</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>栏目</h4>
+          <a href="#questions">问题墙</a>
+          <a href="#board">互动白板</a>
+          <a href="#works">成果展示</a>
+          <a href="#events">往期活动</a>
+          <a href="#resources">资源库</a>
+        </div>
+        <div class="foot-col">
+          <h4>参与</h4>
+          <a href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提交问题</a>
+          <a href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
+          <a href="board/teacher.html?sharecode=NJHFSTIGYX">互动白板</a>
+          <a href="#events">系列研训</a>
+        </div>
+        <div class="foot-col">
+          <h4>主办与支持</h4>
+          <a href="#">普陀区教育局教研室（主办）</a>
+          <a href="#">腾讯 SSV 数字教育实验室（技术支持）</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 普陀区"一起AI·智汇共研"AI 赋能工作坊 · 教研室内部研训使用</span>
+      <span>Demo 示意图 · 数据以最终分组表与现场收集为准</span>
+    </div>
+  </div>
+</footer>
+
+<!-- PREVIEW MODAL -->
+<div class="modal" id="previewModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="modalEyebrow">PREVIEW · 第一期</div>
+        <h2 id="modalTitle">活动安排</h2>
+      </div>
+      <button class="modal-close" data-close aria-label="关闭预览">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="preview-pane" id="pane-agenda">
+        <p class="modal-lead">半天 180 分钟：先会用工具，再带着真问题进黑客松，最后抽签路演——每组 3 分钟，作品当场入库。</p>
+        <div class="timeline">
+          <div class="t-item">
+            <div class="t-time">14:00 – 14:10</div>
+            <div class="t-title">签到</div>
+            <div class="t-desc">自带笔记本电脑，提前安装 WorkBuddy 教育公益版</div>
+          </div>
+          <div class="t-item">
+            <div class="t-time">14:10 – 15:10</div>
+            <div class="t-title">WorkBuddy 教育公益版在教育教学中的应用</div>
+            <div class="t-desc">主讲：张贵宾（腾讯 SSV 数字教育实验室 项目经理）</div>
+          </div>
+          <div class="t-item">
+            <div class="t-time">15:10 – 15:30</div>
+            <div class="t-title">线上答疑</div>
+            <div class="t-desc">现场提问 + 问题墙实时上墙</div>
+          </div>
+          <div class="t-item">
+            <div class="t-time">15:35 – 15:50</div>
+            <div class="t-title">教师 AI 黑客松 · 活动规则</div>
+            <div class="t-desc">主持：叶斌辉 · 矩阵分组就位，认领历史问题池</div>
+          </div>
+          <div class="t-item">
+            <div class="t-time">15:50 – 16:40</div>
+            <div class="t-title">教师 AI 黑客松 · 限时创作（50 分钟）</div>
+            <div class="t-desc">产出提示词模板 / 评价流程卡，边做边上传成果收集表</div>
+          </div>
+          <div class="t-item">
+            <div class="t-time">16:40 – 17:00</div>
+            <div class="t-title">教师 AI 黑客松 · 抽签路演</div>
+            <div class="t-desc">每组 3 分钟，作品现场上架成果墙</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-pane" id="pane-photos" style="display:none">
+        <p class="modal-lead">按环节归档现场照片，活动结束后 3 个工作日内上传，届时可逐张点开预览原图。</p>
+        <div class="photo-grid">
+          <div class="photo-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            签到 · 全景
+          </div>
+          <div class="photo-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            讲座 · 工具应用
+          </div>
+          <div class="photo-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            答疑 · 问题墙
+          </div>
+          <div class="photo-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            黑客松 · 创作
+          </div>
+          <div class="photo-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            黑客松 · 巡导
+          </div>
+          <div class="photo-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+            路演 · 颁证
+          </div>
+        </div>
+        <div class="photo-tip">相册就绪后，照片将按「环节」分组，支持大图预览与下载。</div>
+      </div>
+
+      <div class="preview-pane" id="pane-report" style="display:none">
+        <p class="modal-lead">活动通讯是每期研训的正式纪实稿，结构固定，活动结束后发布全文。</p>
+        <div class="doc">
+          <div class="doc-head">
+            <div class="kicker">Newsletter · 第一期</div>
+            <h3>《一起AI · 智汇共研 第一次研训活动通讯》</h3>
+            <div class="doc-meta">2026.12.25 · 普陀区教育局教研室 · 进修学校 213 机房</div>
+          </div>
+          <div class="doc-body">
+            <ol class="doc-outline">
+              <li>活动概况<span>参训规模、议程回顾与现场氛围</span></li>
+              <li>工具上手<span>WorkBuddy 教育公益版核心应用场景</span></li>
+              <li>问题墙现场<span>高频问题分类与现场回应</span></li>
+              <li>黑客松作品<span>各组成果巡礼与路演亮点</span></li>
+              <li>下一步安排<span>成果入库、系列研训预告</span></li>
+            </ol>
+            <div class="doc-state">全文处于预览大纲状态 · 活动结束后发布</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-pane" id="pane-groups" style="display:none">
+        <p class="modal-lead">按学科分五个大组：同学科教师充分研讨、共同带走成果。各组名单直接列姓名，进场对号入座。</p>
+        <div class="g-grid">
+          <div class="g-card">
+            <div class="g-icon" style="background:var(--sticky-blue);color:var(--ink)">文</div>
+            <h3>语文组</h3>
+            <div class="num">15<span>人</span></div>
+            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
+          </div>
+
+          <div class="g-card">
+            <div class="g-icon" style="background:var(--sticky-green);color:var(--ink)">数</div>
+            <h3>数学组</h3>
+            <div class="num">12<span>人</span></div>
+            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
+          </div>
+
+          <div class="g-card">
+            <div class="g-icon" style="background:var(--sticky-yellow);color:var(--ink)">科</div>
+            <h3>科学组</h3>
+            <div class="num">8<span>人</span></div>
+            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
+          </div>
+
+          <div class="g-card">
+            <div class="g-icon" style="background:var(--sticky-pink);color:var(--ink)">信</div>
+            <h3>信息科技组</h3>
+            <div class="num">10<span>人</span></div>
+            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
+          </div>
+
+          <div class="g-card">
+            <div class="g-icon" style="background:var(--paper-2);color:var(--ink)">综</div>
+            <h3>综合组</h3>
+            <div class="num">6<span>人</span></div>
+            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
+          </div>
+        </div>
+        <p style="margin-top:16px;font-size:12.5px;color:var(--ink-soft)">
+          * 各组成员姓名待教研室正式名单确认后即刻更新（本页直接按组列名，无需再点开查看）。
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- IMA 知识库弹层 -->
+<div class="modal" id="imaModal" aria-hidden="true">
+  <div class="modal-backdrop" data-ima-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="imaTitle" style="max-width:560px">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">IMA · 共享知识库</div>
+        <h2 id="imaTitle">扫码加入知识库</h2>
+      </div>
+      <button class="modal-close" data-ima-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;justify-content:center;padding-bottom:8px">
+      <img src="ima-kb-qr.png" alt="「一起AI·智汇共研」工作坊知识库 知识码" style="width:225px;height:225px;object-fit:contain;background:#fff;border:1px dashed var(--line);border-radius:12px">
+      <div style="flex:1;min-width:220px">
+        <p style="font-size:14px;color:var(--ink-soft);line-height:1.9;margin-bottom:16px">微信扫一扫，申请加入「一起AI · 智汇共研」共享知识库。提示词模板、评价流程卡、场景清单都在里面，直接问"有没有分层作业提示词"就能检索到。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-dark btn-sm" href="https://ima.qq.com/wiki/?shareId=d49b15416a44df4fd347e6372ee5d13e5cd49f9a26f9d15c98ef07d682644746" target="_blank" rel="noopener">直接打开知识库</a>
+          <button class="btn btn-ghost btn-sm" id="ima-copy">复制链接</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* 渐进增强标记：仅 JS 可用时才启用 reveal 初始隐藏，防 JS 失败白屏 */
+  document.documentElement.classList.add('js');
+
+  /* ===== IO reveal：进入视口加 is-on，回滚不重播 ===== */
+  (function(){
+    var els = document.querySelectorAll('.reveal, .section-head, .q-card, .w-card, .ev-list');
+    if (!('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(els, function(el){ el.classList.add('is-on'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('is-on'); io.unobserve(en.target); }
+      });
+    }, { threshold: .15, rootMargin: '0px 0px -8% 0px' });
+    Array.prototype.forEach.call(els, function(el){ io.observe(el); });
+  })();
+
+  /* 入场动画结束后摘掉 beat 类，避免 fill:forwards 锁死 hover 位移 */
+  Array.prototype.forEach.call(document.querySelectorAll('.beat, .beat-stick'), function(el){
+    el.addEventListener('animationend', function(){
+      el.classList.remove('beat','beat-1','beat-2','beat-3','beat-stick');
+    });
+  });
+
+  /* Logo 组装动画：点击便利贴重播 */
+  var lgNote = document.querySelector('.visual-note');
+  var lgSvg = document.querySelector('.visual-note .lg');
+  if (lgNote && lgSvg) {
+    lgNote.addEventListener('click', function(){
+      lgSvg.classList.remove('play');
+      void lgSvg.getBoundingClientRect();
+      lgSvg.classList.add('play');
+    });
+  }
+
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+      tab.classList.add('active');
+      var id = tab.getAttribute('data-tab');
+      var panel = document.getElementById('panel-' + id);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  /* ===== 筛选页签：问题墙 / 成果展示（2026-12-23 之前是摆设，现在真正过滤卡片） ===== */
+  document.querySelectorAll('.filter-row').forEach(function(row){
+    var scope = row.closest('section') || document.body;
+    var cards = Array.prototype.slice.call(scope.querySelectorAll('.q-card, .w-card'));
+    var cats = Array.prototype.slice.call(row.querySelectorAll('.filter')).map(function(b){
+      return b.textContent.replace(/\s*\d+\s*$/, '').trim();
+    });
+    row.addEventListener('click', function(e){
+      var btn = e.target.closest('.filter');
+      if (!btn) return;
+      row.querySelectorAll('.filter').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var cat = btn.textContent.replace(/\s*\d+\s*$/, '').trim();
+      cards.forEach(function(card){
+        /* 卡片类目取 q-meta 里第一个非灰色 chip（灰色的是人数/学科角标） */
+        var chipEl = card.querySelector('.q-meta .chip:not(.chip-gray)');
+        var c = chipEl ? chipEl.textContent.trim() : '';
+        var show = (cat === '全部') || (cat === '其他' ? cats.indexOf(c) < 0 : c === cat);
+        card.style.display = show ? '' : 'none';
+      });
+    });
+  });
+
+  /* ===== 往期活动列表：箭头展开 ===== */
+  document.querySelectorAll('.ev-row').forEach(function(row){
+    row.addEventListener('click', function(){
+      var item = row.closest('.ev-item');
+      if (!item) return;
+      var open = item.classList.toggle('open');
+      row.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  /* ===== ima 知识库弹层 ===== */
+  (function(){
+    var modal = document.getElementById('imaModal');
+    if (!modal) return;
+    function openIma(){
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeIma(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+    var join = document.getElementById('ima-join');
+    if (join) {
+      join.addEventListener('click', openIma);
+      join.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIma(); } });
+    }
+    modal.querySelectorAll('[data-ima-close]').forEach(function(el){ el.addEventListener('click', closeIma); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeIma();
+    });
+    var copyBtn = document.getElementById('ima-copy');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function(){
+        var url = 'https://ima.qq.com/wiki/?shareId=d49b15416a44df4fd347e6372ee5d13e5cd49f9a26f9d15c98ef07d682644746';
+        function done(){ copyBtn.textContent = '已复制 ✓'; setTimeout(function(){ copyBtn.textContent = '复制链接'; }, 1800); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(function(){ fallback(); });
+        } else fallback();
+        function fallback(){
+          var ta = document.createElement('textarea'); ta.value = url;
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch(err){}
+          ta.remove();
+        }
+      });
+    }
+  })();
+
+  /* ===== 预览弹层：活动安排 / 活动照片 / 活动通讯 ===== */
+  (function(){
+    var modal = document.getElementById('previewModal');
+    if (!modal) return;
+    var titleEl = document.getElementById('modalTitle');
+    var eyebrowEl = document.getElementById('modalEyebrow');
+    var titles = {
+      agenda:  { title: '活动安排', eyebrow: 'AGENDA · 第一期 · 12/25' },
+      photos:  { title: '活动照片', eyebrow: 'PHOTOS · 第一期 · 12/25' },
+      report:  { title: '活动通讯', eyebrow: 'NEWSLETTER · 第一期 · 12/25' },
+      groups:  { title: '分组情况', eyebrow: 'GROUPS · 第一期 · 12/25' }
+    };
+
+    function openPreview(key){
+      var meta = titles[key];
+      if (!meta) return;
+      titleEl.textContent = meta.title;
+      eyebrowEl.textContent = meta.eyebrow;
+      document.querySelectorAll('.preview-pane').forEach(function(p){ p.style.display = 'none'; });
+      var pane = document.getElementById('pane-' + key);
+      if (pane) pane.style.display = 'block';
+      /* 活动安排时间轴：显示后触发缝线描画（is-on 不重播） */
+      if (key === 'agenda') {
+        var tlEl = document.querySelector('#pane-agenda .timeline');
+        if (tlEl && !tlEl.classList.contains('is-on')) {
+          requestAnimationFrame(function(){
+            requestAnimationFrame(function(){ tlEl.classList.add('is-on'); });
+          });
+        }
+      }
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePreview(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('[data-open]').forEach(function(el){
+      el.addEventListener('click', function(){ openPreview(el.getAttribute('data-open')); });
+    });
+    modal.querySelectorAll('[data-close]').forEach(function(el){
+      el.addEventListener('click', closePreview);
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && modal.classList.contains('open')) closePreview();
+    });
+  })();
+</script>
+
+</body>
+</html>

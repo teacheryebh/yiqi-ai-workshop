@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>一起AI · 贴纸条</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cg%20transform%3D%22rotate%28-4%2032%2032%29%22%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2212%22%20fill%3D%22%23221e19%22%2F%3E%3Cpath%20d%3D%22M20%2045L32%2021l12%2024H20z%22%20fill%3D%22%23f7f2ea%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2239.2%22%20r%3D%224.6%22%20fill%3D%22%23bf3f1e%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2217%22%20height%3D%2217%22%20rx%3D%224.4%22%20fill%3D%22%23bf3f1e%22%2F%3E%3Crect%20x%3D%2247%22%20y%3D%2247%22%20width%3D%2215%22%20height%3D%2215%22%20rx%3D%224%22%20fill%3D%22%23e6dcc6%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="icon" type="image/png" sizes="48x48" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css?v=20261223c">
+<style>
+  html,body{background:var(--bg)}
+  .phone-body{max-width:520px;margin:0 auto;padding:20px 16px 60px}
+  .stu-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .stu-top .logo{font-size:16px}
+  .stu-top .logo .mark-avatar{width:34px;height:34px;border-radius:10px}
+  .stu-top .logo .mark-avatar img{height:31px}
+  .hero-mini{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 18px;box-shadow:4px 4px 0 rgba(28,25,23,.1);margin-bottom:14px}
+  .hm-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;padding:3px 11px;border-radius:999px;border:1.5px solid var(--line);margin-bottom:9px}
+  .hero-mini h1{font-size:20px;font-weight:900;line-height:1.45}
+  .hero-mini .q-desc{margin-top:8px;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+  .name-gate .btn{width:100%;margin-top:6px}
+  .name-row input{flex:1;min-width:0}
+  .opt-vote{margin-top:4px}
+  .submit-bar{margin-top:18px;position:sticky;bottom:14px}
+  .submit-bar .btn{width:100%;padding:14px;font-size:15px;border-radius:14px}
+  .done-hero{text-align:center;padding:46px 18px;background:var(--paper);border:2px solid var(--line);border-radius:22px;box-shadow:5px 5px 0 rgba(28,25,23,.12)}
+  .done-hero .big{font-size:52px}
+  .done-hero h1{font-size:22px;font-weight:900;margin:14px 0 8px}
+  .done-hero p{color:var(--ink-2);font-size:13px;line-height:1.8}
+  .mat-open{margin-top:12px;display:block}
+  .part-nav{display:flex;align-items:center;gap:10px;justify-content:center;margin:16px 0;font-weight:900;font-size:13px;color:var(--ink-2)}
+  .part-nav button{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:#fff;box-shadow:2px 2px 0 rgba(28,25,23,.14);font-size:14px}
+  .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--line-soft)}
+  .dots i.on{background:var(--accent)}
+  .err-zone{padding:60px 22px;text-align:center}
+  .err-zone h2{font-weight:900;margin:14px 0 8px}
+  .multi-hint{font-size:11.5px;color:var(--ink-3);font-weight:700;margin:-4px 0 12px}
+  .legend-sel{display:flex;gap:8px;flex-wrap:wrap}
+  .legend-sel label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;border:2px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;background:#fff;box-shadow:2px 2px 0 rgba(28,25,23,.12)}
+  .legend-sel label.on{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(28,25,23,.2)}
+  .legend-sel input{display:none}
+  .legend-sel .sw{width:13px;height:13px;border-radius:4px;border:1px solid rgba(0,0,0,.15);flex-shrink:0}
+  .shape-sel{display:flex;gap:8px;flex-wrap:wrap}
+  .shape-btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;font-family:inherit;border:2px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:2px 2px 0 rgba(28,25,23,.12)}
+  .shape-btn span{font-size:11.5px;color:var(--ink-3)}
+  .shape-btn.on{background:var(--accent-soft,#FBE7C9);border-color:var(--accent);transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(28,25,23,.2)}
+  .thankyou{margin-top:14px;text-align:center;color:var(--ink-3);font-weight:700;font-size:12.5px;line-height:1.8}
+  .home-hero{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:26px 20px;text-align:center;box-shadow:5px 5px 0 rgba(28,25,23,.12);margin-bottom:14px}
+  .home-hero .big{font-size:44px}
+  .home-hero h1{font-size:21px;font-weight:900;margin:10px 0 4px}
+  .home-hero p{color:var(--ink-2);font-size:12.5px;line-height:1.7;margin-bottom:6px}
+  .code-inp{width:100%;text-align:center;font-size:30px;font-weight:900;letter-spacing:.35em;padding:14px 10px;border:2px solid var(--line);border-radius:14px;background:#fff;font-family:'Montserrat',monospace;color:var(--accent-deep);box-shadow:inset 0 1px 4px rgba(0,0,0,.05);outline:none}
+  .code-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .code-inp::placeholder{letter-spacing:.02em;font-size:15px;color:var(--line-soft);font-weight:800}
+  .join-bar{display:flex;gap:8px;align-items:center;margin-top:14px}
+  .join-bar .field{flex:1;margin:0;text-align:left}
+  .join-bar .field input{font-size:15px;font-weight:800}
+  .home-foot{text-align:center;color:var(--ink-3);font-weight:700;font-size:11.5px;line-height:1.9}
+  .home-foot b{color:var(--ink-2)}
+  /* 共享看板 + 输入区 */
+  .stu-input{background:var(--paper);border:2px solid var(--accent);border-radius:16px;padding:16px;margin-top:16px;box-shadow:3px 3px 0 rgba(28,25,23,.12)}
+  .stu-submitted{text-align:center;padding:14px 16px;background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;font-weight:800;font-size:13px;color:var(--ok);margin-top:8px}
+  .stu-input .field:first-child{margin-top:0}
+  .stu-input .unit-card{box-shadow:none;margin-bottom:0}
+  .stu-board-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .stu-live{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--ok)}
+  .stu-live i{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:stu-blink 1.4s infinite}
+  @keyframes stu-blink{0%,100%{opacity:1}50%{opacity:0}}
+  /* 结果卡（此前访客端只有类名、没有样式，结果区是「裸」的） */
+  .unit-card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:14px;box-shadow:3px 3px 0 rgba(28,25,23,.08)}
+  .unit-card h3{font-size:15.5px;font-weight:900;margin-bottom:8px;line-height:1.5}
+  .unit-no{color:var(--ink-3);font-size:11px;font-weight:800;margin-bottom:8px;letter-spacing:.02em}
+  /* 选择题没作答前把结果区收起来：页面上只留下面投票卡那一份选项，
+     否则「上面一份、下面一份」访客不知道该点哪（见 AGENTS 协作提醒） */
+  .unit-card.locked{background:transparent;border-style:dashed;border-color:var(--line-soft);box-shadow:none}
+  .unit-card.locked .unit-no{display:none}
+  .res-lock{display:flex;gap:10px;align-items:flex-start;line-height:1.7;font-weight:700;font-size:12.5px;color:var(--ink-2)}
+  .res-lock .rl-ico{font-size:19px;line-height:1.35}
+  .res-lock b{display:block;font-size:13.5px;font-weight:900;color:var(--ink);margin-bottom:2px}
+  .res-lock .rl-sub{font-size:11.5px;color:var(--ink-3)}
+  /* 结果里标出「你选的那一项」 */
+  .opt-bar.mine{border-color:var(--accent);box-shadow:3px 3px 0 var(--accent)}
+  .ob-mine{display:inline-block;margin-left:7px;font-size:10.5px;font-weight:900;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px;vertical-align:1.5px}
+  /* 投票卡 */
+  .vote-head{display:flex;gap:9px;align-items:flex-start;margin-bottom:11px}
+  .vote-head .vh-ico{font-size:19px;line-height:1.2}
+  .vote-head b{display:block;font-size:14px;font-weight:900}
+  .vote-head small{display:block;color:var(--ink-3);font-weight:700;font-size:11.5px;margin-top:2px}
+  .stu-submitted .ss-where{font-size:12px;color:var(--ink-2);font-weight:700;margin-top:4px}
+  @keyframes ty-flash{0%,100%{box-shadow:3px 3px 0 rgba(28,25,23,.08)}25%{box-shadow:0 0 0 5px var(--accent-soft),3px 3px 0 var(--accent)}}
+  .unit-card.flash{animation:ty-flash 1.5s ease 1}
+</style>
+</head>
+<body>
+<div class="phone-body">
+  <div class="stu-top">
+    <div class="logo" style="cursor:default"><span class="mark-avatar"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g transform="rotate(-4 16 16)"><rect x="5" y="5" width="24" height="24" rx="6" fill="#221e19"/><path d="M10 22.5L16 10.5l6 12H10z" fill="#f7f2ea"/><circle cx="16" cy="19.6" r="2.3" fill="#bf3f1e"/></g><rect x="1" y="1" width="8.5" height="8.5" rx="2.2" fill="#bf3f1e"/><rect x="23.5" y="23.5" width="7.5" height="7.5" rx="2" fill="#e6dcc6"/></svg></span><span>一起AI<small>贴纸条</small></span></div>
+  </div>
+  <div id="app"><div class="hero-mini"><div class="loading-zone">正在进入课堂…</div></div></div>
+</div>
+
+<script src="config.js?v=20261223d"></script>
+<script src="config.local.js"></script>
+<script src="js/store.local.js?v=20261223c"></script>
+<script src="js/store.api.js?v=20261223c"></script>
+<script src="js/common.js?v=20261223e"></script>
+<script src="js/db.js?v=20261223c"></script>
+<script>
+let toastTimer = null;
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2400);
+}
+const S = {
+  board: null, units: null, meta: null, name: '',
+  qIdx: 0, choiceSel: [], subbed: [],
+  selColor: '', selQuestion: 0,
+  boardRows: [], poll: null, materialSels: [], imgData: '', renaming: false,
+  myUid: '', editing: false,
+  boot() {
+    const bid = new URLSearchParams(location.search).get('b');
+    const code = (new URLSearchParams(location.search).get('c') || '').trim();
+    if (code) {
+      this.resolveCode(code, true);
+      return;
+    }
+    if (bid) {
+      TY.db.currentUid().then(() => TY.db.getBoard(bid)).then((b) => this.enterBoard(b))
+        .catch((e) => this.renderError('连接失败', esc(e && e.message || e)));
+      return;
+    }
+    this.renderHome();
+  },
+  /* 校验互动并进入 */
+  enterBoard(b) {
+    if (!b) { this.renderError('互动不存在', '这个互动可能已被老师删除。'); return; }
+    if (b.status !== 'active') { this.renderError('互动已结束', '老师已结束这次互动，数据已归档保存。'); return; }
+    this.board = b; const { units, meta } = boardUnits(b);
+    this.units = units; this.meta = meta;
+    this.selColor = this.firstLegendColor(b);
+    // 恢复已提交状态
+    this.subbed = this.loadSubbed();
+    this.materialSels = [];
+    this.choiceSel = []; this.editing = false; this.myUid = '';
+    if (!units.length) { this.renderError('暂无题目', '老师还没设置题目内容。'); return; }
+    // 如果从首页输码进来、名字已设好，跳过叫门页直接进看板
+    if (this.name) { this.renderBoard(); return; }
+    this.renderGate();
+  },
+  resolveCode(code, silent) {
+    TY.db.currentUid().then(() => TY.db.getBoardByCode(code)).then((b) => {
+      if (!b) {
+        if (silent) { toast('没找到这个互动码，再核对一下？'); return; }
+        this.renderError('没找到这个互动', '请核对老师报的 6 位互动码，或让老师重新下发二维码。');
+        return;
+      }
+      this.enterBoard(b);
+    }).catch((e) => {
+      if (silent) { toast('连接失败：' + (e && e.message || e)); return; }
+      this.renderError('连接失败', esc(e && e.message || e));
+    });
+  },
+  renderHome() {
+    const app = document.getElementById('app');
+    const saved = localStorage.getItem('ty_name') || '';
+    app.innerHTML = `
+      <div class="home-hero">
+        <div class="big">💬</div>
+        <h1>输入互动码</h1>
+        <p>老师在大屏或链接里给出的 6 位数字</p>
+        <div class="field" style="text-align:left"><label>互动码</label>
+          <input class="code-inp" id="join-code" placeholder="0 0 0 0 0 0" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        </div>
+        <div class="join-bar">
+          <div class="field"><label>你的称呼</label><input id="join-name" placeholder="昵称" value="${esc(saved)}" maxlength="12"></div>
+          <button class="btn btn-primary" style="margin-top:22px" onclick="S.joinByCode()">进入 →</button>
+        </div>
+      </div>
+      <div class="home-foot">没有互动码？找老师要「访客链接」或扫大屏二维码即可。<br><b>一起AI · 互动白板</b> · 让每个人的想法一起贴上墙</div>`;
+    const codeInp = document.getElementById('join-code');
+    setTimeout(() => codeInp.focus(), 80);
+    codeInp.addEventListener('input', () => { codeInp.value = codeInp.value.replace(/\D/g, ''); });
+    codeInp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') this.joinByCode(); });
+  },
+  joinByCode() {
+    const code = (document.getElementById('join-code').value || '').trim();
+    if (!/^\d{6}$/.test(code)) { toast('请输入老师报的 6 位数字互动码'); return; }
+    const name = (document.getElementById('join-name').value || '').trim();
+    if (name) { this.name = name; localStorage.setItem('ty_name', name); }
+    this.resolveCode(code, false);
+  },
+  firstLegendColor(b) {
+    return 'yellow';
+  },
+  renderError(t, d) {
+    document.getElementById('app').innerHTML = `<div class="err-zone"><div style="font-size:46px">🙈</div><h2>${esc(t)}</h2><p class="muted" style="line-height:1.8">${esc(d)}</p>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="location.reload()">重新进入</button></div>`;
+    this.stopPoll();
+  },
+  renderGate() {
+    const app = document.getElementById('app');
+    const b = this.board; const t = TYPES[b.type];
+    if (b.type === 'rollcall') { this.renderSignGate(); return; }   // 点名：名字就是全部内容，单独一页
+    let title = b.title, desc = '';
+    if (b.type === 'material') title = (this.meta.material || {}).title;
+    desc = (b.type === 'material' && (this.meta.material || {}).desc) || '';
+    app.innerHTML = `
+      <div class="hero-mini name-gate">
+        <span class="hm-tag" style="background:${b.status === 'active' ? 'var(--ok-soft)' : '#fff'};color:${t.c}">${t.icon} ${t.name}</span>
+        <h1>${esc(title)}</h1>
+        ${desc ? `<div class="q-desc">${esc(desc)}</div>` : ''}
+        <div class="field" style="margin-top:16px"><label>先告诉大家怎么称呼你？</label>
+        <input id="my-name" placeholder="昵称（老师会在大屏上看到）" value="${esc(localStorage.getItem('ty_name') || '')}"></div>
+        <button class="btn btn-primary" onclick="S.enter()">进入，开始作答 →</button>
+      </div>
+      <div class="side-note" style="text-align:center">无需注册 · 提交后老师大屏实时可见</div>`;
+    setTimeout(() => document.getElementById('my-name').focus(), 80);
+  },
+  /* 随机点名：扫码后的第一屏 —— 填名字 → 提交进池 */
+  renderSignGate() {
+    const b = this.board;
+    const app = document.getElementById('app');
+    const tip = (b.config || {}).question || '先报个名，一会儿随机抽一位';
+    app.innerHTML = `
+      <div class="hero-mini name-gate">
+        <span class="hm-tag" style="background:var(--ok-soft);color:${TYPES.rollcall.c}">${TYPES.rollcall.icon} 随机点名</span>
+        <h1>${esc(tip)}</h1>
+        <div class="q-desc">填上你的名字加入点名池，老师会从名册里随机抽人（也可能随机分组）。</div>
+        <div class="field" style="margin-top:16px"><label>你的名字</label>
+        <input id="my-name" placeholder="真名或常用称呼都行" maxlength="12" value="${esc(localStorage.getItem('ty_name') || '')}"></div>
+        <button class="btn btn-primary" onclick="S.signIn()">✓ 提交，加入点名池</button>
+      </div>
+      <div class="side-note" style="text-align:center">无需注册 · 名字只会出现在老师的点名名册上</div>`;
+    const inp = document.getElementById('my-name');
+    setTimeout(() => inp && inp.focus(), 80);
+    if (inp) inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') this.signIn(); });
+  },
+  /* 报名 = 往 submissions 写一条 type='signin'（复用已有接口，没有新表） */
+  async signIn(fromBoard) {
+    const el = document.getElementById(fromBoard ? 'stu-sign-name' : 'my-name');
+    const v = ((el && el.value) || '').trim();
+    if (!v) { toast('写个名字再提交吧'); return; }
+    this.name = v; localStorage.setItem('ty_name', v);
+    try {
+      // 改名字：先把自己上一次的报名删掉，否则名册里会同时挂着新旧两个名字
+      // （按 uid 认自己：云端一台设备一个 uid，本地模式一台浏览器一个 uid）
+      if (this.renaming) {
+        this.renaming = false;
+        const all = await TY.db.listSubmissions(this.board.id);
+        const me = await TY.db.currentUid();
+        const mine = all.filter((r) => r.type === 'signin' && r.uid === me);
+        for (let i = 0; i < mine.length; i++) await TY.db.removeSubmission(mine[i].id);
+      }
+      await TY.db.submit({ boardId: this.board.id, type: 'signin', partIdx: 0, author: v, data: { name: v } });
+      this.markSubmitted(0);
+      toast('报名成功 ✅ 等老师点名');
+      this.renderBoard();
+    } catch (e) { toast(e.message); }
+  },
+  /* 改名字：清掉本机「已报名」标记 → 重填 → 重新提交（旧的那条会顺手删掉） */
+  changeName() {
+    this.renaming = true;
+    delete this.subbed[0];
+    localStorage.setItem('ty_subbed_' + this.board.id, JSON.stringify(this.subbed));
+    this.bindInput();
+    setTimeout(() => { const i = document.getElementById('stu-sign-name'); if (i) i.focus(); }, 60);
+  },
+  enter() {
+    const v = (document.getElementById('my-name').value || '').trim() || '匿名访客';
+    this.name = v; localStorage.setItem('ty_name', v);
+    // 材料学习：打开材料链接
+    if (this.board.type === 'material' && (this.meta.material || {}).url) {
+      window.open((this.meta.material || {}).url, '_blank');
+    }
+    this.renderBoard();
+  },
+
+  /* ================================================================
+   * 共享看板：访客提交后直接看到全场的实时结果
+   * ================================================================ */
+  async renderBoard() {
+    this.stopPoll();
+    const app = document.getElementById('app');
+    const b = this.board;
+    const { units, meta } = boardUnits(b);
+    // 认自己：只用来在结果里标「你的选择」/ 改选时认领自己那条
+    // （云端一台设备一个匿名 uid；本地模式一台浏览器一个 uid）
+    if (!this.myUid) { try { this.myUid = await TY.db.currentUid(); } catch (e) { this.myUid = ''; } }
+    // 拉取初始数据
+    try { this.boardRows = await TY.db.listSubmissions(b.id); }
+    catch (e) { this.boardRows = []; }
+    // 构建 HTML 骨架
+    app.innerHTML = this.buildBoardHTML(units, meta);
+    // 渲染每个单元的实时结果
+    this.renderAllUnits(units);
+    // 绑定输入区交互
+    this.bindInput();
+    // 启动轮询
+    this.startPoll();
+  },
+  /* 计数口径：点名看「人数」（同一人只算一次），其余看提交条数（留言不算） */
+  headCount() {
+    const rows = (this.boardRows || []).filter((r) => r.type !== 'comment');
+    return this.board.type === 'rollcall' ? rosterItems(rows).length : rows.length;
+  },
+  /* 留言：便签脚部 💬 点开（对齐 teacheryo 的点赞+留言） */
+  openComments(sub) {
+    const mine = (this.boardRows || []).filter((r) => r.type === 'comment' && r.data && r.data.ref === sub.id);
+    TY.commentDialog({
+      author: sub.author, text: (sub.data || {}).text, comments: mine,
+      me: this.name || '匿名访客',
+      onSend: async (txt) => {
+        await TY.db.submit({ boardId: this.board.id, type: 'comment', partIdx: sub.part_idx || 0, author: this.name || '匿名访客', data: { ref: sub.id, text: txt } });
+        await this.refreshBoard();
+      }
+    });
+  },
+  unitCount(u) {
+    const rows = subsOf(this.boardRows, u);
+    return (u.subType === 'signin') ? rosterItems(rows).length : rows.length;
+  },
+  buildBoardHTML(units, meta) {
+    const b = this.board; const t = TYPES[b.type];
+    let h = '';
+    // 头部
+    h += `<div class="hero-mini">
+      <span class="hm-tag" style="background:var(--ok-soft);color:${t.c}">${t.icon} ${t.name}</span>
+      <h1>${esc(b.title || t.name)}</h1>
+      <div class="stu-board-header"><span class="stu-live"><i></i>实时 · <span id="stu-total">${this.headCount()}</span> ${b.type === 'rollcall' ? '人已报名' : '条提交'}</span></div>`;
+    if (b.type === 'material' && meta.material) {
+      const m = meta.material;
+      h += `<div class="q-desc" style="margin-top:6px">材料：${esc(m.title)}</div>`;
+    }
+    h += `</div>`;
+    // 材料信息卡片
+    if (b.type === 'material' && meta.material) {
+      const m = meta.material;
+      const ic = m.kind === 'video' ? '🎬' : (m.kind === 'article' ? '📄' : '🔗');
+      h += `<div class="mat-head">
+        <span class="mat-ico">${ic}</span>
+        <div style="min-width:0"><div class="mat-title">${esc(m.title)}</div>
+        ${m.url ? `<div class="mat-url">${esc(m.url)}</div>` : ''}
+        ${m.desc ? `<div class="mat-desc">${esc(m.desc)}</div>` : ''}</div>
+        <a class="open-mat" href="${esc(m.url)}" target="_blank" rel="noopener">打开材料 ↗</a>
+      </div>`;
+    }
+    // 每个题单元的结果区
+    let uHtml = '<div id="stu-units">';
+    units.forEach((u, i) => {
+      const isNote = u.subType === 'note';
+      const isRoster = u.subType === 'signin';
+      const count = this.unitCount(u);
+      let tag = isNote ? '大家的便签墙'
+        : (isRoster ? '报名名册'
+          : (b.type === 'material' ? '配套问题 ' + (i + 1) + ' · ' + TYPES[u.subType].name : TYPES[b.type].name));
+      uHtml += `<div class="unit-card" id="unit-${i}">
+        <div class="unit-no" id="unit-no-${i}">${esc(tag)} · ${count} ${isRoster ? '人' : '条'}</div>
+        ${u.title ? '<h3>' + esc(u.title) + '</h3>' : ''}
+        <div class="unit-res" id="unit-res-${i}"></div>
+      </div>`;
+    });
+    uHtml += '</div>';
+    const iHtml = '<div class="stu-input" id="stu-input-area"></div>';
+    /* 便签墙把「写」放最前面：访客一进来就能落笔。
+     * 2026-12-23 用户反馈：便签类互动去掉「大家的便签墙」——手机上看白板又小又挤、放大也不是全屏，
+     * 大屏展示交给教师端；访客页只留表单，扫码进来直接填。选择题/报名仍保留结果区（名册、实时票数要给访客看）。 */
+    h += (b.type === 'notes') ? iHtml : (uHtml + iHtml);
+    return h;
+  },
+  renderAllUnits(units) {
+    units.forEach((u, i) => {
+      const container = document.getElementById('unit-res-' + i);
+      if (!container) return;
+      const unitRows = subsOf(this.boardRows, u);
+      // 选择题：自己还没提交 → 结果区先收起来（只留一句提示）。
+      // 这样页面上「可以点的选项」只有下面投票卡那一份，不会上下各摆一份。
+      const locked = (u.subType === 'choice') && !this.isSubmitted(i);
+      const card = document.getElementById('unit-' + i);
+      if (card) card.classList.toggle('locked', locked);
+      if (locked) { container.innerHTML = this.lockHTML(unitRows); return; }
+      if (u.subType === 'note') {
+        renderNotes(container, u, unitRows, {
+          canDel: false,
+          draggable: true,
+          resizable: true,
+          viewKey: 'sb:' + this.board.id + ':' + i,
+          fitView: true,   /* 访客端白板同样矮，首屏 fit 一次，保证自己的便签看得见 */
+          canvasH: 540,
+          fullscreen: false,   // 访客端提交区在画布外，全屏会挡住输入框
+          comments: (this.boardRows || []).filter((r) => r.type === 'comment'),
+          bind: (op, id) => {
+            const sub = this.boardRows.find((s) => s.id === id);
+            if (!sub) return;
+            if (op === 'like') TY.db.toggleLike(sub).then(() => this.refreshBoard()).catch((e) => toast(e.message));
+            else if (op === 'comment') this.openComments(sub);
+          },
+          onMove: (id, x, y) => {
+            const sub = this.boardRows.find((s) => s.id === id);
+            if (!sub) return;
+            const data = Object.assign({}, sub.data || {}, { px: x, py: y });
+            delete data.x; delete data.y;   // 迁到世界坐标，旧归一化字段作废
+            TY.db.updateSubmission(id, { data }).catch(() => { /* 静默 */ });
+          },
+          onResize: (id, w) => {
+            const sub = this.boardRows.find((s) => s.id === id);
+            if (!sub) return;
+            const data = Object.assign({}, sub.data || {}, { w });
+            TY.db.updateSubmission(id, { data }).catch(() => { /* 静默 */ });
+          }
+        });
+      }
+      else if (u.subType === 'choice') renderChoice(container, u, unitRows, { mySel: this.myPicked(i) });
+      else if (u.subType === 'blank') renderBlank(container, u, unitRows);
+      else if (u.subType === 'cloud') renderCloud(container, u, unitRows);
+      else if (u.subType === 'signin') renderRoster(container, u, unitRows);
+    });
+    // 更新计数
+    document.getElementById('stu-total').textContent = this.headCount();
+    units.forEach((u, i) => {
+      const no = document.getElementById('unit-no-' + i);
+      if (!no) return;
+      const isRoster = u.subType === 'signin';
+      const prefix = no.textContent.split('·')[0];
+      no.textContent = prefix + '· ' + this.unitCount(u) + ' ' + (isRoster ? '人' : '条');
+    });
+  },
+  /* 未作答时结果区的占位：告诉访客「答案交了就解锁」，而不是空着让人以为坏了 */
+  lockHTML(rows) {
+    const n = rows.length;
+    return `<div class="res-lock"><span class="rl-ico">👀</span><div>
+      <b>提交后就能看到大家的选择</b>
+      <div class="rl-sub">${n ? '已有 ' + n + ' 人作答 · ' : ''}先选好你自己的答案，提交后这里会自动打开</div>
+    </div></div>`;
+  },
+  /* 我在这道题上提交的那条（最新的一条），认不出返回 null */
+  myRow(partIdx) {
+    if (!this.myUid) return null;
+    return this.boardRows
+      .filter((r) => r.uid === this.myUid && (r.part_idx || 0) === partIdx)
+      .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))[0] || null;
+  },
+  myPicked(partIdx) {
+    const row = this.myRow(partIdx);
+    const sel = (row && Array.isArray(row.data && row.data.sel)) ? row.data.sel.slice() : [];
+    return sel.sort((a, b) => a - b);   // 按选项顺序排好，「你的选择：A、C」不会跳来跳去
+  },
+  /* 提交后把结果区拉到眼前 + 闪一下 —— 「我这票交到哪去了」当场就有答案 */
+  jumpToResults(partIdx) {
+    const el = document.getElementById('unit-' + partIdx);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { el.scrollIntoView(); }
+    el.classList.add('flash');
+    setTimeout(() => { el.classList.remove('flash'); }, 1600);
+  },
+  /* 「已提交」小条：选择题带上「你的选择」和「改一下」 */
+  doneStrip(partIdx) {
+    const u = this.units[partIdx] || {};
+    const isChoice = u.subType === 'choice';
+    const letters = (isChoice ? this.myPicked(partIdx) : []).map((i) => String.fromCharCode(65 + i)).join('、');
+    const where = (this.board.type === 'notes') ? '下面' : '上面';
+    const retry = (isChoice && this.board.type === 'choice')
+      ? `<div><button class="btn btn-ghost btn-sm" style="margin-top:9px" onclick="S.editChoice()">改一下我的选择</button></div>` : '';
+    return `<div class="stu-submitted">✅ 已提交${letters ? ' · 你的选择：<b>' + letters + '</b>' : ''}
+      <div class="ss-where">${where}是全场实时结果${isChoice ? '（你选的那项标了橙框）' : ''}</div>${retry}</div>`;
+  },
+  /* 改选：把投票卡放回来（带上原来选中的项）；重新提交时会先删掉旧的那条，不会记成两票 */
+  editChoice() {
+    this.editing = true;
+    this.bindInput();
+    const el = document.getElementById('stu-input-area');
+    if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 忽略 */ } }
+  },
+  cancelEdit() {
+    this.editing = false;
+    this.choiceSel = [];
+    this.bindInput();
+  },
+  /* 白板可视区的世界尺寸（算上缩放）——新便签的落点要夹在它里面，别贴到手机屏幕外 */
+  noteBox(i) {
+    const vp = document.querySelector('#unit-res-' + (i || 0) + ' .note-viewport');
+    if (!vp || !vp.clientWidth) return null;
+    const st = TY._ncViews['sb:' + this.board.id + ':' + (i || 0)] || {};
+    const z = st.z || 1;
+    return { w: vp.clientWidth / z, h: vp.clientHeight / z };
+  },  /* 输入区：根据互动类型渲染不同的输入控件 */
+  bindInput() {
+    const area = document.getElementById('stu-input-area');
+    const b = this.board;
+    const units = this.units;
+    if (b.type === 'notes') {
+      // 便签墙：自由白板 —— 写内容 + 选颜色（纯色无标签），贴后可拖动
+      const colors = ['yellow', 'red', 'green', 'blue', 'purple', 'orange', 'pink'];
+      let h = `<div class="field"><label>选一个颜色</label>
+        <div class="legend-sel" id="stu-ls">${colors.map((color, i) => {
+          const c = TY_NOTE_COLORS[color] || TY_NOTE_COLORS.yellow;
+          return `<label id="slc-${i}" style="${i === 0 ? 'outline:3px solid var(--accent);outline-offset:1px' : ''}" onclick="S.selColor='${color}';document.querySelectorAll('#stu-ls label').forEach(x=>x.style.outline='');this.style.outline='3px solid var(--accent)';this.style.outlineOffset='1px'"><input type="radio" name="slg" value="${color}" ${i === 0 ? 'checked' : ''}><span class="sw" style="background:${c.bg}"></span></label>`;
+        }).join('')}</div></div>
+        <div class="field"><label>选一个形状</label>
+          <div class="shape-sel" id="stu-ss">${NOTE_SHAPES.map((s, i) =>
+            `<button type="button" class="shape-btn${i === 0 ? ' on' : ''}" data-s="${s.k}" onclick="S.selShape='${s.k}';document.querySelectorAll('#stu-ss .shape-btn').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${s.icon}<span>${s.name}</span></button>`
+          ).join('')}</div></div>
+        <div class="field"><label>写下你的想法</label>
+          <textarea id="stu-note-text" placeholder="把想法写在便签上，贴到白板任意位置…（也可以只加一张图片）" style="min-height:90px"></textarea>
+          <div class="stu-img-row">
+            <button type="button" class="stu-img-btn" id="stu-img-btn">📎 加一张图片</button>
+            <span class="stu-img-hint" id="stu-img-hint">可选 · 会自动压缩</span>
+            <input type="file" id="stu-img-input" accept="image/*" hidden>
+          </div>
+          <div class="stu-img-preview" id="stu-img-preview" hidden></div></div>
+        <button class="btn btn-primary" style="width:100%;padding:13px" onclick="S.submitNoteFromBoard()">上墙 ✨</button>
+        <div class="side-note" style="text-align:center;margin-top:8px">贴上去后可拖动位置，拉右下角可调大小；白板可双指缩放/拖动</div>`;
+      area.innerHTML = h;
+      this.selColor = this.selColor || 'yellow';
+      this.selShape = this.selShape || 'square';
+      this.bindImgPicker();
+      setTimeout(() => { const t = document.getElementById('stu-note-text'); if (t) t.focus(); }, 80);
+    } else if (b.type === 'rollcall') {
+      // 点名：输入区就是「报名 / 已报名」两种状态，只在状态真的翻转时才重建，
+      // 免得 3s 轮询把访客正在输入的名字清掉（同便签墙的坑，见 AGENTS.md 约束 5）
+      if (this.isSubmitted(0)) {
+        area.innerHTML = `<div class="stu-submitted">✅ 已报名：<b>${esc(this.name || '我')}</b> · 等老师点名
+          <div><button class="btn btn-ghost btn-sm" style="margin-top:9px" onclick="S.changeName()">改一下名字</button></div></div>`;
+      } else {
+        area.innerHTML = `<div class="field"><label>你的名字</label>
+            <input id="stu-sign-name" maxlength="12" placeholder="真名或常用称呼都行" value="${esc(this.name || localStorage.getItem('ty_name') || '')}"></div>
+          <button class="btn btn-primary" style="width:100%;padding:13px" onclick="S.signIn(true)">✓ 提交，加入点名池</button>
+          <div class="side-note" style="text-align:center;margin-top:8px">提交后名字会出现在老师的名册里，随时可以改</div>`;
+        setTimeout(() => { const i = document.getElementById('stu-sign-name'); if (i) i.focus(); }, 80);
+      }
+    } else if (b.type === 'choice') {
+      const u = units[0];
+      if (this.isSubmitted(0) && !this.editing) {
+        area.innerHTML = this.doneStrip(0);
+      } else {
+        // 改选时把上次选的项带回来
+        this.choiceSel = this.editing ? this.myPicked(0) : (this.choiceSel || []);
+        let h = `<div class="vote-head"><span class="vh-ico">🗳️</span><div>
+            <b>${u.multi ? '选出你的答案（可多选）' : '选一个你的答案'}</b>
+            <small>提交后自动跳到全场实时结果</small></div></div>
+          <div class="opt-vote">${u.options.map((o, i) =>
+            `<div class="choice-opt" onclick="S.pickFromBoard(${i})"><span class="co-radio" id="sr-${i}"></span><span>${String.fromCharCode(65 + i)}. ${esc(o)}</span></div>`
+          ).join('')}</div>`;
+        if (u.multi) h += '<div class="multi-hint">点一下选中，再点一次取消</div>';
+        h += `<button class="btn btn-primary" style="width:100%;margin-top:12px;padding:13px" onclick="S.submitChoiceFromBoard()">${this.editing ? '更新我的选择 ✅' : '提交 ✅'}</button>`;
+        if (this.editing) h += `<div class="side-note" style="text-align:center;margin-top:8px"><a onclick="S.cancelEdit()" style="cursor:pointer">算了，不改了</a></div>`;
+        area.innerHTML = h;
+        this.applyChoiceUI();
+      }
+    } else if (b.type === 'blank' || b.type === 'cloud') {
+      if (this.isSubmitted(0)) {
+        area.innerHTML = this.doneStrip(0);
+      } else {
+        const ph = b.type === 'cloud' ? '写一两个词，最多 3 个' : '写下你的回答…';
+        area.innerHTML = `<div class="field"><textarea id="stu-inp" placeholder="${ph}" style="min-height:90px"></textarea></div>
+          <button class="btn btn-primary" style="width:100%;padding:13px" onclick="S.submitTextFromBoard()">提交 ✅</button>`;
+        setTimeout(() => { const t = document.getElementById('stu-inp'); if (t) t.focus(); }, 80);
+      }
+    } else if (b.type === 'material') {
+      // 材料学习：每个配套问题独立输入
+      let h = '';
+      units.forEach((u, i) => {
+        if (this.isSubmitted(i)) {
+          h += `<div class="stu-submitted">✅ 第 ${i + 1} 题已提交</div>`;
+        } else {
+          h += `<div class="field" style="margin-top:10px"><label>第 ${i + 1} 题 · ${TYPES[u.subType].name}</label>`;
+          if (u.subType === 'choice') {
+            h += `<div class="opt-vote" id="stu-opts-${i}">${u.options.map((o, j) =>
+              `<div class="choice-opt" onclick="S.pickMaterialPart(${i},${j})"><span class="co-radio" id="smr-${i}-${j}"></span><span>${String.fromCharCode(65 + j)}. ${esc(o)}</span></div>`
+            ).join('')}</div>
+            <button class="btn btn-primary btn-sm" style="margin-top:6px;width:100%" onclick="S.submitMaterialPart(${i})">提交第 ${i + 1} 题</button>`;
+          } else {
+            h += `<input id="stu-mp-${i}" placeholder="写下你的回答…"><button class="btn btn-primary btn-sm" style="margin-top:6px;width:100%" onclick="S.submitMaterialPart(${i})">提交第 ${i + 1} 题</button>`;
+          }
+          h += `</div>`;
+        }
+      });
+      area.innerHTML = h || '<div class="stu-submitted">✅ 全部配套问题已提交 · 上方是实时结果</div>';
+    }
+  },
+
+  /* ---------- 提交方法 ---------- */
+  /* 便签带图：选图 → 压缩 → 存到 this.imgData；输入区不会被 3s 轮询重建，所以状态能留住 */
+  bindImgPicker() {
+    const btn = document.getElementById('stu-img-btn');
+    const fi = document.getElementById('stu-img-input');
+    if (!btn || !fi) return;
+    btn.onclick = () => fi.click();
+    fi.onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';   // 清空，允许连续选同一张图
+      if (!f) return;
+      const hint = document.getElementById('stu-img-hint');
+      if (hint) hint.textContent = '处理中…';
+      this.compressImage(f)
+        .then((d) => {
+          this.imgData = d;
+          this.setImgPreview();
+          if (hint) hint.textContent = '图片已加上 · 点下方按钮贴上';
+        })
+        .catch((err) => { if (hint) hint.textContent = '可选 · 会自动压缩'; toast(err.message); });
+    };
+    this.setImgPreview();
+  },
+  setImgPreview() {
+    const box = document.getElementById('stu-img-preview');
+    if (!box) return;
+    if (!this.imgData) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<img src="' + esc(this.imgData) + '" alt="图片预览"><button type="button" class="stu-img-clear" title="移除图片">✕</button>';
+    box.querySelector('.stu-img-clear').onclick = () => {
+      this.imgData = '';
+      const hint = document.getElementById('stu-img-hint');
+      if (hint) hint.textContent = '可选 · 会自动压缩';
+      this.setImgPreview();
+    };
+  },
+  /* 等比压到 720px 内 + JPEG 0.72，避免把大图塞进数据库（与老师端 compressImage 一致） */
+  compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('图片读取失败'));
+      fr.onload = () => {
+        const im = new Image();
+        im.onerror = () => reject(new Error('图片解析失败'));
+        im.onload = () => {
+          const max = 720;
+          let w = im.width || max, h = im.height || max;
+          if (w > max) { h = Math.round(h * max / w); w = max; }
+          if (h > max) { w = Math.round(w * max / h); h = max; }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);   // PNG 透明底转白，免得变黑块
+          cx.drawImage(im, 0, 0, w, h);
+          try { resolve(cv.toDataURL('image/jpeg', 0.72)); }
+          catch (err) { resolve(fr.result); }
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  },
+  submitNoteFromBoard() {
+    const ta = document.getElementById('stu-note-text');
+    const text = ((ta && ta.value) || '').trim();
+    const img = this.imgData || '';
+    if (!text && !img) { toast('写点内容或加一张图片再贴吧'); return; }
+    const u = this.units[0];
+    // 自动找最空的位置落点：以「你当前看到的视口中心」为起点，避免便签叠在一起；
+    // 再夹在可视区内，保证贴完能看见自己那张（便签按左上角定位，见 findFreeSpot 注释）
+    const noteW = img ? 210 : 170;
+    const spot = findFreeSpot(this.boardRows.filter((r) => r.type === 'note'), TY._ncCenterLast, Object.assign({ nw: noteW, nh: 170 }, this.noteBox(u.qIdx) || {}), u.anchors);
+    const data = { text, color: this.selColor, shape: this.selShape || 'square', px: spot.x, py: spot.y, w: noteW };
+    if (img) data.img = img;   // 只有真加了图才写这个字段，避免空串撑大数据库
+    TY.db.submit({ boardId: this.board.id, type: 'note', partIdx: u.qIdx, author: this.name, data })
+      .then(async () => {
+        toast('已上墙 ✨ 老师的大屏马上能看到');
+        if (ta) ta.value = '';
+        this.imgData = '';
+        const hint = document.getElementById('stu-img-hint');
+        if (hint) hint.textContent = '可选 · 会自动压缩';
+        this.setImgPreview();
+        if (ta) ta.blur();
+        await this.refreshBoard();
+        /* 访客页不再渲染白板（2026-12-23），展示交给教师大屏；这里只刷新计数 */
+      })
+      .catch((e) => toast(e.message));
+  },
+  pickFromBoard(i) {
+    const u = this.units[0];
+    if (u.multi) {
+      const at = this.choiceSel.indexOf(i);
+      if (at >= 0) this.choiceSel.splice(at, 1);
+      else this.choiceSel.push(i);
+    } else {
+      this.choiceSel = [i];   // 单选：再点别的就改过去，不用先取消
+    }
+    this.applyChoiceUI();
+  },
+  /* 把 this.choiceSel 同步到投票卡的勾上（幂等，可反复调用） */
+  applyChoiceUI() {
+    document.querySelectorAll('#stu-input-area .choice-opt').forEach((x, j) => {
+      const on = this.choiceSel.indexOf(j) >= 0;
+      x.classList.toggle('on', on);
+      const r = document.getElementById('sr-' + j); if (r) r.classList.toggle('on', on);
+    });
+  },
+  async submitChoiceFromBoard() {
+    if (!this.choiceSel.length) { toast('请先选择一个选项'); return; }
+    const u = this.units[0];
+    const editing = this.editing;
+    try {
+      // 同一 uid 在本题上**只保留一条**：改选时先删旧的那条，否则会记成两票。
+      // 不加 `if (editing)` 守卫是故意的 —— 访客清了浏览器数据（隐私模式 / 清理站点数据）后
+      // 本地「已提交」标记会丢，但库里的行还在，再交一次就会让同一人在大屏上出现两次。
+      const old = this.myRow(0);
+      if (old) await TY.db.removeSubmission(old.id);
+      await TY.db.submit({ boardId: this.board.id, type: u.subType, partIdx: 0, author: this.name, data: { sel: this.choiceSel.slice().sort((a, b) => a - b) } });
+      this.editing = false;
+      this.markSubmitted(0);
+      toast(editing ? '已更新你的选择 ✅' : '提交成功 ✅');
+      await this.refreshBoard();
+      this.jumpToResults(0);   // 交完票自动跳到全场结果
+    } catch (e) { toast(e.message); }
+  },
+  submitTextFromBoard() {
+    const inp = document.getElementById('stu-inp');
+    const text = (inp && inp.value || '').trim();
+    if (!text) { toast(this.board.type === 'cloud' ? '写一个词再提交吧' : '写点内容再提交吧'); return; }
+    const u = this.units[0];
+    TY.db.submit({ boardId: this.board.id, type: u.subType, partIdx: 0, author: this.name, data: { text } })
+      .then(async () => {
+        this.markSubmitted(0); toast('提交成功 ✅');
+        if (inp) inp.blur();          // 先收键盘再滚，手机上键盘弹着滚不动
+        await this.refreshBoard();
+        this.jumpToResults(0);
+      })
+      .catch((e) => toast(e.message));
+  },
+  pickMaterialPart(partIdx, optIdx) {
+    if (!this.materialSels) this.materialSels = [];
+    this.materialSels[partIdx] = [optIdx];
+    document.querySelectorAll(`#stu-opts-${partIdx} .choice-opt`).forEach((x, j) => {
+      x.classList.toggle('on', j === optIdx);
+      const r = document.getElementById('smr-' + partIdx + '-' + j); if (r) r.classList.toggle('on', j === optIdx);
+    });
+  },
+  submitMaterialPart(partIdx) {
+    const u = this.units[partIdx];
+    if (u.subType === 'choice') {
+      const sel = this.materialSels[partIdx];
+      if (!sel || !sel.length) { toast('请先选择一个选项'); return; }
+      TY.db.submit({ boardId: this.board.id, type: 'choice', partIdx, author: this.name, data: { sel: sel.slice() } })
+        .then(async () => { this.markSubmitted(partIdx); toast('提交成功 ✅'); await this.refreshBoard(); this.jumpToResults(partIdx); })
+        .catch((e) => toast(e.message));
+    } else {
+      const inp = document.getElementById('stu-mp-' + partIdx);
+      const text = (inp && inp.value || '').trim();
+      if (!text) { toast('写点内容再提交吧'); return; }
+      TY.db.submit({ boardId: this.board.id, type: u.subType, partIdx, author: this.name, data: { text } })
+        .then(async () => {
+          this.markSubmitted(partIdx); toast('提交成功 ✅');
+          if (inp) inp.blur();
+          await this.refreshBoard(); this.jumpToResults(partIdx);
+        })
+        .catch((e) => toast(e.message));
+    }
+  },
+
+  /* ---------- 轮询刷新 ---------- */
+  startPoll() {
+    this.stopPoll();
+    // 8s 轮询 + 切后台暂停：49 人 3 小时约 6.6 万次请求，留在 Cloudflare 免费档（10 万次/天）内
+    this.poll = setInterval(() => { if (document.hidden) return; this.refreshBoard(); }, 8000);
+  },
+  stopPoll() { if (this.poll) { clearInterval(this.poll); this.poll = null; } },
+  async refreshBoard() {
+    if (!this.board) return;
+    if (TY._ncBusy) return;   // 正在拖动/缩放便签时不重绘，避免打断
+    try {
+      this.boardRows = await TY.db.listSubmissions(this.board.id);
+      const { units } = boardUnits(this.board);
+      this.renderAllUnits(units);
+      // 如果输入区需要刷新（如材料提交后重新渲染输入区）
+      if (this.board.type === 'material') {
+        const allDone = this.units.every((_, i) => this.isSubmitted(i));
+        if (allDone) {
+          document.getElementById('stu-input-area').innerHTML = '<div class="stu-submitted">✅ 全部配套问题已提交 · 上方是实时结果</div>';
+        } else {
+          this.bindInput();
+        }
+      }
+      if (this.board.type === 'rollcall') {
+        // 只在「报名 / 已报名」真的翻转时才重建输入区，否则会清掉正在输入的名字
+        const area = document.getElementById('stu-input-area');
+        if (area && (!!area.querySelector('.stu-submitted')) !== this.isSubmitted(0)) this.bindInput();
+      }
+      if (this.board.type === 'choice' || this.board.type === 'blank' || this.board.type === 'cloud') {
+        if (this.isSubmitted(0) && !this.editing) {
+          const area = document.getElementById('stu-input-area');
+          if (area && !area.querySelector('.stu-submitted')) area.innerHTML = this.doneStrip(0);
+        }
+      }
+    } catch (e) { /* 静默失败 */ }
+  },
+
+  /* ---------- 已提交状态管理 ---------- */
+  loadSubbed() {
+    try { return JSON.parse(localStorage.getItem('ty_subbed_' + this.board.id) || '{}'); }
+    catch (e) { return {}; }
+  },
+  isSubmitted(partIdx) { return !!this.subbed[partIdx]; },
+  markSubmitted(partIdx) {
+    this.subbed[partIdx] = true;
+    localStorage.setItem('ty_subbed_' + this.board.id, JSON.stringify(this.subbed));
+  }
+};
+window.S = S;
+window.addEventListener('DOMContentLoaded', () => S.boot());
+</script>
+</body>
+</html>

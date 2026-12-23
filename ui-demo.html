@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>一起AI · 教研纸面方向 Demo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+<style>
+:root{
+  --paper:#f7f2ea; --paper-2:#ede6d9; --ink:#221e19; --ink-soft:rgba(34,30,25,.62);
+  --accent:#bf3f1e; --sticky-yellow:#f6e7a1; --sticky-green:#cfe3cf; --sticky-pink:#f2cfcb; --sticky-blue:#cbdce8;
+  --ease-out:cubic-bezier(.22,.61,.36,1); --ease-stick:cubic-bezier(.34,1.56,.64,1);
+  --hard-shadow:3px 4px 0 rgba(34,30,25,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'LXGW WenKai Screen','Kaiti SC','KaiTi',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  line-height:1.9; overflow-x:hidden;
+}
+/* 纸纹噪点 */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");}
+.demo-tip{position:fixed;top:14px;right:14px;z-index:1000;font-size:12px;color:var(--ink-soft);
+  background:var(--paper-2);padding:5px 12px;transform:rotate(1deg);box-shadow:2px 2px 0 rgba(34,30,25,.1)}
+
+/* ===== Hero ===== */
+.hero{max-width:1060px;margin:0 auto;padding:96px 40px 80px}
+.eyebrow{font-family:var(--font-mono),Menlo,monospace;font-size:13px;color:var(--accent);letter-spacing:.18em;margin-bottom:22px}
+.hero h1{font-size:clamp(44px,7vw,84px);font-weight:600;line-height:1.28;letter-spacing:.01em}
+.hero h1 .zhusha{position:relative;display:inline-block;color:var(--accent)}
+.hero h1 .zhusha svg{position:absolute;left:-2%;bottom:-6px;width:104%;height:16px}
+.hero h1 .zhusha path{stroke:var(--accent);stroke-width:5;fill:none;stroke-linecap:round;
+  stroke-dasharray:620;stroke-dashoffset:620;animation:drawline .8s var(--ease-out) 1.15s forwards}
+@keyframes drawline{to{stroke-dashoffset:0}}
+.hero p{max-width:560px;font-size:17px;color:var(--ink-soft);margin-top:26px}
+.hero-cta{margin-top:40px;display:inline-block;background:var(--sticky-yellow);padding:18px 34px;
+  font-size:17px;font-weight:600;text-decoration:none;color:var(--ink);
+  box-shadow:var(--hard-shadow);transform:rotate(-1deg);cursor:pointer;
+  transition:transform .18s var(--ease-out),box-shadow .18s var(--ease-out)}
+.hero-cta::before{content:'';position:absolute;top:-9px;left:38%;width:64px;height:20px;background:rgba(242,239,230,.85);
+  box-shadow:0 1px 2px rgba(34,30,25,.12);transform:rotate(-4deg)}
+.hero-cta:hover{transform:rotate(0deg) translateY(-3px);box-shadow:4px 6px 0 rgba(34,30,25,.16)}
+.hero-cta:active{transform:translateY(1px);box-shadow:1px 1px 0 rgba(34,30,25,.14)}
+/* Hero 三拍入场 */
+.beat{opacity:0;animation:rise .5s var(--ease-out) forwards}
+.beat-1{animation-delay:.1s}.beat-2{animation-delay:.32s}.beat-3{animation-delay:.54s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.beat-stick{opacity:0;animation:stick .5s var(--ease-stick) .78s forwards}
+@keyframes stick{0%{opacity:0;transform:rotate(-4deg) scale(.94) translateY(10px)}
+  70%{opacity:1;transform:rotate(-.4deg) scale(1.02) translateY(-2px)}
+  100%{opacity:1;transform:rotate(-1deg) scale(1) translateY(0)}}
+
+/* ===== 分区通用 ===== */
+section{max-width:1060px;margin:0 auto;padding:70px 40px}
+.sec-eyebrow{font-family:var(--font-mono),Menlo,monospace;font-size:12px;color:var(--accent);letter-spacing:.2em;margin-bottom:12px}
+.sec-head{font-size:32px;font-weight:600;margin-bottom:10px}
+.sec-desc{color:var(--ink-soft);max-width:620px;margin-bottom:40px}
+hr.stitch{border:none;border-top:1px dashed rgba(34,30,25,.28);margin:0}
+
+/* reveal：IO 加 is-on */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
+.reveal.is-on{opacity:1;transform:translateY(0)}
+
+/* ===== 问题墙：便签 stagger 贴墙 ===== */
+.q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.q-card{position:relative;padding:22px 20px 18px;box-shadow:var(--hard-shadow);
+  transform:rotate(var(--tilt,0deg)) translateY(16px);opacity:0;
+  transition:opacity .45s var(--ease-stick),transform .45s var(--ease-stick),box-shadow .18s var(--ease-out);
+  transition-delay:calc(var(--i,0)*80ms)}
+.q-card::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-34px;width:68px;height:19px;
+  background:rgba(242,239,230,.85);transform:rotate(-2.5deg);box-shadow:0 1px 2px rgba(34,30,25,.12)}
+.q-card.is-on{opacity:1;transform:rotate(var(--tilt,0deg)) translateY(0)}
+.q-card:hover{transform:rotate(0deg) translateY(-4px);box-shadow:4px 6px 0 rgba(34,30,25,.18)}
+.q-card:active{transform:translateY(1px);box-shadow:1px 1px 0 rgba(34,30,25,.14)}
+.q-card .cat{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid rgba(34,30,25,.3);margin-bottom:12px}
+.q-card h3{font-size:17px;font-weight:600;line-height:1.6;margin-bottom:8px}
+.q-card .quote{font-size:13.5px;color:var(--ink-soft)}
+.q-card .foot{margin-top:16px;padding-top:10px;border-top:1px dashed rgba(34,30,25,.25);
+  font-family:var(--font-mono),Menlo,monospace;font-size:11.5px;color:var(--ink-soft)}
+.q1{background:var(--sticky-yellow)}.q2{background:var(--sticky-green)}.q3{background:var(--sticky-pink)}
+.q4{background:var(--sticky-blue)}.q5{background:var(--sticky-yellow)}.q6{background:var(--sticky-green)}
+
+/* ===== 时间线：缝线描画 ===== */
+.tl{position:relative;padding-left:34px}
+.tl-line{position:absolute;left:9px;top:6px;bottom:6px;width:0;border-left:1px dashed rgba(34,30,25,.4)}
+.tl.is-on .tl-line{animation:sew .9s var(--ease-out)}
+@keyframes sew{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.tl-item{position:relative;margin-bottom:26px}
+.tl-item::before{content:'';position:absolute;left:-31px;top:9px;width:9px;height:9px;border-radius:50%;
+  background:var(--accent);transform:scale(0);transition:transform .3s var(--ease-stick);transition-delay:calc(.3s + var(--i,0)*.18s)}
+.tl.is-on .tl-item::before{transform:scale(1)}
+.tl-item .date{font-family:var(--font-mono),Menlo,monospace;font-size:12px;color:var(--ink-soft)}
+.tl-item h3{font-size:19px;font-weight:600}
+.tl-item p{color:var(--ink-soft);font-size:14.5px}
+.tl-item .reveal{transition-delay:calc(var(--i,0)*90ms)}
+
+/* ===== 按钮微交互 ===== */
+.btn{display:inline-block;padding:12px 26px;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;
+  background:var(--ink);color:var(--paper);border:none;font-family:inherit;
+  box-shadow:2px 3px 0 rgba(34,30,25,.2);transition:all .15s var(--ease-out)}
+.btn:hover{transform:translateY(-1px);box-shadow:3px 4px 0 rgba(34,30,25,.24)}
+.btn:active{transform:translateY(1px);box-shadow:0 0 0 rgba(34,30,25,.2)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+
+footer{max-width:1060px;margin:0 auto;padding:50px 40px 70px;color:var(--ink-soft);font-size:13px}
+
+/* 降级 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .beat,.beat-stick,.reveal,.q-card{opacity:1!important;transform:none!important}
+}
+@media (max-width:760px){.q-grid{grid-template-columns:1fr}.hero,.hero p{padding-left:0}.hero{padding:70px 24px 60px}section{padding:56px 24px}}
+</style>
+</head>
+<body>
+<div class="demo-tip">UI 方向 Demo · 仅演示</div>
+
+<header class="hero">
+  <div class="eyebrow beat beat-1">YIQI AI · PUTUO JIAOYAN</div>
+  <h1>
+    <span class="beat beat-1" style="display:block">从一个问题</span>
+    <span class="beat beat-2" style="display:block">到<span class="zhusha">一件作品<svg viewBox="0 0 620 16" preserveAspectRatio="none"><path d="M4 10 C 120 4, 300 12, 616 7"/></svg></span>、带走一份方法
+  </h1>
+  <p class="beat beat-3">普陀区 AI 赋能工作坊的问题墙、成果橱窗与分组共创阵地。一线提问，黑客松作答，可复用的提示词与评价流程带回每一间教室。</p>
+  <a class="hero-cta beat-stick" href="#wall">进问题墙，贴一张便签 →</a>
+</header>
+
+<hr class="stitch">
+
+<section id="wall">
+  <div class="sec-eyebrow">QUESTION WALL</div>
+  <h2 class="sec-head reveal">问题墙</h2>
+  <p class="sec-desc reveal">研训从真问题开始。历史 51 问已归档，现场新问题扫码即上墙——提问的人越多，能带走的答案越准。</p>
+  <div class="q-grid">
+    <article class="q-card q1" style="--i:0;--tilt:-1.1deg"><span class="cat">分层作业与命题</span><h3>AI 出的题与教材进度不对版，分层作业靠人工拆改</h3><p class="quote">"希望跑通教师定目标—AI 填题—组内核对的流程"</p><div class="foot">NO.001 · 13 人次</div></article>
+    <article class="q-card q2" style="--i:1;--tilt:.8deg"><span class="cat">过程性评价</span><h3>课堂表现只能凭印象打分，缺过程数据留痕</h3><p class="quote">"想用 AI 自动生成课堂观察量表"</p><div class="foot">NO.002 · 11 人次</div></article>
+    <article class="q-card q3" style="--i:2;--tilt:-.6deg"><span class="cat">教材学情适配</span><h3>新教材案例离海岛生活太远，学生代入感弱</h3><p class="quote">"能不能让 AI 把例题换成渔港场景"</p><div class="foot">NO.003 · 7 人次</div></article>
+    <article class="q-card q4" style="--i:3;--tilt:1deg"><span class="cat">学生AI素养</span><h3>学生用 AI 直接抄答案，如何设计「必须先想」的任务</h3><p class="quote">"求一套 AI 时代的课堂规则"</p><div class="foot">NO.004 · 5 人次</div></article>
+    <article class="q-card q5" style="--i:4;--tilt:-.9deg"><span class="cat">应用时机</span><h3>哪些环节适合交给 AI，哪些必须留给学生自己挣扎</h3><p class="quote">"怕用多了学生不动脑"</p><div class="foot">NO.005 · 4 人次</div></article>
+    <article class="q-card q6" style="--i:5;--tilt:.7deg"><span class="cat">学科专业性</span><h3>跨学科项目里，各科老师的 AI 工具如何拼在一起</h3><p class="quote">"想要一份共建工作流"</p><div class="foot">NO.006 · 7 人次</div></article>
+  </div>
+</section>
+
+<hr class="stitch">
+
+<section>
+  <div class="sec-eyebrow">TIMELINE</div>
+  <h2 class="sec-head reveal">往期活动</h2>
+  <p class="sec-desc reveal">每一期都被缝进这条线里。</p>
+  <div class="tl" id="tl">
+    <div class="tl-line"></div>
+    <div class="tl-item" style="--i:0"><div class="date reveal" style="--i:0">2026 / 12 / 25 · 第一期</div><h3 class="reveal" style="--i:0">一起AI · 智汇共研 首期开营</h3><p class="reveal" style="--i:1">49 位教研员 × 17 校，黑客松限时共创，产出提示词模板与评价流程卡。</p></div>
+    <div class="tl-item" style="--i:1"><div class="date reveal" style="--i:2">2027 / 01 · 第二期</div><h3 class="reveal" style="--i:3">带作品回学校</h3><p class="reveal" style="--i:4">各组把第一期成果落地进课堂，带数据回来复盘。</p></div>
+  </div>
+</section>
+
+<hr class="stitch">
+
+<section style="text-align:left">
+  <div class="sec-eyebrow">JOIN</div>
+  <h2 class="sec-head reveal">下一期，把你的问题贴上来</h2>
+  <p class="sec-desc reveal">扫码进互动白板，你的便签会出现在教室大屏上。</p>
+  <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <a class="btn reveal" style="--i:1" href="#wall">进入互动白板</a>
+    <a class="btn ghost reveal" style="--i:2" href="#wall">看看成果</a>
+  </div>
+</section>
+
+<footer>教研纸面方向 · 概念 demo · 正式站未改动 · 滚动回看：贴墙动画不会重播</footer>
+
+<script>
+(function(){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('is-on'); io.unobserve(e.target); }
+    });
+  }, { threshold:.15, rootMargin:'0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal, .q-card, .tl').forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>
