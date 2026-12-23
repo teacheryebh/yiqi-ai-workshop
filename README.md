@@ -40,6 +40,18 @@ PORT=8765 node server.js
 
 打开 `http://localhost:8765/`；讲师端在 `/board/teacher.html`。
 
+## 回归测试（改完必跑）
+
+```bash
+npm test            # 测线上站点（30 项冒烟检查，约 1 分钟）
+npm run test:local  # 测本地（先 PORT=8924 node server.js）
+```
+
+覆盖：首页加载健康度/锚点/外链、现场二维码真渲染、成果橱窗实时数据、筛选/页签/审核门/ima 弹窗、
+白板教师端（课程→互动→大屏→分享码）、学生端全链路（提交→落库→教师大屏→自动清理）、
+接口安全（data.json 防下载/路径遍历）、两个收集页公开版可用性。
+依赖：本机 Chrome + `npm i -g @playwright/cli`（仅需一次）。
+
 ## 线上地址
 
 - 主站：`https://yiqi-ai-workshop.app.workbuddy.host/?sharecode=NJHFSTIGYX`

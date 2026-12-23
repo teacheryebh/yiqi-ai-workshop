@@ -15,6 +15,7 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const ROOT = __dirname;
 const DATA_FILE = path.join(ROOT, 'data.json');
@@ -364,7 +365,9 @@ const MIME = {
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.json': 'application/json; charset=utf-8'
 };
 const DENY_SEG = /(^|\/)(server|shots|node_modules|\.git)(\/|$)/;
-function serveStatic(res, pathname) {
+/* 文本资源 gzip 内存缓存：file → { mtime, buf } */
+const gzCache = new Map();
+function serveStatic(req, res, pathname) {
   if (pathname === '/') pathname = '/index.html';
   if (DENY_SEG.test(pathname)) { res.writeHead(404); return res.end('not found'); }
   let rel;
@@ -376,10 +379,27 @@ function serveStatic(res, pathname) {
   if (!MIME[ext] || ext === '.json') { res.writeHead(404); return res.end('not found'); }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, {
-      'Content-Type': MIME[ext],
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300'
-    });
+    const headers = { 'Content-Type': MIME[ext], 'X-Content-Type-Options': 'nosniff' };
+    /* 字体分片按版本号内容寻址 → 一年长缓存；html 禁缓存；其余 5 分钟 */
+    if (/^fonts[\\/]/.test(rel.replace(/^[/\\]+/, ''))) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+    else headers['Cache-Control'] = ext === '.html' ? 'no-cache' : 'public, max-age=300';
+    /* 文本类资源 gzip（首页 80KB→约15KB）；内存缓存按 mtime 失效 */
+    const compressible = ['.html', '.css', '.js', '.mjs', '.svg'].includes(ext);
+    const ae = (req.headers && req.headers['accept-encoding']) || '';
+    if (compressible && /\bgzip\b/.test(ae)) {
+      let ent = gzCache.get(file);
+      const mt = fs.statSync(file).mtimeMs;
+      if (!ent || ent.mtime !== mt) {
+        ent = { mtime: mt, buf: zlib.gzipSync(buf, { level: 6 }) };
+        gzCache.set(file, ent);
+        if (gzCache.size > 50) gzCache.clear();   // 防无界增长
+      }
+      headers['Content-Encoding'] = 'gzip';
+      headers['Vary'] = 'Accept-Encoding';
+      res.writeHead(200, headers);
+      return res.end(ent.buf);
+    }
+    res.writeHead(200, headers);
     res.end(buf);
   });
 }
@@ -410,7 +430,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  serveStatic(res, url.pathname);
+  serveStatic(req, res, url.pathname);
 });
 
 server.listen(PORT, '0.0.0.0', () => {
