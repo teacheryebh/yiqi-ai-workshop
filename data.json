@@ -1,1 +1,36 @@
-{"courses":[{"id":"fede1c4b-38e9-4226-8b8f-ed413b265d8a","name":"一起AI工作坊 · 系列研训","emoji":"🤖","cover":"","created_at":1797889400356,"created_by":"seed"}],"boards":[{"id":"38d369eb-3388-435f-a7a2-a84690791435","course_id":"fede1c4b-38e9-4226-8b8f-ed413b265d8a","step":1,"type":"notes","title":"问题墙 · 入场收集","status":"active","config":{"anchors":[{"id":"a1","label":"我的需求","x":0.5,"y":0.32}]},"created_at":1797889400356,"created_by":"seed","code":"411646"}],"submissions":[{"id":"5bf3d3ae-6ac2-4dac-82a6-f86538487f78","board_id":"38d369eb-3388-435f-a7a2-a84690791435","type":"note","data":{"text":"想用 AI 帮我批改作文，但不知道从哪款工具下手","color":"yellow","px":1155,"py":756},"author":"王老师","created_at":1797889400356,"likes":0,"liked_by":[],"part_idx":0},{"id":"6c765abe-9c08-4934-96cf-24ddbf80a881","board_id":"38d369eb-3388-435f-a7a2-a84690791435","type":"note","data":{"text":"课堂上让学生用 AI 查资料，怎么防止他们直接抄答案？","color":"blue","px":905,"py":756},"author":"李老师","created_at":1797889400357,"likes":0,"liked_by":[],"part_idx":0},{"id":"2a3f5bb3-e9cd-4933-b112-ad06721c4be2","board_id":"38d369eb-3388-435f-a7a2-a84690791435","type":"note","data":{"text":"希望建一个校本 AI 课例库，大家一起往里添","color":"green","px":655,"py":756},"author":"张老师","created_at":1797889400358,"likes":0,"liked_by":[],"part_idx":0},{"id":"019b5fbf-7098-48fe-a69e-cf4f16d2662d","board_id":"38d369eb-3388-435f-a7a2-a84690791435","type":"note","data":{"text":"AI 生成的教案还得自己大改，有没有省力的路子？","color":"pink","px":405,"py":756},"author":"陈老师","created_at":1797889400359,"likes":0,"liked_by":[],"part_idx":0}]}
+{
+  "courses": [
+    {
+      "id": "fede1c4b-38e9-4226-8b8f-ed413b265d8a",
+      "name": "一起AI工作坊 · 系列研训",
+      "emoji": "🤖",
+      "cover": "",
+      "created_at": 1797889400356,
+      "created_by": "seed"
+    }
+  ],
+  "boards": [
+    {
+      "id": "38d369eb-3388-435f-a7a2-a84690791435",
+      "course_id": "fede1c4b-38e9-4226-8b8f-ed413b265d8a",
+      "step": 1,
+      "type": "notes",
+      "title": "问题墙 · 入场收集",
+      "status": "active",
+      "config": {
+        "anchors": [
+          {
+            "id": "a1",
+            "label": "我的需求",
+            "x": 0.5,
+            "y": 0.32
+          }
+        ]
+      },
+      "created_at": 1797889400356,
+      "created_by": "seed",
+      "code": "411646"
+    }
+  ],
+  "submissions": []
+}
