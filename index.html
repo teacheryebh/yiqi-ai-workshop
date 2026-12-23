@@ -1147,6 +1147,7 @@
           <a href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
           <a href="board/teacher.html?sharecode=NJHFSTIGYX">互动白板</a>
           <a href="#events">系列研训</a>
+          <a href="#" id="admin-entry" style="font-size:12px;opacity:.55">审核入口</a>
         </div>
         <div class="foot-col">
           <h4>主办与支持</h4>
@@ -1311,6 +1312,25 @@
 </div>
 
 <!-- IMA 知识库弹层 -->
+<div class="modal" id="gateModal" aria-hidden="true">
+  <div class="modal-backdrop" data-gate-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" style="max-width:400px">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">REVIEW · 仅主持人</div>
+        <h2>审核入口</h2>
+      </div>
+      <button class="modal-close" data-gate-close aria-label="关闭">✕</button>
+    </div>
+    <div style="padding:6px 26px 28px">
+      <p style="font-size:13.5px;color:var(--ink-soft);line-height:1.7;margin:0 0 14px">输入审核码进入审核工作台，通过/驳回后条目即时上墙。</p>
+      <input id="gate-code" type="password" inputmode="numeric" autocomplete="off" placeholder="审核码"
+        style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;letter-spacing:.2em;text-align:center;background:var(--card)">
+      <p id="gate-err" style="display:none;font-size:12px;color:var(--accent);font-weight:700;margin:8px 0 0">审核码不对，再想想。</p>
+      <button id="gate-go" class="btn btn-dark" style="width:100%;margin-top:14px;justify-content:center">进入审核</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="imaModal" aria-hidden="true">
   <div class="modal-backdrop" data-ima-close></div>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="imaTitle" style="max-width:560px">
@@ -1415,6 +1435,50 @@
     });
   });
 
+
+  /* ===== 审核入口（审核码门 → 审核工作台）===== */
+  (function(){
+    var modal = document.getElementById('gateModal');
+    if (!modal) return;
+    /* 审核码只是入口屏障；真正的写权限在审核工作台里按登录账号校验（仅主持人可操作） */
+    var REVIEW_CODE = 'yiqiai1225';
+    var WORKBENCH = 'https://workbuddy.link/p/dBeLEGIJTNsXmSq5hR88Pz#admin';
+    function openGate(){
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+      setTimeout(function(){ var i=document.getElementById('gate-code'); if(i) i.focus(); },60);
+    }
+    function closeGate(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      document.body.style.overflow='';
+    }
+    var entry=document.getElementById('admin-entry');
+    if(entry) entry.addEventListener('click', function(e){ e.preventDefault(); openGate(); });
+    modal.querySelectorAll('[data-gate-close]').forEach(function(el){ el.addEventListener('click', closeGate); });
+    document.addEventListener('keydown', function(e){
+      if(e.key==='Escape' && modal.classList.contains('open')) closeGate();
+    });
+    function go(){
+      var i=document.getElementById('gate-code');
+      var err=document.getElementById('gate-err');
+      if(!i) return;
+      if(i.value.trim()===REVIEW_CODE){
+        err.style.display='none';
+        closeGate();
+        window.open(WORKBENCH,'_blank');
+      } else {
+        err.style.display='block';
+        i.value='';
+        i.focus();
+      }
+    }
+    var goBtn=document.getElementById('gate-go');
+    if(goBtn) goBtn.addEventListener('click', go);
+    var inp=document.getElementById('gate-code');
+    if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
+  })();
   /* ===== ima 知识库弹层 ===== */
   (function(){
     var modal = document.getElementById('imaModal');
