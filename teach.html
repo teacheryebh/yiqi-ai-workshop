@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>活动讲解 · 一起AI·智汇共研 第一期</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts/lxgw/lxgwwenkaiscreen.css">
+<style>
+  :root{
+    --paper:#f2efe6; --paper-2:#eae4d4; --card:#fffdf6; --ink:#22201b;
+    --ink-soft:#6b675e; --line:rgba(34,30,25,.28); --accent:#bf3f1e;
+    --sticky-blue:#cbdce8; --sticky-green:#cfe3cf; --sticky-yellow:#f6e7a1;
+    --sticky-pink:#f2cfcb; --sticky-violet:#ddd6ea; --sticky-peach:#f0dcc2;
+    --font-kai:'LXGW WenKai Screen','Kaiti SC','STKaiti',serif;
+    --font-mono:'SFMono-Regular',ui-monospace,'JetBrains Mono',Menlo,monospace;
+    --shadow:0 2px 10px rgba(34,30,25,.1);
+    --ease-out:cubic-bezier(.22,1,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--font-kai),'PingFang SC',sans-serif;line-height:1.7}
+  b{font-weight:700}
+
+  /* ===== 访问码门 ===== */
+  #gate{
+    position:fixed;inset:0;z-index:99;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  #gate.hide{display:none}
+  .gate-card{
+    width:min(420px,100%);background:var(--card);border:1px solid var(--line);
+    border-radius:2px;box-shadow:var(--shadow);padding:40px 34px;text-align:center;
+  }
+  .gate-card .lock{font-size:34px;line-height:1}
+  .gate-card h1{font-size:21px;letter-spacing:.06em;margin:14px 0 6px;font-weight:700}
+  .gate-card p{font-size:13.5px;color:var(--ink-soft)}
+  #gate-code{
+    width:100%;margin-top:20px;padding:13px 14px;border:1.5px solid var(--line);border-radius:2px;
+    font-size:18px;letter-spacing:.25em;text-align:center;background:var(--paper);font-family:inherit;color:var(--ink);
+  }
+  #gate-code:focus{outline:none;border-color:var(--ink)}
+  #gate-go{margin-top:14px;width:100%;justify-content:center;cursor:pointer}
+  #gate-err{display:none;margin-top:10px;color:var(--accent);font-size:13px;font-weight:700}
+  .btn-dark{
+    display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);
+    border:none;padding:12px 26px;border-radius:2px;font-size:15px;font-weight:600;
+    font-family:inherit;letter-spacing:.1em;transition:transform .15s var(--ease-out);
+  }
+  .btn-dark:hover{transform:translateY(-1px)}
+
+  /* ===== 顶部页签 ===== */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+    padding:10px 16px;background:rgba(242,239,230,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-weight:700;font-size:13.5px;letter-spacing:.05em;margin-right:6px}
+  .brand i{font-style:normal;color:var(--accent)}
+  .pill{
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink-soft);
+    padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;
+    font-family:inherit;text-decoration:none;transition:all .15s var(--ease-out);
+  }
+  .pill:hover{color:var(--ink);border-color:var(--ink)}
+  .pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .pageno{
+    position:fixed;right:14px;bottom:12px;z-index:50;font-family:var(--font-mono);
+    font-size:11px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);
+    padding:4px 10px;border-radius:999px;
+  }
+
+  /* ===== 幻灯片 ===== */
+  .slide{min-height:100dvh;padding:76px clamp(20px,5vw,72px) 60px;display:flex;flex-direction:column;gap:22px;justify-content:flex-start}
+  .act-bar{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .act-tag{
+    background:var(--ink);color:var(--paper);padding:10px 22px;border-radius:2px;
+    font-size:15px;font-weight:700;letter-spacing:.08em;
+  }
+  .act-meta{
+    flex:1;min-width:200px;background:var(--accent);color:#fff;padding:10px 22px;border-radius:2px;
+    font-family:var(--font-mono);font-size:12.5px;font-weight:700;letter-spacing:.08em;
+    display:flex;align-items:center;justify-content:flex-end;text-align:right;
+  }
+  .h2{font-size:clamp(26px,4vw,40px);line-height:1.35;letter-spacing:.02em;font-weight:700}
+  .lead{font-size:clamp(14px,1.6vw,17px);color:var(--ink-soft);max-width:900px}
+
+  /* 封面 */
+  .cover-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+  .cover-slot{
+    width:min(880px,92%);aspect-ratio:16/7.8;border:2px dashed var(--line);border-radius:2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink-soft);
+    background:repeating-linear-gradient(45deg,transparent 0 14px,rgba(34,30,25,.025) 14px 28px);
+  }
+  .cover-slot b{font-size:16px;letter-spacing:.15em}
+  .cover-slot small{font-family:var(--font-mono);font-size:11.5px}
+  .cover-title{font-size:clamp(30px,5vw,52px);letter-spacing:.08em;font-weight:700}
+  .cover-title i{font-style:normal;color:var(--accent)}
+  .cover-sub{font-family:var(--font-mono);font-size:clamp(12px,1.4vw,14px);color:var(--ink-soft);letter-spacing:.12em}
+
+  /* 便签卡 */
+  .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .note{
+    position:relative;border-radius:2px;padding:20px 18px 16px;box-shadow:var(--shadow);
+    border:1px solid rgba(34,30,25,.14);min-height:190px;display:flex;flex-direction:column;gap:8px;
+  }
+  .note::before{
+    content:'';position:absolute;top:-9px;left:50%;margin-left:-30px;width:60px;height:17px;
+    background:rgba(242,239,230,.9);transform:rotate(-2.5deg);box-shadow:0 1px 2px rgba(34,30,25,.15);
+  }
+  .note .no{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.12em}
+  .note h3{font-size:clamp(16px,1.9vw,21px);line-height:1.5;font-weight:700}
+  .note p{font-size:12.5px;color:var(--ink-soft);margin-top:auto}
+  .n-blue{background:var(--sticky-blue)} .n-green{background:var(--sticky-green)}
+  .n-yellow{background:var(--sticky-yellow)} .n-pink{background:var(--sticky-pink)}
+
+  /* 计时器 */
+  .timer-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .timer-label{font-size:14px;color:var(--ink-soft)}
+  .timer-digits{font-family:var(--font-mono);font-size:clamp(44px,6vw,72px);font-weight:700;letter-spacing:.06em;background:var(--card);border:2px solid var(--ink);border-radius:2px;padding:2px 22px;box-shadow:var(--shadow)}
+  .timer-digits.done{color:var(--accent);border-color:var(--accent);animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.55}}
+  .cd-btn{
+    border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;
+    padding:8px 22px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;
+    transition:all .15s var(--ease-out);
+  }
+  .cd-btn:hover{background:var(--ink);color:var(--paper)}
+  .timer-hint{font-size:12.5px;color:var(--ink-soft)}
+
+  /* 白板卡 */
+  .wb-card{
+    display:flex;align-items:center;gap:24px;flex-wrap:wrap;
+    background:var(--card);border:1.5px solid var(--ink);border-radius:2px;padding:20px 26px;box-shadow:var(--shadow);
+  }
+  .wb-card canvas{width:150px;height:150px;background:#fffdf6;border:6px solid #fffdf6;box-shadow:var(--shadow);border-radius:2px}
+  .wb-info h3{font-size:19px;margin-bottom:4px}
+  .wb-info p{font-size:13px;color:var(--ink-soft);word-break:break-all}
+  .wb-code{font-family:var(--font-mono);font-size:22px;font-weight:700;letter-spacing:.14em;margin-top:6px}
+
+  /* 规则三卡 */
+  .rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .rule-card{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:24px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+  .rule-card .rk{font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.15em}
+  .rule-card h3{font-size:18px}
+  .rule-card li{font-size:13.5px;color:var(--ink);margin-left:18px;margin-bottom:6px}
+  .rule-card .hl{background:var(--sticky-yellow);padding:0 4px;font-weight:700}
+  .src-note{font-size:12px;color:var(--ink-soft)}
+
+  /* 黑客松任务 */
+  .task-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:stretch}
+  .task-card{background:var(--card);border:1.5px solid var(--ink);border-radius:2px;padding:26px 28px;box-shadow:var(--shadow)}
+  .task-card h3{font-size:20px;margin-bottom:10px}
+  .task-card li{margin-left:18px;font-size:14.5px;margin-bottom:8px}
+  .out-list{list-style:none;margin-left:0}
+  .out-list li{
+    margin:0 0 10px;padding:12px 14px;background:var(--paper-2);border:1px dashed var(--line);
+    border-radius:2px;font-size:14px;list-style:none;
+  }
+  .out-list li b{display:block;font-size:12px;font-family:var(--font-mono);color:var(--accent);letter-spacing:.1em;margin-bottom:2px}
+  .timer-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--ink);color:var(--paper);border-radius:2px;padding:30px 24px;text-align:center}
+  .timer-panel .tl{font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.2em;background:var(--accent);color:#fff;padding:4px 14px;border-radius:999px}
+  .timer-panel .timer-digits{background:transparent;color:var(--paper);border-color:var(--paper);box-shadow:none}
+  .timer-panel .cd-btn{background:transparent;color:var(--paper);border-color:var(--paper)}
+  .timer-panel .cd-btn:hover{background:var(--paper);color:var(--ink)}
+  .timer-panel .timer-hint{color:rgba(255,255,255,.65)}
+
+  /* 路演 / 预告 */
+  .flow{display:flex;gap:0;flex-wrap:wrap}
+  .flow .step{
+    flex:1;min-width:170px;background:var(--card);border:1px solid var(--line);padding:18px 16px;
+    position:relative;margin-right:14px;margin-bottom:14px;border-radius:2px;box-shadow:var(--shadow);
+  }
+  .flow .step:last-child{margin-right:0}
+  .flow .step .k{font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.12em}
+  .flow .step h3{font-size:16.5px;margin:6px 0 4px}
+  .flow .step p{font-size:12.5px;color:var(--ink-soft)}
+  .next-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+  .foot-note{font-size:12px;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:14px;margin-top:auto}
+
+  @media(max-width:900px){
+    .notes{grid-template-columns:1fr 1fr}
+    .rule-grid,.next-grid{grid-template-columns:1fr}
+    .task-grid{grid-template-columns:1fr}
+    .note{min-height:150px}
+  }
+  @media(max-width:600px){.notes{grid-template-columns:1fr}.slide{padding-top:96px}}
+</style>
+</head>
+<body>
+
+<!-- 访问码门：任何人点开都需要访问码 ybh1126 -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="lock">🔒</div>
+    <h1>活动讲解 · 授课页</h1>
+    <p>一起AI · 智汇共研 第一期（12/25）<br>仅限参会老师进入，请输入访问码</p>
+    <input id="gate-code" type="text" autocomplete="off" placeholder="访问码">
+    <button id="gate-go" class="btn-dark" type="button">进入</button>
+    <p id="gate-err">访问码不对，再试一次。</p>
+  </div>
+</div>
+
+<!-- 顶部页签 -->
+<nav class="topbar">
+  <span class="brand">一起AI<i>.</i>第一期</span>
+  <a class="pill" href="#s1">01 封面</a>
+  <a class="pill" href="#s2">02 小纸条</a>
+  <a class="pill" href="#s3">03 规则</a>
+  <a class="pill" href="#s4">04 AI黑客松</a>
+  <a class="pill" href="#s5">05 路演</a>
+  <a class="pill" href="#s6">06 预告</a>
+</nav>
+<div class="pageno"><span id="pgCur">1</span> / <span id="pgAll">6</span></div>
+
+<!-- 01 封面：图像生成后，把下方 .cover-slot 整块替换为 <img src="cover.jpg" style="width:min(880px,92%);border-radius:2px;box-shadow:var(--shadow)"> -->
+<section class="slide" id="s1">
+  <div class="cover-wrap">
+    <div class="cover-slot">
+      <b>封面图 · 待放置</b>
+      <small>建议 16:9 / 1600×780，生成后替换此占位块</small>
+    </div>
+    <div class="cover-title">一起AI<i>.</i>智汇共研</div>
+    <div class="cover-sub">第一次研训活动 · 2026.12.25 · 进修学校 213 机房</div>
+  </div>
+</section>
+
+<!-- 02 小纸条 -->
+<section class="slide" id="s2">
+  <div class="act-bar">
+    <div class="act-tag">ACT 02 · 小纸条 · 入场仪式</div>
+    <div class="act-meta">写小纸条 5 MIN · 写完扫码上墙</div>
+  </div>
+  <p class="h2">不搞客套自我介绍，每人一张「人机关系小纸条」</p>
+  <p class="lead">照着四张便签写，一两句话即可，不用署真名。写完扫码贴到互动白板上——大屏实时上墙，待会儿从里面抽签发言。</p>
+  <div class="notes">
+    <div class="note n-blue">
+      <span class="no">NOTE 01 // WHO</span>
+      <h3>你是谁？</h3>
+      <p>一句话：学校 · 学科 · 年级</p>
+    </div>
+    <div class="note n-green">
+      <span class="no">NOTE 02 // STATUS</span>
+      <h3>你现在最常用 AI 做什么？</h3>
+      <p>备课？出卷？改作业？还是……聊天</p>
+    </div>
+    <div class="note n-yellow">
+      <span class="no">NOTE 03 // ONE WORD</span>
+      <h3>用一个词形容你和 AI 的关系</h3>
+      <p>搭子 / 秘书 / 学徒 / 黑盒 / 若即若离……</p>
+    </div>
+    <div class="note n-pink">
+      <span class="no">NOTE 04 // WISH</span>
+      <h3>你最想让 AI 帮你解决的一件事？</h3>
+      <p>今天黑客松就从这里选题</p>
+    </div>
+  </div>
+  <div class="timer-row">
+    <span class="timer-label">⏱ 倒计时</span>
+    <div class="timer-digits" id="cd2">05:00</div>
+    <button class="cd-btn" data-cd="cd2" data-secs="300" type="button">继续</button>
+    <button class="cd-btn" data-cd-reset="cd2" data-secs="300" type="button">重置 5:00</button>
+    <span class="timer-hint">倒计时结束自动播放提醒音，写完的同学可以先扫码</span>
+  </div>
+  <div class="wb-card">
+    <canvas id="wbQr" title="互动白板二维码"></canvas>
+    <div class="wb-info">
+      <h3>写完，扫码贴上墙 📱</h3>
+      <p>互动白板 · 学生端（微信扫码即可，免注册）</p>
+      <p>https://yiqi-ai-workshop.app.workbuddy.host/board/student.html?sharecode=NJHFSTIGYX</p>
+      <div class="wb-code">🔢 互动码 411 646</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 规则 -->
+<section class="slide" id="s3">
+  <div class="act-bar">
+    <div class="act-tag">ACT 03 · 规则 · 教师AI黑客松</div>
+    <div class="act-meta">WHAT · WHY · HOW</div>
+  </div>
+  <p class="h2">黑客松：把想法在有限时间里做成作品</p>
+  <div class="rule-grid">
+    <div class="rule-card">
+      <span class="rk">PART A // 是什么</span>
+      <h3>HACK + MARATHON</h3>
+      <ul>
+        <li><b>Hack</b>＝巧妙解决问题，不是攻击</li>
+        <li><b>Marathon</b>＝有限时间内持续投入</li>
+        <li>围绕<span class="hl">一个真实问题</span>，从想法到原型，最后路演</li>
+        <li>比的不是代码量，是<span class="hl">能不能做出来</span></li>
+      </ul>
+    </div>
+    <div class="rule-card">
+      <span class="rk">PART B // 别人怎么做</span>
+      <h3>从斯坦福到教师场</h3>
+      <ul>
+        <li>斯坦福 TreeHacks：<span class="hl">36 小时</span>，1000 多人做项目</li>
+        <li>平均年龄 13.5 岁的团队在小红书黑客松拿下 2 万元特别奖</li>
+        <li>杭州首届教师黑客松（12/25–27 · 云谷学校）：六大主题、一条主线八个环节，飞行嘉宾现场点赞</li>
+      </ul>
+    </div>
+    <div class="rule-card">
+      <span class="rk">PART C // 今天怎么玩</span>
+      <h3>迷你版：50 分钟 + 路演</h3>
+      <ul>
+        <li>按刚才的<span class="hl">学科组</span>作战：每组选一张便签上的真问题</li>
+        <li><span class="hl">50 分钟</span>用 AI 备出一个可用的教学设计 / 提示词工作流</li>
+        <li>每组 <span class="hl">2 分钟</span>路演，全班点赞互评</li>
+        <li>作品提交收集表，进网站橱窗 + ima 知识库</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src-note">规则参考：张琪《到底什么是黑客松？参加黑客松有什么价值？》（AI关我什么事儿，2026-12-17）｜青春西湖《2026首届教师黑客松大赛，12月25日杭州见》（2026-12-04）</p>
+</section>
+
+<!-- 04 AI黑客松 · 备课 -->
+<section class="slide" id="s4">
+  <div class="act-bar">
+    <div class="act-tag">ACT 04 · AI黑客松 · 备课</div>
+    <div class="act-meta">按学科组作战 · 50 MIN</div>
+  </div>
+  <p class="h2">选一个真问题，用 AI 备出一节课</p>
+  <div class="task-grid">
+    <div class="task-card">
+      <h3>怎么做（建议路径）</h3>
+      <ul>
+        <li><b>① 选题</b>——从本组便签/问题墙里挑一个真实教学痛点，越具体越好</li>
+        <li><b>② 拆解</b>——这个问题拆成「学情 → 目标 → 环节 → 评价」，哪里最需要 AI？</li>
+        <li><b>③ 调教</b>——写提示词、喂材料、多轮追问，把 AI 产出调到能直接用</li>
+        <li><b>④ 打磨</b>——人工把关：课标对不对？学情合不合？AI 说的要核验</li>
+        <li><b>⑤ 备演</b>——想好 2 分钟怎么讲：问题是什么、AI 怎么用、带回什么</li>
+      </ul>
+    </div>
+    <div class="task-card" style="background:var(--paper-2)">
+      <h3>交什么（三件套）</h3>
+      <ul class="out-list">
+        <li><b>OUTPUT 01</b>解决的教学问题（一句话）</li>
+        <li><b>OUTPUT 02</b>提示词 / 工作流（可复制带走）</li>
+        <li><b>OUTPUT 03</b>成果本身：教学设计片段 · 课件 · 评价量规……</li>
+      </ul>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin-top:6px">填入「提交成果」收集表，审核通过即上网站橱窗 + ima 知识库。</p>
+    </div>
+  </div>
+  <div class="timer-panel">
+    <span class="tl">50 MIN HACK TIMER</span>
+    <div class="timer-digits" id="cd4">50:00</div>
+    <div style="display:flex;gap:12px">
+      <button class="cd-btn" data-cd="cd4" data-secs="3000" type="button">继续</button>
+      <button class="cd-btn" data-cd-reset="cd4" data-secs="3000" type="button">重置 50:00</button>
+    </div>
+    <span class="timer-hint">剩 30 秒自动播放提醒音 · 讲一个课例切到下一个，节奏要卡住</span>
+  </div>
+</section>
+
+<!-- 05 路演 -->
+<section class="slide" id="s5">
+  <div class="act-bar">
+    <div class="act-tag">ACT 05 · 路演 · 每组 2 分钟</div>
+    <div class="act-meta">抽签定序 · 点赞互评</div>
+  </div>
+  <p class="h2">讲清楚三件事：什么问题 · AI 怎么用 · 带走什么</p>
+  <div class="flow">
+    <div class="step"><span class="k">STEP 1</span><h3>抽签定序</h3><p>互动白板扔飞镖，随机命中哪组哪组先来</p></div>
+    <div class="step"><span class="k">STEP 2</span><h3>2 分钟路演</h3><p>投屏展示成果，讲问题、讲做法、讲可复用点</p></div>
+    <div class="step"><span class="k">STEP 3</span><h3>全员点赞</h3><p>手机在白板上给最想抄作业的组点赞</p></div>
+    <div class="step"><span class="k">STEP 4</span><h3>主持人点评</h3><p>每部位一句：这个做法回到学校怎么落地</p></div>
+  </div>
+  <div class="timer-row">
+    <span class="timer-label">每组计时</span>
+    <div class="timer-digits" id="cd5">02:00</div>
+    <button class="cd-btn" data-cd="cd5" data-secs="120" type="button">继续</button>
+    <button class="cd-btn" data-cd-reset="cd5" data-secs="120" type="button">重置 2:00</button>
+    <span class="timer-hint">超时会被「飞行嘉宾」敲桌盖</span>
+  </div>
+</section>
+
+<!-- 06 预告 -->
+<section class="slide" id="s6">
+  <div class="act-bar">
+    <div class="act-tag">ACT 06 · 预告 · 把今天的成果带走</div>
+    <div class="act-meta">三步沉淀 · 系列研训</div>
+  </div>
+  <p class="h2">研训结束 ≠ 结束：成果三步沉淀</p>
+  <div class="next-grid">
+    <div class="rule-card">
+      <span class="rk">NEXT 01 // 今天</span>
+      <h3>成果提交</h3>
+      <ul>
+        <li>各组成果填「提交成果」收集表</li>
+        <li>审核通过 → 网站成果橱窗</li>
+        <li>问题墙持续开放：扫码随时提新问题</li>
+      </ul>
+    </div>
+    <div class="rule-card">
+      <span class="rk">NEXT 02 // 本周</span>
+      <h3>入库沉淀</h3>
+      <ul>
+        <li>全部作品进 ima 知识库「一起AI」</li>
+        <li>提示词模板按学科归档，全区可查可复用</li>
+        <li>白板导出内容一并归档</li>
+      </ul>
+    </div>
+    <div class="rule-card">
+      <span class="rk">NEXT 03 // 下期</span>
+      <h3>系列研训</h3>
+      <ul>
+        <li>一起AI 系列每月一期，主题由今天的点赞数定</li>
+        <li>想深挖哪个方向，白板上写下来</li>
+        <li>地点仍在本机房，时间群里通知</li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot-note">一起AI · 智汇共研 —— 从一个问题，到一件作品。普陀区教育局教研室 · 2026.12.25 · 进修学校 213 机房</p>
+</section>
+
+<script src="board/vendor/qrcode.js"></script>
+<script>
+(function(){
+  /* ===== 访问码门 ===== */
+  var TEACH_CODE = 'ybh1126', TOKEN = 'yiqiaiTeachOk';
+  var gate = document.getElementById('gate');
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(TOKEN) === '1'; } catch(e){}
+  if (unlocked) gate.classList.add('hide');
+  function tryIn(){
+    var i = document.getElementById('gate-code');
+    if (i.value.trim() === TEACH_CODE){
+      try { sessionStorage.setItem(TOKEN, '1'); } catch(e){}
+      gate.classList.add('hide');
+    } else {
+      document.getElementById('gate-err').style.display = 'block';
+      i.value = ''; i.focus();
+    }
+  }
+  document.getElementById('gate-go').addEventListener('click', tryIn);
+  document.getElementById('gate-code').addEventListener('keydown', function(e){ if (e.key === 'Enter') tryIn(); });
+  if (!unlocked) setTimeout(function(){ document.getElementById('gate-code').focus(); }, 60);
+
+  /* ===== 倒计时组件：.cd-btn 启停，.cd-btn-reset 重置；剩 30 秒提示音 ===== */
+  var timers = {};
+  function fmt(s){
+    var m = Math.floor(s / 60), ss = s % 60;
+    return (m < 10 ? '0' + m : m) + ':' + (ss < 10 ? '0' + ss : ss);
+  }
+  function beep(){
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.28, 0.56].forEach(function(t){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.type = 'sine';
+        g.gain.setValueAtTime(0.18, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.22);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.24);
+      });
+    } catch(e){}
+  }
+  function start(id, secs){
+    if (timers[id]) { clearInterval(timers[id].h); }
+    /* 暂停后「继续」沿用剩余时间；首次或已归零才用满时长 */
+    var t0 = timers[id];
+    var remain = (t0 && t0.remain > 0) ? t0.remain : secs;
+    var el = document.getElementById(id);
+    var btn = document.querySelector('[data-cd="' + id + '"]');
+    timers[id] = { h: null, remain: remain, running: true, total: secs };
+    btn.textContent = '暂停';
+    el.classList.remove('done');
+    var beeped = false;
+    timers[id].h = setInterval(function(){
+      timers[id].remain--;
+      el.textContent = fmt(Math.max(0, timers[id].remain));
+      if (timers[id].remain === 30 && !beeped){ beeped = true; beep(); }
+      if (timers[id].remain <= 0){
+        clearInterval(timers[id].h);
+        timers[id].running = false;
+        el.classList.add('done');
+        el.textContent = '00:00';
+        btn.textContent = '继续';
+      }
+    }, 1000);
+  }
+  function pause(id){
+    var t = timers[id]; if (!t || !t.running) return;
+    clearInterval(t.h); t.running = false;
+    document.querySelector('[data-cd="' + id + '"]').textContent = '继续';
+  }
+  document.querySelectorAll('[data-cd]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-cd');
+      var secs = parseInt(btn.getAttribute('data-secs'), 10);
+      var t = timers[id];
+      if (t && t.running) pause(id);
+      else start(id, secs);
+    });
+  });
+  document.querySelectorAll('[data-cd-reset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-cd-reset');
+      var secs = parseInt(btn.getAttribute('data-secs'), 10);
+      if (timers[id]) clearInterval(timers[id].h);
+      var el = document.getElementById(id);
+      el.classList.remove('done');
+      el.textContent = fmt(secs);
+      document.querySelector('[data-cd="' + id + '"]').textContent = '继续';
+      timers[id] = { h: null, remain: secs, running: false, total: secs };
+    });
+  });
+
+  /* ===== 页签高亮 + 页码 + 键盘翻页 ===== */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var pills = Array.prototype.slice.call(document.querySelectorAll('.pill'));
+  document.getElementById('pgAll').textContent = slides.length;
+  function cur(){
+    var y = window.scrollY + window.innerHeight / 2, idx = 0;
+    slides.forEach(function(s, i){ if (s.offsetTop <= y) idx = i; });
+    return idx;
+  }
+  function paint(){
+    var idx = cur();
+    document.getElementById('pgCur').textContent = idx + 1;
+    pills.forEach(function(p, i){ p.classList.toggle('on', i === idx); });
+  }
+  window.addEventListener('scroll', paint, { passive: true });
+  paint();
+  document.addEventListener('keydown', function(e){
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    var gateOpen = !gate.classList.contains('hide');
+    if (gateOpen) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){
+      e.preventDefault();
+      var n = Math.min(cur() + 1, slides.length - 1);
+      slides[n].scrollIntoView({ behavior: 'smooth' });
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp'){
+      e.preventDefault();
+      var p = Math.max(cur() - 1, 0);
+      slides[p].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  /* ===== 互动白板真二维码（与学生端分享弹层同源，ECC H） ===== */
+  var WB_URL = 'https://yiqi-ai-workshop.app.workbuddy.host/board/student.html?sharecode=NJHFSTIGYX';
+  var cv = document.getElementById('wbQr');
+  if (cv && typeof qrcode === 'function'){
+    try {
+      var qr = qrcode(0, 'H');
+      qr.addData(WB_URL);
+      qr.make();
+      var n = qr.getModuleCount(), quiet = 4, size = 300, scale = size / (n + quiet * 2);
+      cv.width = size; cv.height = size;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#22201b';
+      for (var r = 0; r < n; r++){
+        for (var c = 0; c < n; c++){
+          if (qr.isDark(r, c)){
+            ctx.fillRect(Math.round((c + quiet) * scale), Math.round((r + quiet) * scale),
+                         Math.ceil(scale), Math.ceil(scale));
+          }
+        }
+      }
+    } catch(e){}
+  }
+})();
+</script>
+</body>
+</html>

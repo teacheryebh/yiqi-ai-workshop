@@ -917,6 +917,11 @@
                 <p>机房座位图：51 人按学科分组，每排 5 人，名单即座位。</p>
                 <span class="go">预览 →</span>
               </button>
+              <button class="ev-mat" data-open="teach" type="button">
+                <h4>活动讲解</h4>
+                <p>主持人授课页：小纸条 · 规则 · 黑客松计时，需访问码。</p>
+                <span class="go">预览 →</span>
+              </button>
             </div>
           </div>
           </div>
@@ -1149,6 +1154,22 @@
             <div class="room-col" id="colLeft"></div>
             <div class="room-col" id="colRight"></div>
           </div>
+        </div>
+      </div>
+
+      <div class="preview-pane" id="pane-teach" style="display:none">
+        <div id="teachGate">
+          <p class="modal-lead">授课现场页含活动全程的讲解与计时，仅限参会老师进入。请输入访问码（现场公布）。</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="text" id="teach-code" placeholder="访问码" autocomplete="off"
+              style="width:220px;padding:12px 14px;border:1.5px solid var(--line);border-radius:2px;font-size:16px;letter-spacing:.2em;text-align:center;background:var(--card);font-family:inherit">
+            <button class="btn btn-dark" id="teach-go" type="button">进入授课页</button>
+          </div>
+          <p id="teach-err" style="display:none;color:#bf3f1e;font-size:13px;margin:10px 0 0">访问码不对，再试一次。</p>
+          <p id="teach-ok" style="display:none;font-size:13.5px;margin:14px 0 0">
+            校验通过，授课页已在新标签页打开。若浏览器拦截了弹窗，
+            <a href="teach.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">点此直接打开 teach.html →</a>
+          </p>
         </div>
       </div>
 
@@ -1483,6 +1504,33 @@ var CAT_STYLE = [
     var inp=document.getElementById('gate-code');
     if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
   })();
+
+  /* ===== 活动讲解门（访问码 → teach.html 授课页，任何人点开都需要访问码 ybh1126）=====
+     通过后写 sessionStorage 令牌，teach.html 校验令牌放行；直接访问 teach.html 未带令牌时也有门 */
+  (function(){
+    var TEACH_CODE = 'ybh1126';
+    var TOKEN = 'yiqiaiTeachOk';
+    function go(){
+      var i=document.getElementById('teach-code');
+      var err=document.getElementById('teach-err');
+      if(!i) return;
+      if(i.value.trim()===TEACH_CODE){
+        err.style.display='none';
+        try { sessionStorage.setItem(TOKEN, '1'); } catch(e){}
+        var ok=document.getElementById('teach-ok');
+        if(ok) ok.style.display='block';
+        window.open('teach.html','_blank');
+      } else {
+        err.style.display='block';
+        i.value='';
+        i.focus();
+      }
+    }
+    var goBtn=document.getElementById('teach-go');
+    if(goBtn) goBtn.addEventListener('click', go);
+    var inp=document.getElementById('teach-code');
+    if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter') go(); });
+  })();
   /* ===== 实时数据桥：拉取「已上墙」条目，渲染进成果橱窗与现场问题区 =====
      数据由站内 /api/wall.json 提供（server.js 代理审核工作台，只输出已通过条目）；
    本地 file:// 打开或接口不可用时保持等待卡片，不影响页面其他功能 */
@@ -1594,7 +1642,8 @@ var CAT_STYLE = [
       agenda:  { title: '活动安排', eyebrow: 'AGENDA · 第一期 · 12/25' },
       photos:  { title: '活动照片', eyebrow: 'PHOTOS · 第一期 · 12/25' },
       report:  { title: '活动通讯', eyebrow: 'NEWSLETTER · 第一期 · 12/25' },
-      groups:  { title: '分组情况', eyebrow: 'GROUPS · 第一期 · 12/25' }
+      groups:  { title: '分组情况', eyebrow: 'GROUPS · 第一期 · 12/25' },
+      teach:   { title: '活动讲解', eyebrow: 'TEACH · 第一期 · 12/25' }
     };
 
     function openPreview(key){
