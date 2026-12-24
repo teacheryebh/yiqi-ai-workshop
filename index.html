@@ -406,6 +406,34 @@
   .q-grid .q-card:nth-child(4){--i:3;--tilt:1deg;background:var(--sticky-blue)}
   .q-grid .q-card:nth-child(5){--i:4;--tilt:-.9deg;background:var(--sticky-yellow)}
   .q-grid .q-card:nth-child(6){--i:5;--tilt:.7deg;background:var(--sticky-green)}
+
+  /* 类目固定色（2026-12-24 数据化重构：颜色跟类目走，不跟顺序走） */
+  .q-grid .q-card.qb-1{background:#f6e7a1}
+  .q-grid .q-card.qb-2{background:#cfe3cf}
+  .q-grid .q-card.qb-3{background:#cbdce8}
+  .q-grid .q-card.qb-4{background:#f2cfcb}
+  .q-grid .q-card.qb-5{background:#ddd6ea}
+  .q-grid .q-card.qb-6{background:#f0dcc2}
+  .q-grid .q-card.qb-7{background:#d5e3e0}
+  .q-grid .q-card.qb-8{background:#eae3d3}
+  .chip-lav{background:#ddd6ea;color:var(--ink)}
+  .chip-peach{background:#f0dcc2;color:var(--ink)}
+  .chip-teal{background:#d5e3e0;color:var(--ink)}
+  .chip-sand{background:#eae3d3;color:var(--ink)}
+
+  /* ===== 现场分组（按学科，大学科拆两组） ===== */
+  .g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .g-card{
+    position:relative;background:#fffdf6;border:1px solid rgba(34,30,25,.15);
+    border-radius:2px;padding:24px 20px 18px;box-shadow:var(--shadow);
+  }
+  .g-card::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-34px;width:68px;height:19px;
+    background:rgba(242,239,230,.85);transform:rotate(-2.5deg);box-shadow:0 1px 2px rgba(34,30,25,.12)}
+  .g-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .g-cnt{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft)}
+  .g-list{font-size:13.5px;line-height:2.1;color:var(--ink);margin:0}
+  @media(max-width:900px){.g-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.g-grid{grid-template-columns:1fr}}
   .q-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .chip{font-family:var(--font-kai);font-size:11px;font-weight:600;padding:2px 9px;border-radius:2px;border:1px solid rgba(34,30,25,.3)}
   .chip-blue{background:var(--sticky-blue);color:var(--ink)}
@@ -634,6 +662,7 @@
     <ul class="nav-links">
       <li><a href="#questions">问题墙</a></li>
       <li><a href="#board">互动白板</a></li>
+      <li><a href="#groups">参会分组</a></li>
       <li><a href="#works">成果展示</a></li>
       <li><a href="#events">往期活动</a></li>
       <li><a href="#resources">资源库</a></li>
@@ -715,7 +744,7 @@
     <div class="section-head">
       <div class="eyebrow">QUESTION WALL</div>
       <h2>问题墙</h2>
-      <p class="section-desc">研训从真问题开始。历史 51 问已按 9 大类归档，现场新问题扫码即上墙——提问的人越多，能带走的答案越准。</p>
+      <p class="section-desc">研训从真问题开始。51 位老师的报名表写满真实痛点，按 8 类归档——点击类目，看每位老师的原话。现场新问题扫码即上墙。</p>
     </div>
 
     <div class="tabs" role="tablist">
@@ -724,96 +753,9 @@
     </div>
 
     <div class="tab-panel active" id="panel-hist">
-      <div class="filter-row">
-        <button class="filter active">全部 51</button>
-        <button class="filter">分层作业与命题 13</button>
-        <button class="filter">过程性评价 11</button>
-        <button class="filter">教材学情适配 7</button>
-        <button class="filter">学生AI素养 5</button>
-        <button class="filter">设备平台 4</button>
-        <button class="filter">应用时机 4</button>
-        <button class="filter">其他 7</button>
-      </div>
+      <div class="filter-row" id="qFilter"></div>
 
-      <div class="q-grid">
-        <article class="q-card">
-          <div class="q-meta">
-            <span class="chip chip-blue">分层作业与命题</span>
-            <span class="chip chip-gray">13 人次</span>
-          </div>
-          <h3>AI 出的题与教材进度不对版，分层作业靠人工拆改</h3>
-          <p class="quote">"希望跑通教师定目标—AI 填题—组内核对的流程"</p>
-          <div class="q-foot">
-            <span>语文 5 · 信息科技 4 · 数学 3</span>
-            <span class="like">▲ 置顶</span>
-          </div>
-        </article>
-
-        <article class="q-card">
-          <div class="q-meta">
-            <span class="chip chip-green">过程性评价</span>
-            <span class="chip chip-gray">11 人次</span>
-          </div>
-          <h3>探究记录单评语空泛、对不上素养维度，习作评语同质化</h3>
-          <p class="quote">"实验单手写识别不准，评改流程太重"</p>
-          <div class="q-foot">
-            <span>科学 4 · 语文 3 · 信息科技 2</span>
-            <span class="like">▲ 置顶</span>
-          </div>
-        </article>
-
-        <article class="q-card">
-          <div class="q-meta">
-            <span class="chip chip-orange">教材学情适配</span>
-            <span class="chip chip-gray">7 人次</span>
-          </div>
-          <h3>AI 味太重，通用教案对不上教材版本与课时实际</h3>
-          <p class="quote">"二次加工成本高，几乎每张报名表都提到"</p>
-          <div class="q-foot">
-            <span>数学 3 · 语文 3 · 信息科技 1</span>
-            <span class="like">▲ 共性</span>
-          </div>
-        </article>
-
-        <article class="q-card">
-          <div class="q-meta">
-            <span class="chip chip-violet">学生AI素养</span>
-            <span class="chip chip-gray">5 人次</span>
-          </div>
-          <h3>学生用 AI 搜答案、复制 AI 代码提交，学术诚信怎么引导？</h3>
-          <p class="quote">"照搬 AI 画面弱化构思，边界在哪"</p>
-          <div class="q-foot">
-            <span>语文 2 · 美术 1 · 数学 1 · 信息 1</span>
-            <span class="like">▲</span>
-          </div>
-        </article>
-
-        <article class="q-card">
-          <div class="q-meta">
-            <span class="chip chip-gray">应用时机</span>
-            <span class="chip chip-gray">4 人次</span>
-          </div>
-          <h3>不清楚哪些环节值得用 AI，课堂容易变成炫工具</h3>
-          <p class="quote">"希望沉淀个人 skill，找到校本推广抓手"</p>
-          <div class="q-foot">
-            <span>语文 2 · 信息科技 1 · 社会 1</span>
-            <span class="like">▲</span>
-          </div>
-        </article>
-
-        <article class="q-card">
-          <div class="q-meta">
-            <span class="chip chip-blue">学科专业性</span>
-            <span class="chip chip-gray">3 人次</span>
-          </div>
-          <h3>数学符号、公式识别混乱，AI 难以理解数量关系</h3>
-          <p class="quote">"通用大模型能力短板，需要学科知识投喂绕行"</p>
-          <div class="q-foot">
-            <span>数学 3</span>
-            <span class="like">▲ 较难</span>
-          </div>
-        </article>
-      </div>
+      <div class="q-grid" id="qWall"></div>
     </div>
 
     <div class="tab-panel" id="panel-live">
@@ -840,6 +782,19 @@
     </div>
   </div>
 </section>
+<!-- ===== 现场分组 ===== -->
+<section id="groups">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">TEAMS</div>
+      <h2>现场分组</h2>
+      <p class="section-desc">51 位参会老师按学科分组，大学科拆成小学 / 中学两组——同学科坐一起，问题更聚焦，成果可直接带回学校。</p>
+    </div>
+    <div class="g-grid" id="groupGrid"></div>
+  </div>
+</section>
+
+
 
 <!-- 成果展示 -->
 <!-- 互动白板 -->
@@ -1279,6 +1234,74 @@
   </div>
 </div>
 
+<script>
+/* ===== 51 位老师报名表真实问题（2026-12-24 全量录入，逐条可溯） =====
+ * n 姓名 · s 学校 · x 学科 · c 类目 · g 学段 · t 痛点提炼 · q 报名表原话摘句 */
+var QUESTIONS = [{"n":"董一涵","s":"武岭小学","x":"数学","c":"分层作业与命题","g":"小学","t":"AI 出的题与教材进度不对版，分层作业靠人工拆改","q":"掌握“教材+学情”的投喂方法，按单元分层快速出题，让错题数据回流讲评"},{"n":"翁佩凤","s":"普陀小学","x":"语文","c":"分层作业与命题","g":"小学","t":"AI 反而增加隐性工作量，想要可复用的命题提示词框架","q":"快速生成符合新教材要求、难易适中、重难点突出的高质量试题"},{"n":"洪榆乔","s":"普陀小学","x":"英语","c":"分层作业与命题","g":"小学","t":"缺少贴合教材、可纸质落地的思维任务单与评价量规","q":"借助 AI 设计分层问题链、学习支架与表现性评价量规"},{"n":"潘叶馨","s":"舟渔学校","x":"语文","c":"分层作业与命题","g":"小学","t":"班本分层作业靠人工抠时间，AI 出题偏离学情返工多","q":"跑通“教师定目标框架—AI 按框架填题—组内快速核对”的操作卡"},{"n":"吴丹丹","s":"舟渔学校","x":"数学","c":"分层作业与命题","g":"小学","t":"AI 批改只判对错，无法对解题思路错误归因","q":"学会用 AI 设计分层作业，精准诊断作业中的思维问题"},{"n":"黄鑫","s":"展茅中心","x":"信息科技","c":"分层作业与命题","g":"小学","t":"刷题工具只统计正确率、不诊断题目质量，改题没有依据","q":"共建学科知识库按教材单元入库，让每轮改题有据可依"},{"n":"邬毕鲁","s":"城北小学","x":"信息科技","c":"分层作业与命题","g":"小学","t":"AI 直接给答案缺少分层引导，学生难自主定位代码错误","q":"用 AI 分析学生代码错误，生成有针对性的提示和分层练习"},{"n":"王可尔","s":"沈家门一初","x":"科学","c":"分层作业与命题","g":"中学","t":"探究类习题 AI 生成易出科学概念错误，分层作业难适配","q":"掌握科学学科的 AI 提示词设计，快速生成、校验探究类试题"},{"n":"钱彦伊","s":"沈家门一初","x":"语文","c":"分层作业与命题","g":"中学","t":"生成内容常超纲或偏浅，无法关联本班错题分层定位","q":"输入班级学情、课标、篇目，直接输出可复用的分层任务与问题链"},{"n":"陈思远","s":"沈家门四小","x":"科学","c":"过程性评价","g":"小学","t":"探究记录单评语空泛、对不上素养维度，实验整理远超书面批改","q":"打磨适配“做中学”五阶探究流程的可落地 AI 支持策略"},{"n":"贺波","s":"台门学校","x":"科学","c":"过程性评价","g":"小学","t":"手写实验单识别不准、评分点说不清、评语零散难汇总","q":"把评价拆成可操作评分点，跑通“拍照上传—AI 初评—教师复核—学情汇总”"},{"n":"王娟","s":"城北小学","x":"科学","c":"过程性评价","g":"小学","t":"实验台边的探究过程一晃而过，实验单只剩结论对不对","q":"AI 把碎片归到人名下、跨几次实验拉出变化，写一句能点回证据的反馈"},{"n":"洪梦娇","s":"沈家门小学","x":"语文","c":"过程性评价","g":"小学","t":"一个班习作量大，评语同质化，难以对应单元习作量表","q":"建立“AI 初评—教师终评—学生修改”的小流程"},{"n":"林星雨","s":"台门学校","x":"语文","c":"过程性评价","g":"小学","t":"同一篇作文不同平台分差大、评语相似性强，还得人工再核一轮","q":"让 AI 评价真正成为“当天写、当天评、当天改”的修改脚手架"},{"n":"乐宇","s":"中旭科创","x":"语文","c":"过程性评价","g":"中学","t":"作业分析软件单一化，想要多角度的书面学情数据","q":"共性错误、集中错别字、阅读错误及修改方向，形成数据用于调整教学"},{"n":"王欣瑜","s":"东港中学","x":"语文","c":"过程性评价","g":"中学","t":"AI 评价话术模板化，创意作业难以产出分层精准反馈","q":"深入学习提示词优化策略，掌握差异化评价内容的定制方法"},{"n":"杨惠煜","s":"沈家门一初","x":"英语","c":"过程性评价","g":"中学","t":"口语测评混淆背诵与真实输出，习作思维逻辑评不了","q":"让 AI 整合课堂表现等过程性材料，支撑“教—学—评”一体化"},{"n":"王燕琳","s":"沈家门一小","x":"数学","c":"过程性评价","g":"小学","t":"人工统计单元作业要一整晚，只看得到哪题错、看不出哪类错因集中","q":"AI 批改要多给错因，让分层补救不再凭经验估"},{"n":"乐丹玲","s":"沈家门小学","x":"信息科技","c":"过程性评价","g":"小学","t":"课堂观察与自评互评证据分散，过程性评价难落地","q":"汇总映射到计算思维指标，生成一页式评价记录，少填表、评完即用"},{"n":"林巧晔","s":"沈家门小学","x":"信息科技","c":"过程性评价","g":"小学","t":"学生进度差异大，等发现有人卡住已落后半节课","q":"用 AI 实时识别操作卡点与典型错误，把干预放到最需要的学生身上"},{"n":"张晶晶","s":"普陀小学","x":"数学","c":"过程性评价","g":"小学","t":"过程性评价手工记录汇总负担重","q":"希望学会简易 AI 评价智能体搭建，把校内 AI 用成常态"},{"n":"陈诗婷","s":"普陀二中","x":"数学","c":"教材学情适配","g":"中学","t":"AI 生成课件“AI 味”太重，与数学课堂协调不了","q":"点阵笔报告推荐的题不实用、题目太老，希望真能对上当前学情"},{"n":"毛思怡","s":"六横中心小学","x":"语文","c":"教材学情适配","g":"小学","t":"教案课件偏通用，对不上部编版单元语文要素与习题梯度","q":"基于单元目标生成分层学习任务单与导学支架，而不是通用教案"},{"n":"应缘","s":"六横中心小学","x":"数学","c":"教材学情适配","g":"小学","t":"AI 课件素材偏通用，学习活动流于形式、脱离学情","q":"基于单元目标快速生成贴合本班学情的课件，而不是通用版本"},{"n":"郑斯尹","s":"展茅中心","x":"语文","c":"教材学情适配","g":"小学","t":"低段语文教案框架化、偏笼统，缺识字写话实操步骤","q":"学会提示技巧，让 AI 生成目标明确、环节细致、可直接落地的教案"},{"n":"叶睿超","s":"中旭科创","x":"信息科技","c":"教材学情适配","g":"小学","t":"AI 互动任务难匹配小学生认知，易偏难、脱离教材知识点","q":"学习精准提示词设计，让 AI 生成适配本班学情的课堂探究任务"},{"n":"翁军民","s":"展茅中心","x":"信息科技","c":"教材学情适配","g":"中学","t":"AI 教案通用话术多，对不上教材版本与课时实际，改起来比自己写还慢","q":"提供按教材对齐的备课提示词模板，以及过程性批改的可复制做法"},{"n":"沈倩莹","s":"普陀二中","x":"语文","c":"学生AI素养","g":"中学","t":"学生用 AI 搜题找答案、缺主动思考，也不会向 AI 追问","q":"成绩数据分析脱离中考要求，缺少对学生动态的追踪"},{"n":"屠嘉妮","s":"展茅中心","x":"信息科技","c":"学生AI素养","g":"小学","t":"学生“假懂”：复制 AI 代码能运行但不懂逻辑，作业虚高","q":"现有工具直接输出完整代码，反而助长抄袭"},{"n":"裴菁渝","s":"沈家门小学","x":"美术","c":"学生AI素养","g":"小学","t":"学生照搬 AI 画面弱化独立构思与手绘表达","q":"明确 AI 辅助定位，引导学生善用 AI 启发创意，而非替代创作"},{"n":"张梦茹","s":"武岭中学","x":"语文","c":"学生AI素养","g":"中学","t":"学生依赖 AI 弱化品读与思辨，课堂容易变成炫工具","q":"AI 作为辅助紧扣语文要素，生成可修改、适配学情的学习支架"},{"n":"马明宇","s":"东港中学","x":"数学","c":"学生AI素养","g":"中学","t":"学生易依赖 AI 抄答案，内容有错还需人工校验","q":"优质素材筛选费时，较难适配本班学情"},{"n":"吴巧缘","s":"舟渔学校","x":"科学","c":"设备平台","g":"小学","t":"没法给每个学生配平板，强行用 AI 容易变成“为 AI 而AI”","q":"探索“教师机＋大屏＋1—2 台移动设备＋纸质任务单”的低设备课堂"},{"n":"李彬彦","s":"武岭小学","x":"科学","c":"设备平台","g":"小学","t":"AI 工具难投放到学生终端，免费能力撑不起复杂需求","q":"想让 AI 出好效果，得有编程实力去改那间“毛坯房”"},{"n":"郑佳卓","s":"沈家门小学","x":"美术","c":"设备平台","g":"小学","t":"制图 AI 软件几乎都要账号登录，学生身份使用受限","q":"希望提供适合学生的制图 AI，研修中尝试多种 AI 综合使用"},{"n":"陈娴","s":"沈家门一小","x":"语文","c":"应用时机","g":"小学","t":"真正适合用 AI 的环节不多，用了常成“画蛇添足”","q":"判断语文课哪些环节值得用 AI、哪些不该用"},{"n":"陈莎莎","s":"朱家尖小学","x":"语文","c":"应用时机","g":"小学","t":"AI 如何为教学服务而不是过度依赖，把主体性还给学生","q":"学习更多 AI 知识，减轻学生学习的负担"},{"n":"顾舒婷","s":"龙山学校","x":"语文","c":"应用时机","g":"小学","t":"AI 评价前期准备时间过长，难把握放在课堂哪个位置","q":"熟练使用通用 AI 工具，开展形式更为丰富的教学"},{"n":"胡鹏祥","s":"东港中学","x":"科学","c":"应用时机","g":"中学","t":"授课中 AI 不能实时分析学生回答","q":"希望利用 AI 快速生成学生问题，进行针对性指导"},{"n":"金欣怡","s":"展茅中心","x":"英语","c":"应用时机","g":"中学","t":"把 AI 用进日常课堂耗时耗力，很多融入没有不可替代性","q":"交互感好的工具操作起来困难，短时达不到想要的程度"},{"n":"钟启涛","s":"武岭中学","x":"数学","c":"学科专业性","g":"中学","t":"数学符号、公式识别混乱，AI 难以理解数量关系","q":"没有教学专门训练的大模型，实用性不高"},{"n":"袁艺澜","s":"展茅中心","x":"数学","c":"学科专业性","g":"中学","t":"分式写成斜杠、根式上下标混乱，公式编辑器没法用","q":"符号不规范只能手动逐一修改，费时费力"},{"n":"包雨佳","s":"中旭科创","x":"数学","c":"学科专业性","g":"中学","t":"抽象概念的重难点，AI 只能给文字讲解，做不出动态演示","q":"学习用 AI 快速制作适配数学重难点的动态演示与阶梯式探究任务"},{"n":"殷明鹏","s":"沈家门一初","x":"数学","c":"学科专业性","g":"中学","t":"AI 生成的动点问题小程序复杂难调，只够服务个别重点题型","q":"解决算力与时间金钱成本，让性价比撑得起绝大部分题型"},{"n":"包梦菲","s":"朱家尖小学","x":"科学","c":"学科专业性","g":"小学","t":"AI 做的虚拟实验网页，嵌一张想要的图片都很复杂","q":"自己找图、第三方软件转编码，希望学科工具能就地取材"},{"n":"陈富瑜","s":"六横中心小学","x":"数学","c":"学科专业性","g":"小学","t":"交互式 AI 学具自己调教困难，效果难以稳定","q":"需要专家在线指导，制作优质的交互式 AI 学具"},{"n":"林诩凯","s":"沈家门四小","x":"信息科技","c":"其他","g":"小学","t":"工具付费日益高昂，记忆与幻觉瓶颈仍在，平台依赖严重","q":"大部分 AI 的跨平台共创能力薄弱"},{"n":"朱文宇","s":"六横中心小学","x":"英语","c":"其他","g":"小学","t":"工具费用涨了、增效有限，资源难迁移、协作备课受限","q":"使用存在隐性时间成本，校对、调整、学习工具反增负担"},{"n":"李佳武","s":"龙山学校","x":"语文","c":"其他","g":"小学","t":"AI 整理的本土资料找不到出处，须逐条核实全凭经验","q":"把“三查”整理成同组可用的操作清单，系统提升精细化操作能力"},{"n":"邬妤婷","s":"普陀二中","x":"信息科技","c":"其他","g":"中学","t":"还未沉淀出真正属于自己的 skill","q":"希望研修中学习完整的沉淀方法，用起来更加得心应手"},{"n":"王江波","s":"武岭中学","x":"英语","c":"其他","g":"中学","t":"工具分散加重负担，学情数据难落地，还有作弊风险","q":"轻量化集成工具、支持校本适配，配套审核防作弊机制"}];
+var CAT_STYLE = [
+  ['分层作业与命题', 'chip-orange', 1], ['过程性评价', 'chip-green', 2],
+  ['教材学情适配', 'chip-blue', 3],   ['学生AI素养', 'chip-violet', 4],
+  ['设备平台', 'chip-lav', 5],        ['应用时机', 'chip-peach', 6],
+  ['学科专业性', 'chip-teal', 7],     ['其他', 'chip-sand', 8]
+];
+(function(){
+  var esc = function(x){ return String(x == null ? '' : x)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+  var styleOf = {}; CAT_STYLE.forEach(function(cs){ styleOf[cs[0]] = cs; });
+
+  /* 筛选按钮：全部 + 8 类（数字 = 该类老师数） */
+  var counts = {};
+  QUESTIONS.forEach(function(q){ counts[q.c] = (counts[q.c] || 0) + 1; });
+  var fhtml = '<button class="filter active">全部 ' + QUESTIONS.length + '</button>';
+  CAT_STYLE.forEach(function(cs){
+    fhtml += '<button class="filter">' + cs[0] + ' ' + (counts[cs[0]] || 0) + '</button>';
+  });
+  document.getElementById('qFilter').innerHTML = fhtml;
+
+  /* 问题便签：底部 = 学校 姓名 学科 */
+  var whtml = '';
+  QUESTIONS.forEach(function(q, i){
+    var st = styleOf[q.c] || CAT_STYLE[7];
+    var tilt = ((i % 5) - 2) * 0.35;
+    whtml += '<article class="q-card qb-' + st[2] + '" style="--i:' + (i % 6) + ';--tilt:' + tilt.toFixed(2) + 'deg">'
+      + '<div class="q-meta"><span class="chip ' + st[1] + '">' + esc(q.c) + '</span></div>'
+      + '<h3>' + esc(q.t) + '</h3>'
+      + '<p class="quote">\u201c' + esc(q.q) + '\u201d</p>'
+      + '<div class="q-foot"><span>' + esc(q.s) + ' · ' + esc(q.n) + ' · ' + esc(q.x) + '</span><span class="like">▲</span></div>'
+      + '</article>';
+  });
+  document.getElementById('qWall').innerHTML = whtml;
+
+  /* 现场分组：按学科；人数 > 8 拆小学/中学两组 */
+  var bySub = {};
+  QUESTIONS.forEach(function(q){
+    (bySub[q.x] = bySub[q.x] || []).push(q);
+  });
+  var order = ['语文','数学','信息科技','科学','英语','美术'];
+  var groups = [];
+  order.forEach(function(sub){
+    var list = bySub[sub] || [];
+    if (!list.length) return;
+    if (list.length > 8){
+      ['小学','中学'].forEach(function(stage){
+        var m = list.filter(function(q){ return q.g === stage; });
+        if (m.length) groups.push({ name: sub + (stage === '小学' ? '一组 · 小学' : '二组 · 中学'), members: m });
+      });
+    } else {
+      groups.push({ name: sub + '组', members: list });
+    }
+  });
+  var ghtml = '';
+  groups.forEach(function(g){
+    var members = g.members.map(function(q){ return '<b>' + esc(q.n) + '</b>（' + esc(q.s) + '）'; }).join('、');
+    ghtml += '<div class="g-card"><div class="g-head">'
+      + '<span class="chip chip-orange">' + esc(g.name) + '</span>'
+      + '<span class="g-cnt">' + g.members.length + ' 人</span></div>'
+      + '<p class="g-list">' + members + '</p></div>';
+  });
+  document.getElementById('groupGrid').innerHTML = ghtml;
+})();
+</script>
 <script src="board/vendor/qrcode.js"></script>
 <script>
   /* 渐进增强标记：仅 JS 可用时才启用 reveal 初始隐藏，防 JS 失败白屏 */
