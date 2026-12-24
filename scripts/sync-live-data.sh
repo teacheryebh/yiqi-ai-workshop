@@ -1,24 +1,34 @@
 #!/bin/bash
-# 发布前数据同步：从线上拉回最新 data.json，避免发布覆盖用户手动修改
+# 发布前数据同步：从线上 API 拉回最新数据（courses/boards/submissions），写回本地 data.json
+# 避免「发布 = 用本地旧种子覆盖线上数据」，保住用户在网页上的手动修改
 # 用法：bash scripts/sync-live-data.sh
 set -e
 cd "$(dirname "$0")/.."
-URL="https://yiqi-ai-workshop.app.workbuddy.host/data.json?sharecode=NJHFSTIGYX"
+BASE="https://yiqi-ai-workshop.app.workbuddy.host"
+Q="sharecode=NJHFSTIGYX"
 cp data.json data.json.bak
-curl -s "$URL" -o /tmp/live-data.json
-python3 - <<'EOF'
-import json
-live = json.load(open('/tmp/live-data.json'))
-if not isinstance(live, dict) or 'courses' not in live:
-    raise SystemExit('线上返回的不是有效数据，放弃同步')
-# 仅当线上数据"更多"时才同步（防止线上被清空后反向覆盖本地）
-live_n = len(live.get('boards', [])) + len(live.get('submissions', [])) + len(live.get('courses', []))
+
+python3 - "$BASE" "$Q" <<'EOF'
+import json, sys, urllib.request
+base, q = sys.argv[1], sys.argv[2]
+def get(path):
+    with urllib.request.urlopen(f'{base}{path}{"&" if "?" in path else "?"}{q}') as r:
+        return json.load(r)
+
+courses = get('/courses')
+out = {'courses': courses, 'boards': [], 'submissions': []}
+for c in courses:
+    out['boards'] += get(f'/boards?course_id={c["id"]}')
+for b in out['boards']:
+    out['submissions'] += get(f'/submissions?board_id={b["id"]}')
+
+n_live = len(out['boards']) + len(out['submissions']) + len(out['courses'])
 local = json.load(open('data.json'))
-local_n = len(local.get('boards', [])) + len(local.get('submissions', [])) + len(local.get('courses', []))
-if live_n < local_n:
-    print(f'线上条目数({live_n})少于本地({local_n})，保持本地不动（可能线上刚被重置）')
+n_local = len(local.get('boards', [])) + len(local.get('submissions', [])) + len(local.get('courses', []))
+if n_live < n_local:
+    print(f'线上条目数({n_live})少于本地({n_local})，保持本地不动（可能线上刚被重置）')
 else:
-    json.dump(live, open('data.json', 'w'), ensure_ascii=False)
-    print(f'已用线上数据同步本地 data.json（{live_n} 条）')
+    json.dump(out, open('data.json', 'w'), ensure_ascii=False)
+    print(f'已用线上数据同步本地 data.json：courses={len(out["courses"])} boards={len(out["boards"])} submissions={len(out["submissions"])}')
 EOF
 echo "完成。备份在 data.json.bak"
