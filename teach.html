@@ -72,7 +72,9 @@
   }
 
   /* ===== 幻灯片 ===== */
-  .slide{min-height:100dvh;padding:76px clamp(20px,5vw,72px) 60px;display:flex;flex-direction:column;gap:22px;justify-content:flex-start}
+  /* 每页 = 恰好一屏高；内容超高时整体等比缩放（fitSlides），不再出现页内上下滚动 */
+  .slide{height:100dvh;padding:72px clamp(20px,4vw,64px) 40px;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+  .slide-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:22px;transform-origin:top center}
   .act-bar{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
   .act-tag{
     background:var(--ink);color:var(--paper);padding:10px 22px;border-radius:2px;
@@ -92,8 +94,6 @@
   .cover-stage img{width:100%;height:100%;object-fit:contain;border-radius:2px;box-shadow:var(--shadow)}
   .cover-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .fx-halo{transform-box:fill-box;transform-origin:center;animation:fxHalo 3.2s ease-in-out infinite}
-  .fx-ping{transform-box:fill-box;transform-origin:center;animation:fxPing 2.8s ease-out infinite;opacity:0}
-  .fx-ping.p2{animation-delay:1.4s}
   .fx-twinkle{transform-box:fill-box;transform-origin:center;animation:fxTwinkle 2.4s ease-in-out infinite;opacity:0}
   .fx-twinkle.t2{animation-delay:.8s}
   .fx-twinkle.t3{animation-delay:1.6s}
@@ -103,7 +103,7 @@
   .fx-rise.r4{animation-delay:3.6s}
   .fx-rise.r5{animation-delay:4.8s}
   @keyframes fxHalo{0%,100%{opacity:.12;transform:scale(1)}50%{opacity:.5;transform:scale(1.07)}}
-  @keyframes fxPing{0%{opacity:.65;transform:scale(.35)}75%{opacity:0;transform:scale(1.55)}100%{opacity:0;transform:scale(1.55)}}
+75%{opacity:0;transform:scale(1.55)}100%{opacity:0;transform:scale(1.55)}}
   @keyframes fxTwinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0deg)}50%{opacity:.95;transform:scale(1) rotate(45deg)}}
   @keyframes fxRise{0%{opacity:0;transform:translateY(0)}12%{opacity:.7}80%{opacity:.18}100%{opacity:0;transform:translateY(-170px)}}
   @media (prefers-reduced-motion: reduce){.cover-fx{display:none}}
@@ -226,15 +226,13 @@
 
 <!-- 01 封面：标题/日期/地点均已设计进封面图，直接铺满展示；SVG 层持续微动效 -->
 <section class="slide" id="s1">
+<div class="slide-body">
   <div class="cover-wrap">
     <div class="cover-stage">
       <img src="img/teach-cover.jpg" alt="一起AI.智汇共研 · 2026.12.25 · 普陀区教师进修学校 213 机房">
       <svg class="cover-fx" viewBox="0 0 1920 1071" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <!-- 灯泡呼吸（对齐图顶部灯泡） -->
         <circle class="fx-halo" cx="987" cy="155" r="78" fill="none" stroke="#4A7C59" stroke-width="4"/>
-        <!-- ✖️ = 雷达扩散（对齐公式符号） -->
-        <circle class="fx-ping"    cx="1017" cy="342" r="36" fill="none" stroke="#C94F44" stroke-width="5"/>
-        <circle class="fx-ping p2" cx="1379" cy="360" r="32" fill="none" stroke="#2F6B3C" stroke-width="5"/>
         <!-- ？周围闪光 -->
         <g transform="translate(1655,295)"><g class="fx-twinkle"><path d="M0 -20 L5 -5 L20 0 L5 5 L0 20 L-5 5 L-20 0 L-5 -5 Z" fill="#C94F44"/></g></g>
         <g transform="translate(1452,552)"><g class="fx-twinkle t2"><path d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5 Z" fill="#2F6B3C"/></g></g>
@@ -248,10 +246,12 @@
       </svg>
     </div>
   </div>
+</div>
 </section>
 
 <!-- 02 小纸条 -->
 <section class="slide" id="s2">
+<div class="slide-body">
   <div class="act-bar">
     <div class="act-tag">ACT 02 · 小纸条 · 入场仪式</div>
     <div class="act-meta">写小纸条 5 MIN · 写完扫码上墙</div>
@@ -296,10 +296,12 @@
       <div class="wb-code">🔢 互动码 411 646</div>
     </div>
   </div>
+</div>
 </section>
 
 <!-- 03 规则 -->
 <section class="slide" id="s3">
+<div class="slide-body">
   <div class="act-bar">
     <div class="act-tag">ACT 03 · 规则 · 教师AI黑客松</div>
     <div class="act-meta">WHAT · WHY · HOW</div>
@@ -337,10 +339,12 @@
     </div>
   </div>
   <p class="src-note">规则参考：张琪《到底什么是黑客松？参加黑客松有什么价值？》（AI关我什么事儿，2026-12-17）｜青春西湖《2026首届教师黑客松大赛，12月25日杭州见》（2026-12-04）</p>
+</div>
 </section>
 
 <!-- 04 AI黑客松 · 备课 -->
 <section class="slide" id="s4">
+<div class="slide-body">
   <div class="act-bar">
     <div class="act-tag">ACT 04 · AI黑客松 · 备课</div>
     <div class="act-meta">按学科组作战 · 50 MIN</div>
@@ -376,10 +380,12 @@
     </div>
     <span class="timer-hint">剩 30 秒自动播放提醒音 · 讲一个课例切到下一个，节奏要卡住</span>
   </div>
+</div>
 </section>
 
 <!-- 05 路演 -->
 <section class="slide" id="s5">
+<div class="slide-body">
   <div class="act-bar">
     <div class="act-tag">ACT 05 · 路演 · 每组 2 分钟</div>
     <div class="act-meta">抽签定序 · 点赞互评</div>
@@ -398,10 +404,12 @@
     <button class="cd-btn" data-cd-reset="cd5" data-secs="120" type="button">重置 2:00</button>
     <span class="timer-hint">超时会被「飞行嘉宾」敲桌盖</span>
   </div>
+</div>
 </section>
 
 <!-- 06 预告 -->
 <section class="slide" id="s6">
+<div class="slide-body">
   <div class="act-bar">
     <div class="act-tag">ACT 06 · 预告 · 把今天的成果带走</div>
     <div class="act-meta">三步沉淀 · 系列研训</div>
@@ -437,6 +445,7 @@
     </div>
   </div>
   <p class="foot-note">一起AI · 智汇共研 —— 从一个问题，到一件作品。普陀区教育局教研室 · 2026.12.25 · 进修学校 213 机房</p>
+</div>
 </section>
 
 <script src="board/vendor/qrcode.js"></script>
@@ -536,6 +545,28 @@
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
   var pills = Array.prototype.slice.call(document.querySelectorAll('.pill'));
   document.getElementById('pgAll').textContent = slides.length;
+
+  /* ===== 一屏适配：内容超出视口时整页等比缩放（2026-12-24 用户要求不上下滑动） ===== */
+  function fitSlides(){
+    slides.forEach(function(sl){
+      var body = sl.querySelector('.slide-body');
+      if (!body) return;
+      body.style.transform = 'none';
+      var cs = getComputedStyle(sl);
+      var availH = sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      var availW = sl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var natH = body.scrollHeight, natW = body.scrollWidth;
+      if (natH <= 0 || natW <= 0) return;
+      var s = Math.min(1, availH / natH, availW / natW);
+      body.style.transform = (s < 0.999) ? 'scale(' + s.toFixed(4) + ')' : '';
+      body.style.marginLeft = body.style.marginRight = '';  /* origin top center 已水平居中 */
+    });
+  }
+  fitSlides();
+  window.addEventListener('resize', fitSlides);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSlides);
+  window.addEventListener('load', fitSlides);
+
   function cur(){
     var y = window.scrollY + window.innerHeight / 2, idx = 0;
     slides.forEach(function(s, i){ if (s.offsetTop <= y) idx = i; });
