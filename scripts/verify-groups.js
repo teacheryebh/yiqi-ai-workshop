@@ -1,4 +1,4 @@
-/* 验证：①首页无横向溢出 ②无「参会分组」页签 ③分组情况弹层真数据渲染 */
+/* 验证机房座位图：讲台+左右两列+每排5座，51人就座，无溢出 */
 let chromium;
 try { chromium = require('playwright-core').chromium; }
 catch (e) {
@@ -9,50 +9,48 @@ catch (e) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto('http://localhost:3000/?sharecode=NJHFSTIGYX', { waitUntil: 'networkidle' });
 
-  // 1. 无横向溢出
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  console.log('横向溢出(px):', overflow);
-
-  // 2. 导航无参会分组
-  const navHas = await page.evaluate(() => !!document.querySelector('.nav-links a[href="#groups"]'));
-  console.log('导航含参会分组:', navHas);
-
-  // 3. 首页无 #groups 区块
+  console.log('首页横向溢出(px):', overflow);
   const sectionGone = await page.evaluate(() => !document.getElementById('groups'));
-  console.log('首页#groups区块已移除:', sectionGone);
+  console.log('首页无独立分组区块:', sectionGone);
 
-  // 4. 打开分组情况弹层（先展开第一期活动卡 accordion）
+  // 打开分组情况弹层（先展开第一期活动卡 accordion）
   await page.click('#events .ev-row');
   await page.waitForFunction(() => document.querySelector('#events .ev-row').getAttribute('aria-expanded') === 'true');
   await page.click('button[data-open="groups"]');
   await page.waitForSelector('#pane-groups', { state: 'visible' });
-  await page.waitForFunction(() => document.querySelectorAll('#groupGrid .g-card').length > 0);
+  await page.waitForFunction(() => document.querySelectorAll('#pane-groups .seat-row').length > 0);
 
-  const groups = await page.evaluate(() => Array.from(document.querySelectorAll('#groupGrid .g-card')).map(c => ({
-    name: c.querySelector('.chip').textContent.trim(),
-    cnt: parseInt(c.querySelector('.g-cnt').textContent),
-    seats: c.querySelectorAll('.g-rows .seat').length,
-    empty: c.querySelectorAll('.g-rows .seat.empty').length
-  })));
-  const total = groups.reduce((s, g) => s + g.cnt, 0);
-  groups.forEach(g => console.log(`  ${g.name}: ${g.cnt}人 / ${g.seats}座(${g.empty}空)`));
-  console.log('组数:', groups.length, '总人数:', total, '=51:', total === 51);
+  const m = await page.evaluate(() => {
+    const rows = Array.from(document.querySelectorAll('#pane-groups .seat-row'));
+    const filled = document.querySelectorAll('#pane-groups .seat:not(.empty)').length;
+    const empty = document.querySelectorAll('#pane-groups .seat.empty').length;
+    const tags = Array.from(new Set(Array.from(document.querySelectorAll('#pane-groups .row-tag')).map(t => t.textContent.trim())));
+    const perRowOk = rows.every(r => r.querySelectorAll('.row-seats .seat').length === 5);
+    return {
+      podium: !!document.querySelector('#pane-groups .podium'),
+      leftRows: document.querySelectorAll('#colLeft .seat-row').length,
+      rightRows: document.querySelectorAll('#colRight .seat-row').length,
+      totalRows: rows.length, filled, empty, tags, perRowOk
+    };
+  });
+  console.log('讲台:', m.podium, '左列排数:', m.leftRows, '右列排数:', m.rightRows, '总排数:', m.totalRows);
+  console.log('已就座:', m.filled, '(应51)', '空位:', m.empty, '每排5座:', m.perRowOk);
+  console.log('分组:', m.tags.join(' | '));
+  console.log('就座数=51:', m.filled === 51);
 
-  // 5. 弹层内也无溢出
   const modalOverflow = await page.evaluate(() => {
-    const m = document.getElementById('previewModal');
-    return m.scrollWidth - m.clientWidth;
+    const w = document.getElementById('previewModal');
+    return w.scrollWidth - w.clientWidth;
   });
   console.log('弹层横向溢出(px):', modalOverflow);
 
-  // 截图弹层
-  await page.screenshot({ path: 'shots/verify-groups-modal.png' });
-  // 手机宽度再验一次溢出
+  await page.screenshot({ path: 'shots/verify-room-map.png' });
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: 'networkidle' });
-  const mOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  console.log('手机端横向溢出(px):', mOverflow);
-
+  const mOver = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  console.log('手机端首页溢出(px):', mOver);
   await browser.close();
   console.log('DONE');
 })().catch(e => { console.error(e.message); process.exit(1); });
