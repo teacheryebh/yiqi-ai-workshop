@@ -393,7 +393,14 @@ function arrangeLayout(mode, rows, anchors, center, box) {
     const n = arr.length;
     const bw = (box && box.w) || NC_BASE_W;
     const bh = (box && box.h) || NC_BASE_H;
-    const effW = (r) => clampNum((r.data && r.data.w) || 170, 90, 560);
+    /* 圆/胶囊默认宽与渲染处（下方 autoW）同口径：字数自适应，手动缩放过的 d.w 优先 */
+    const shapeAutoW = (r) => {
+      const sh = (r.data && r.data.shape) || 'square';
+      if (sh !== 'round' && sh !== 'pill') return 170;
+      const len = String((r.data && r.data.text) || '').length;
+      return sh === 'round' ? clampNum(96 + len * 15, 150, 320) : clampNum(72 + len * 13, 132, 380);
+    };
+    const effW = (r) => clampNum((r.data && r.data.w) || shapeAutoW(r), 90, 560);
     const effH = (r) => ((r.data && r.data.shape === 'round') ? effW(r) : 224);
     const maxW = arr.reduce((m, r) => Math.max(m, effW(r)), 170);
     const maxH = arr.reduce((m, r) => Math.max(m, effH(r)), 224);
@@ -1005,7 +1012,12 @@ function renderNotes(holder, unit, rows, opts) {
     const d = n.data || {};
     const c = TY_NOTE_COLORS[d.color] || TY_NOTE_COLORS.yellow;
     const shape = NOTE_SHAPES.some((s) => s.k === d.shape) ? d.shape : 'square';
-    const w = clampNum(d.w || 170, 90, 560);
+    /* 圆/胶囊按字数给默认宽：字多形大、字少形小（用户手动缩放过的 d.w 优先），避免字硬塞进固定形状 */
+    const textLen = String(d.text || '').length;
+    const autoW = shape === 'round' ? clampNum(96 + textLen * 15, 150, 320)
+                : shape === 'pill'  ? clampNum(72 + textLen * 13, 132, 380)
+                : 170;
+    const w = clampNum(d.w || autoW, 90, 560);
     const estH = (shape === 'round') ? w : 224;   // 展示估算高：圆形按正方，其余按最高卡片
     /* 存储坐标 → 世界坐标；没被手动拖过（data.moved）且互相压住时，渲染时挪到空位 */
     const raw = noteWorldPos(n, idx, total, anchors);   // 世界坐标：可为负、可远超基准区（自动散点避开中心词）

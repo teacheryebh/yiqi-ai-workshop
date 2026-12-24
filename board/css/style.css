@@ -206,10 +206,15 @@ html.nc-full-lock,html.nc-full-lock body{overflow:hidden!important;height:100%}
 .note-mini.ns-round .note-body{text-align:center;font-size:13px}
 .note-mini.ns-round .note-author-row{justify-content:center}
 .note-mini.ns-round .note-foot{border-top:none;justify-content:center;gap:10px}
-.note-mini.ns-pill{border-radius:999px;padding:16px 22px}
+.note-mini.ns-pill{border-radius:999px;padding:16px 26px}
 .note-mini.ns-pill::before{display:none}
 .note-mini.ns-pill .note-foot{border-top:none}
 .note-mini.ns-tag{border-radius:3px 20px 3px 20px}
+/* 圆/胶囊是曲面形：右下角直角缩放标记不搭（2026-12-24 用户反馈），隐藏标记但保留缩放功能 */
+.note-mini.ns-round .note-resize::after,.note-mini.ns-pill .note-resize::after{display:none}
+/* 圆形内不放时间戳（挤在弧线里显乱），只留点赞/留言居中 */
+.note-mini.ns-round .note-time{display:none}
+.note-mini.ns-round .note-foot{padding:0 8px}
 /* 老师便签：靠头像 + 「老师」徽标区分（常驻金边已移除，2026-12-23 用户反馈） */
 .note-mini .note-author-row .na-name{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .note-mini .note-avatar{width:15px;height:15px;border-radius:50%;background:#B45309;color:#fff;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
