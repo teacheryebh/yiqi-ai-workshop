@@ -43,6 +43,19 @@
   .code-chip:hover{background:var(--cream);transform:translate(-1px,-1px)}
   .modal-close{position:absolute;right:14px;top:14px;border:none;background:transparent;font-size:18px;font-weight:900;cursor:pointer;color:var(--ink-3);z-index:10;line-height:1;padding:4px 7px;border-radius:6px}
   .modal-close:hover{background:var(--accent-soft,#FBE7C9);color:var(--ink)}
+  /* 抽小组（路演定序）弹层 */
+  .gp-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+  .gp-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;color:var(--ink);transition:transform .12s}
+  .gp-chip.sub{border-color:#2e7d4f;background:#eef7f0}
+  .gp-chip.sub i{font-style:normal;font-size:10px;color:#2e7d4f;font-weight:900}
+  .gp-chip.hit{border-color:var(--accent);background:var(--accent-soft)}
+  .gp-chip.hit b{font-size:10px;color:var(--accent-deep);font-weight:900}
+  .gp-chip.roll{transform:scale(1.12);border-color:var(--accent);background:var(--accent-soft)}
+  .gp-result{min-height:64px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--cream);border:2px dashed var(--line);border-radius:14px;font-size:15px;font-weight:900;color:var(--ink-2);padding:14px;text-align:center}
+  .gp-result .big{font-size:22px;color:var(--ink)}
+  .gp-order{font-size:12.5px;font-weight:800;color:var(--ink-2);line-height:1.8;margin-top:10px}
+  .gp-only{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;margin:10px 0 4px;color:var(--ink)}
+  .gp-only input{width:16px;height:16px;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -168,6 +181,23 @@
         <div class="qr-hint">微信扫码打开 · 或复制链接发给访客</div>
         <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="App.copyLink()">📋 复制链接</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 抽小组（路演定序） ===== -->
+<div id="m-group" class="mask" style="display:none">
+  <div class="modal" style="width:560px;position:relative">
+    <button type="button" class="modal-close" onclick="App.hide('m-group')" title="关闭">✕</button>
+    <h3><span class="m-ico">🎯</span>抽小组 · 定路演顺序</h3>
+    <div class="m-sub">从参加培训的 9 个小组里随机抽取，抽中哪组哪组先路演。已提交成果的小组会标 <b style="color:#2e7d4f">已交</b>，可只抽已提交的。</div>
+    <div class="gp-chips" id="gp-chips"></div>
+    <div class="gp-result" id="gp-result">点「🎯 开抽」，随机命中一个小组</div>
+    <div class="gp-order" id="gp-order"></div>
+    <label class="gp-only" id="gp-only-row" style="display:none"><input type="checkbox" id="gp-only"> 只抽已提交成果的小组</label>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="App.resetGroupDraw()">↺ 重置</button>
+      <button class="btn btn-primary" id="gp-go" onclick="App.drawGroupSpin()">🎯 开抽</button>
     </div>
   </div>
 </div>
@@ -876,6 +906,14 @@ const App = {
           dartBtn.title = '从现有卡片里随机抽一张（本轮抽过的不再重复），抽签定谁发言';
           dartBtn.onclick = tap(() => this.throwDart(u));
           bar.appendChild(dartBtn);
+          /* 抽小组（路演定序）：从参训小组名单里随机抽，可只抽已提交成果的组（2026-12-24） */
+          const gpBtn = document.createElement('button');
+          gpBtn.type = 'button';
+          gpBtn.className = 'ar-btn ar-dart';
+          gpBtn.innerHTML = '<span class="ar-dart-ico">' + DART_SVG + '</span> 抽小组';
+          gpBtn.title = '从参加培训的 9 个小组里随机抽路演顺序；已提交成果的小组会标记，可只抽已提交的';
+          gpBtn.onclick = tap(() => this.openGroupDraw());
+          bar.appendChild(gpBtn);
           if (this.dartPicked && this.dartPicked.length) {
             const resetBtn = document.createElement('button');
             resetBtn.type = 'button';
@@ -1195,6 +1233,8 @@ const App = {
   /* ---------- 扔飞镖：随机抽卡（抽签定谁发言）---------- */
   // 状态必须挂在 App 上，不能放 DOM —— 大屏每 2.5s 重绘一次整块 body，DOM 会被冲掉
   dartPicked: [],
+  groupPicked: [],        // 抽小组：本轮已抽中的组（按路演顺序）
+  groupSubmitted: null,   // 抽小组：已提交成果的小组 tag 数组（null=还没查到）
   likeRanks: null,   // 赞赏榜排名徽标 {noteId: 名次}，按点赞排序后生效
   throwDart(unit) {
     const rows = this.noteRows();
@@ -1250,6 +1290,88 @@ const App = {
       this.refreshBoard(true); setTimeout(cleanup, 700);
     }
     toast('命中：' + (hit.author || '匿名访客') + (hit.data && hit.data.text ? ' · ' + String(hit.data.text).slice(0, 18) : ''));
+  },
+  /* 参训小组名单（与首页座位图分组一致，2026-12-24）：
+     keys 用于匹配成果收集表「所属小组」——成果橱窗 /api/wall.json 的 who 字段 */
+  GROUPS: [
+    { tag: '语文一组 · 小学', keys: ['语文一组'] },
+    { tag: '语文二组 · 中学', keys: ['语文二组'] },
+    { tag: '数学一组 · 小学', keys: ['数学一组'] },
+    { tag: '数学二组 · 中学', keys: ['数学二组'] },
+    { tag: '科学一组', keys: ['科学一组'] },
+    { tag: '科学二组', keys: ['科学二组'] },
+    { tag: '英语组', keys: ['英语组'] },
+    { tag: '信息科技一组', keys: ['信息科技一组', '信息一组'] },
+    { tag: '信息 · 美术组', keys: ['信息·美术', '信息美术'] },
+  ],
+  openGroupDraw() {
+    this.show('m-group');
+    this.renderGroupPanel();
+    /* 查成果橱窗：哪些小组已提交成果（审核通过的才算） */
+    fetch('/api/wall.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(0)))
+      .then((d) => {
+        const whoAll = ((d && d.works) || []).map((w) => String(w.who || '').replace(/\s/g, ''));
+        this.groupSubmitted = this.GROUPS
+          .filter((g) => g.keys.some((k) => whoAll.some((w) => w.indexOf(k) >= 0)))
+          .map((g) => g.tag);
+        this.renderGroupPanel();
+      })
+      .catch(() => { this.groupSubmitted = []; this.renderGroupPanel(); });
+  },
+  renderGroupPanel() {
+    const chips = document.getElementById('gp-chips');
+    const sub = this.groupSubmitted || [];
+    chips.innerHTML = this.GROUPS.map((g) => {
+      const done = sub.indexOf(g.tag) >= 0;
+      const idx = this.groupPicked.indexOf(g.tag);
+      return '<span class="gp-chip' + (done ? ' sub' : '') + (idx >= 0 ? ' hit' : '') + '">'
+        + g.tag + (done ? '<i>已交</i>' : '') + (idx >= 0 ? '<b>#' + (idx + 1) + '</b>' : '')
+        + '</span>';
+    }).join('');
+    const anySub = sub.length > 0;
+    const row = document.getElementById('gp-only-row');
+    row.style.display = anySub ? 'flex' : 'none';
+    if (anySub) document.getElementById('gp-only').checked = true;   // 有已交的默认只抽已交
+    const order = document.getElementById('gp-order');
+    order.textContent = this.groupPicked.length
+      ? '已抽顺序：' + this.groupPicked.map((t, i) => (i + 1) + '. ' + t).join('  →  ')
+      : '';
+  },
+  drawGroupSpin() {
+    const sub = this.groupSubmitted || [];
+    const onlyOn = document.getElementById('gp-only').checked && sub.length > 0;
+    let pool = this.GROUPS.map((g) => g.tag).filter((t) => this.groupPicked.indexOf(t) < 0);
+    if (onlyOn) pool = pool.filter((t) => sub.indexOf(t) >= 0);
+    if (!pool.length) {
+      toast(onlyOn ? '已提交成果的小组都抽完了 · 可取消勾选补抽其他组' : '9 个小组都抽完了 · 点「重置」再开一局');
+      return;
+    }
+    const go = document.getElementById('gp-go');
+    const resultEl = document.getElementById('gp-result');
+    go.disabled = true;
+    let n = 0;
+    const total = 20 + Math.floor(Math.random() * 6);   // 摇号时长带点随机感
+    const timer = setInterval(() => {
+      n++;
+      const cur = pool[Math.floor(Math.random() * pool.length)];
+      resultEl.innerHTML = '🎲 <span class="big">' + cur + '</span>';
+      if (n >= total) {
+        clearInterval(timer);
+        const hit = pool[Math.floor(Math.random() * pool.length)];
+        this.groupPicked = this.groupPicked.concat([hit]);
+        resultEl.innerHTML = '🎯 命中：<span class="big">' + hit + '</span>　第 ' + this.groupPicked.length + ' 个路演';
+        go.disabled = false;
+        this.renderGroupPanel();
+        toast('🎯 ' + hit + ' 先来！');
+      }
+    }, 80);
+  },
+  resetGroupDraw() {
+    this.groupPicked = [];
+    document.getElementById('gp-result').textContent = '点「🎯 开抽」，随机命中一个小组';
+    this.renderGroupPanel();
+    toast('新一轮路演顺序，开抽！');
   },
   resetDarts() {
     this.dartPicked = [];
