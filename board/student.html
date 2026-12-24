@@ -320,6 +320,14 @@ const S = {
       }
     });
   },
+  /* 点赞服务端翻转结果直接落到便签角标（count ±1 + on 高亮），不等整墙重绘 */
+  applyLikeUI(id, sub, liked) {
+    document.querySelectorAll('.note-like[data-id="' + id + '"]').forEach((el) => {
+      el.classList.toggle('on', !!liked);
+      const b = el.querySelector('b');
+      if (b) b.textContent = Math.max(0, (sub.likes || 0) + (liked ? 1 : -1));
+    });
+  },
   unitCount(u) {
     const rows = subsOf(this.boardRows, u);
     return (u.subType === 'signin') ? rosterItems(rows).length : rows.length;
@@ -396,7 +404,13 @@ const S = {
           bind: (op, id) => {
             const sub = this.boardRows.find((s) => s.id === id);
             if (!sub) return;
-            if (op === 'like') TY.db.toggleLike(sub).then(() => this.refreshBoard()).catch((e) => toast(e.message));
+            if (op === 'like') {
+              /* 服务端权威结果先上屏（翻转计数+高亮），刷新只作兜底——
+               * 刷新被画布交互跳过时 UI 也不会停在旧态导致「再点变取消」 */
+              TY.db.toggleLike(sub)
+                .then((liked) => { if (liked === null) return; this.applyLikeUI(id, sub, liked); return this.refreshBoard(); })
+                .catch((e) => toast(e.message));
+            }
             else if (op === 'comment') this.openComments(sub);
           },
           onMove: (id, x, y) => {

@@ -747,11 +747,15 @@ TY.commentDialog = function (o) {
   const $ = (id) => document.getElementById(id);
   const listEl = $('ty-cmt-list'), input = $('ty-cmt-input');
   $('ty-cmt-quote').innerHTML = '<b>' + esc(o.author || '匿名访客') + '</b>：' + esc(o.text || '（图片便签）');
+  /* 留言落库结构是 { data: { ref, text } }，发送后本地临时对象是 { text }——两种都要能显示
+   * （2026-12-24 用户反馈「重开留言内容丢失」，根因是只读了 c.text） */
+  const ctext = (c) => (c.text != null && c.text !== '') ? c.text : ((c.data && c.data.text) || '');
   const renderList = (arr) => {
-    listEl.innerHTML = arr.length
-      ? arr.map((c) => '<div class="cmt-item"><span class="ci-name">' + esc(c.author || '匿名访客') + '</span>'
+    const rows = (arr || []).slice().sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+    listEl.innerHTML = rows.length
+      ? rows.map((c) => '<div class="cmt-item"><span class="ci-name">' + esc(c.author || '匿名访客') + '</span>'
           + '<span class="ci-time">' + fmtTime(c.created_at) + '</span>'
-          + '<div class="ci-text">' + esc(c.text || '') + '</div></div>').join('')
+          + '<div class="ci-text">' + esc(ctext(c)) + '</div></div>').join('')
       : '<div class="cmt-empty">还没有留言 · 第一个说点什么</div>';
   };
   renderList(o.comments || []);

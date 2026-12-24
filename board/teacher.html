@@ -927,7 +927,12 @@ const App = {
           bind: (op, id) => {
             const sub = this.boardRows.find((s) => s.id === id);
             if (!sub) return;
-            if (op === 'like') TY.db.toggleLike(sub).then(() => this.refreshBoard(true)).catch((e) => toast(e.message));
+            if (op === 'like') {
+              /* 服务端权威结果先上屏，刷新兜底（同学生端，防连点双翻转观感） */
+              TY.db.toggleLike(sub)
+                .then((liked) => { if (liked === null) return; this.applyLikeUI(id, sub, liked); return this.refreshBoard(true); })
+                .catch((e) => toast(e.message));
+            }
             else if (op === 'comment') this.openComments(sub);
             else TY.db.removeSubmission(id).then(() => this.refreshBoard(true)).catch((e) => toast(e.message));
           }
@@ -1128,6 +1133,14 @@ const App = {
         await TY.db.submit({ boardId: this.ctx.board.id, type: 'comment', partIdx: sub.part_idx || 0, author: '老师', data: { ref: sub.id, text: txt, role: 'teacher' } });
         await this.refreshBoard(true);
       }
+    });
+  },
+  /* 点赞服务端翻转结果直接落到便签角标（count ±1 + on 高亮），不等整墙重绘 */
+  applyLikeUI(id, sub, liked) {
+    document.querySelectorAll('.note-like[data-id="' + id + '"]').forEach((el) => {
+      el.classList.toggle('on', !!liked);
+      const b = el.querySelector('b');
+      if (b) b.textContent = Math.max(0, (sub.likes || 0) + (liked ? 1 : -1));
     });
   },
   async arrangeNotes(unit, mode) {

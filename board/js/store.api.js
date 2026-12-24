@@ -105,9 +105,25 @@
     });
     return d.id;
   }
-  async function toggleLike(sub) {
-    var d = await req('POST', '/submissions/' + encodeURIComponent(sub.id) + '/like', {});
-    return !!(d && d.liked);
+  /* 点赞防抖（2026-12-24 用户反馈「点赞时灵时不灵」）：
+   * ① 同一便签请求进行中去重（真·双触发只发一次）；
+   * ② 响应落 UI 后 600ms 内的重复点击视为手抖，忽略——
+   *    否则重渲染后立刻再点会「赞了又取消」，看起来像点了没反应 */
+  var likePending = {};
+  var likeLastDone = {};
+  function toggleLike(sub) {
+    var id = sub && sub.id;
+    if (!id) return Promise.resolve(false);
+    if (likePending[id]) return likePending[id];
+    if (likeLastDone[id] && Date.now() - likeLastDone[id] < 600) return Promise.resolve(null);
+    likePending[id] = req('POST', '/submissions/' + encodeURIComponent(id) + '/like', {})
+      .then(function (d) { return !!(d && d.liked); })
+      .then(function (r) {
+        delete likePending[id];
+        likeLastDone[id] = Date.now();
+        return r;
+      }, function (e) { delete likePending[id]; throw e; });
+    return likePending[id];
   }
   async function removeSubmission(id) { await req('DELETE', '/submissions/' + encodeURIComponent(id)); }
   async function updateSubmission(id, patch) { await req('PUT', '/submissions/' + encodeURIComponent(id), patch); }
