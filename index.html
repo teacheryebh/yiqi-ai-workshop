@@ -1143,7 +1143,7 @@
       </div>
 
       <div class="preview-pane" id="pane-groups" style="display:none">
-        <p class="modal-lead">51 位参会老师按学科分组：语文按学段拆两组（每排 5 人），数学两组各 6 人挤一排，信息科技一组 5 人、二组与美术合坐 6 人一排，科学拆两组各 4 人，英语整组——同学科相邻就座。靠讲台前 2 排（左右列各 2 排）留给中小学教研员。下方即机房座位图，名单就是座位，进场对号入座。</p>
+        <p class="modal-lead">51 位参会老师按学科分组，主学科靠前：左列 语文一组·小学（2 排）→ 语文二组·中学 → 信息科技一组 → 信息·美术组；右列 数学一组·小学、数学二组·中学（各 6 人挤一排）→ 科学一组、科学二组（各 4 人）→ 英语组。靠讲台前 2 排（左右列各 2 排）留给中小学教研员。名单就是座位，进场对号入座。</p>
         <div class="room">
           <div class="podium">讲台</div>
           <div class="room-cols">
@@ -1309,7 +1309,9 @@ var CAT_STYLE = [
     return { tag: tag, html: rowHtml(names), n: names.length, reserved: !!reserved };
   }
 
-  /* 各组 → 排（排内人数即座位数；6 人组挤一排） */
+  /* 各组 → 排（2026-12-24 三轮定版：主学科靠前——语文 L3-5、数学 R3-4（6 人挤排）；
+     信息两组移 L6-7，二组改名「信息·美术组」（信息 4 + 美术 2 = 6 人挤排）；
+     科学两组各 4 人 R5-6；英语 R7） */
   var R = [
     /* 左列 7 排 */
     { col: 'L', tag: '教研员席 · 预留', reserved: true, names: [] },
@@ -1317,13 +1319,13 @@ var CAT_STYLE = [
     { col: 'L', tag: '语文一组 · 小学', names: namesOf(yuwen.filter(function(q){ return q.g === '小学'; })).slice(0, 5) },
     { col: 'L', tag: '语文一组 · 小学', names: namesOf(yuwen.filter(function(q){ return q.g === '小学'; })).slice(5, 10) },
     { col: 'L', tag: '语文二组 · 中学', names: namesOf(yuwen.filter(function(q){ return q.g === '中学'; })) },
-    { col: 'L', tag: '数学一组 · 小学', names: namesOf(shuxue.filter(function(q){ return q.g === '小学'; })) },
-    { col: 'L', tag: '数学二组 · 中学', names: namesOf(shuxue.filter(function(q){ return q.g === '中学'; })) },
+    { col: 'L', tag: '信息科技一组', names: namesOf(xinxi).slice(0, 5) },
+    { col: 'L', tag: '信息 · 美术组', names: namesOf(xinxi).slice(5).concat(namesOf(meishu)) },
     /* 右列 7 排 */
     { col: 'R', tag: '教研员席 · 预留', reserved: true, names: [] },
     { col: 'R', tag: '教研员席 · 预留', reserved: true, names: [] },
-    { col: 'R', tag: '信息科技一组', names: namesOf(xinxi).slice(0, 5) },
-    { col: 'R', tag: '信息科技二组', names: namesOf(xinxi).slice(5).concat(namesOf(meishu)) },
+    { col: 'R', tag: '数学一组 · 小学', names: namesOf(shuxue.filter(function(q){ return q.g === '小学'; })) },
+    { col: 'R', tag: '数学二组 · 中学', names: namesOf(shuxue.filter(function(q){ return q.g === '中学'; })) },
     { col: 'R', tag: '科学一组', names: namesOf(kexue).slice(0, 4) },
     { col: 'R', tag: '科学二组', names: namesOf(kexue).slice(4, 8) },
     { col: 'R', tag: '英语组', names: namesOf(yingyu) }
