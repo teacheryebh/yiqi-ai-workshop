@@ -22,7 +22,7 @@ const DATA_FILE = path.join(ROOT, 'data.json');
 const PORT = Number(process.env.PORT) || 3000;
 
 /* ---------------- 持久化（JSON，写穿 + 原子替换） ---------------- */
-let db = { courses: [], boards: [], submissions: [], likes: {} };
+let db = { courses: [], boards: [], submissions: [], likes: {}, works: [], pending: [] };
 try {
   if (fs.existsSync(DATA_FILE)) {
     const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
@@ -30,10 +30,12 @@ try {
       courses: Array.isArray(raw.courses) ? raw.courses : [],
       boards: Array.isArray(raw.boards) ? raw.boards : [],
       submissions: Array.isArray(raw.submissions) ? raw.submissions : [],
-      likes: (raw.likes && typeof raw.likes === 'object' && !Array.isArray(raw.likes)) ? raw.likes : {}
+      likes: (raw.likes && typeof raw.likes === 'object' && !Array.isArray(raw.likes)) ? raw.likes : {},
+      works: Array.isArray(raw.works) ? raw.works : [],
+      pending: Array.isArray(raw.pending) ? raw.pending : []
     };
-    console.log('[ty-api] 已载入 data.json：课程 %d / 互动 %d / 提交 %d',
-      db.courses.length, db.boards.length, db.submissions.length);
+    console.log('[ty-api] 已载入 data.json：课程 %d / 互动 %d / 提交 %d / 成果 %d / 待审 %d',
+      db.courses.length, db.boards.length, db.submissions.length, db.works.length, db.pending.length);
   }
 } catch (e) {
   console.error('[ty-api] data.json 读取失败，从空库起：', e.message);
@@ -87,6 +89,93 @@ const uidOf = (req) => str(req.headers['x-ty-uid']);
 async function api(req, res, seg, query) {
   const m = req.method;
   const [a, id, action] = seg;
+
+  /* ---- works（成果橱窗）+ pending（成果待审）----
+     提交：/pending POST 免登录（手机扫码表单）；审核：/review 页用管理密钥 通过→进 works 上橱窗 / 驳回→删除 */
+  if (a === 'works' || a === 'pending') {
+    const ADMIN_KEY = 'yiqiai1225';
+    const isAdmin = () => str(req.headers['x-ty-admin']) === ADMIN_KEY;
+    if (a === 'works') {
+      if (m === 'GET' && !id) {
+        return json(res, db.works.slice().sort((x, y) => (y.created_at || 0) - (x.created_at || 0)));
+      }
+      if (m === 'POST' && !id) {
+        if (!isAdmin()) return fail(res, '需要管理员密钥', 401);
+        const body = await readBody(req);
+        const title = str(body.title).trim();
+        if (!title) return fail(res, '成果名称不能为空');
+        const row = {
+          id: str(body.id).trim() || crypto.randomUUID(),
+          type: str(body.type) || '其他', subject: str(body.subject) || '',
+          title, summary: str(body.summary), link: str(body.link),
+          who: str(body.who) || '', time: str(body.time) || new Date().toISOString(),
+          created_at: Date.now()
+        };
+        const dup = db.works.findIndex((w) => w.id === row.id);
+        if (dup >= 0) { db.works[dup] = row; } else { db.works.push(row); }
+        wallCache.at = 0; saveDb();
+        return json(res, { ok: true, id: row.id });
+      }
+      if (m === 'DELETE' && id) {
+        if (!isAdmin()) return fail(res, '需要管理员密钥', 401);
+        db.works = db.works.filter((w) => w.id !== id);
+        wallCache.at = 0; saveDb();
+        return json(res, { ok: true });
+      }
+    }
+    if (a === 'pending') {
+      if (m === 'GET' && !id) {
+        if (!isAdmin()) return fail(res, '需要管理员密钥', 401);
+        return json(res, db.pending.slice().sort((x, y) => (y.created_at || 0) - (x.created_at || 0)));
+      }
+      if (m === 'POST' && !id) {
+        /* 免登录提交：限制长度防滥用；审核前不对外展示 */
+        const body = await readBody(req);
+        const title = str(body.title).trim();
+        if (!title) return fail(res, '成果名称不能为空');
+        if (db.pending.length >= 200) return fail(res, '提交已达上限，请联系主持人', 429);
+        const row = {
+          id: crypto.randomUUID(),
+          type: str(body.type).slice(0, 24) || '其他', subject: str(body.subject).slice(0, 24),
+          group: str(body.group).slice(0, 24), author: str(body.author).slice(0, 24),
+          school: str(body.school).slice(0, 24),
+          title: title.slice(0, 80), summary: str(body.summary).slice(0, 140),
+          link: str(body.link).slice(0, 300),
+          created_at: Date.now()
+        };
+        db.pending.push(row); saveDb();
+        return json(res, { ok: true, id: row.id });
+      }
+      if (m === 'POST' && id && action === 'approve') {
+        if (!isAdmin()) return fail(res, '需要管理员密钥', 401);
+        const row = db.pending.find((w) => w.id === id);
+        if (!row) return fail(res, '待审成果不存在', 404);
+        db.pending = db.pending.filter((w) => w.id !== id);
+        const who = [row.author, row.school, str(row.group).replace(/\s*·\s*/g, '')].map((x) => str(x).trim()).filter(Boolean).join(' · ');
+        db.works.push({
+          id: row.id, type: row.type, subject: row.subject,
+          title: row.title, summary: row.summary, link: row.link,
+          who, time: new Date().toISOString(), created_at: Date.now()
+        });
+        wallCache.at = 0; saveDb();
+        return json(res, { ok: true });
+      }
+      if (m === 'POST' && id && action === 'reject') {
+        if (!isAdmin()) return fail(res, '需要管理员密钥', 401);
+        db.pending = db.pending.filter((w) => w.id !== id);
+        wallCache.at = 0; saveDb();
+        return json(res, { ok: true });
+      }
+      if (m === 'DELETE' && id) {
+        /* 上墙后撤下橱窗 */
+        if (!isAdmin()) return fail(res, '需要管理员密钥', 401);
+        db.works = db.works.filter((w) => w.id !== id);
+        wallCache.at = 0; saveDb();
+        return json(res, { ok: true });
+      }
+    }
+  }
+
 
   /* ---- courses ---- */
   if (a === 'courses') {
@@ -303,86 +392,41 @@ async function api(req, res, seg, query) {
   return fail(res, 'not found', 404);
 }
 
-/* ---------------- 首页橱窗实时聚合（代理审核工作台公开工具接口） ----------------
- * 审核工作台的 tools/call 接口匿名可调但无 CORS 头，浏览器跨域拿不到；
- * 由本服务器代理聚合，只输出「已通过（上墙）」的条目，原始提交不出站。
- * 60 秒内存缓存，避免高频回源；接口失败返回空列表，前端回落到等待卡片。 */
-const WB_PAGE_ID = 'dBeLEGIJTNsXmSq5hR88Pz';
-const WB_CALL_PATH = '/space/api/page/share/workbench/tools/call';
-const TYPE_LABELS = { 'type-prompt': '提示词模板', 'type-flow': '评价流程卡', 'type-guide': '场景清单',
-  'type-skill': 'skill 沉淀', 'type-policy': '学生AI规范', 'type-other': '其他' };
-const SUBJ_LABELS = { 'subj-chinese': '语文', 'subj-math': '数学', 'subj-science': '科学',
-  'subj-it': '信息科技', 'subj-english': '英语', 'subj-art': '美术',
-  'subj-social': '社会（历史与社会）', 'subj-all': '跨学科/全员' };
-const label = (v) => { v = str(v).trim(); return TYPE_LABELS[v] || SUBJ_LABELS[v] || v; };
-const joinWho = (s, keys) => keys.map((k) => str(s[k]).trim()).filter(Boolean).join(' · ');
+/* 2026-12-24 起数据源切换：WorkBuddy 收集表需要登录+申请权限，教师手机填写被权限墙拦住。
+   成果 → 腾讯文档收集表（匿名填写）+ 主持人确认后由 /works 管理接口上墙（db.works）；
+   提问 → 互动白板便签（本就免登录），实时问题直接读本库白板 submissions。 */
 
-function wbCall(name, args) {
-  return new Promise((resolve) => {
-    const payload = JSON.stringify({ pageId: WB_PAGE_ID, name: name, arguments: args || {} });
-    const req = https.request({
-      hostname: 'www.workbuddy.link', path: WB_CALL_PATH, method: 'POST', timeout: 9000,
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(payload),
-        'Referer': 'https://www.workbuddy.link/p/' + WB_PAGE_ID
-      }
-    }, (r) => {
-      let buf = '';
-      r.on('data', (c) => { buf += c; });
-      r.on('end', () => {
-        try {
-          const j = JSON.parse(buf);
-          const content = j && j.data && j.data.content;
-          const text = content && content[0] && content[0].text;
-          const parsed = text ? JSON.parse(text) : null;
-          resolve((parsed && parsed.rows) || []);
-        } catch (e) { resolve([]); }
-      });
+/* 实时问题：问题墙互动板（互动码 411646）上的便签 —— 教师端即审核台，不当内容当场删 */
+function liveQuestions() {
+  const b = db.boards.find((x) => x.code === '411646') || db.boards[0];
+  if (!b) return [];
+  return db.submissions
+    .filter((r) => r.board_id === b.id && r.type === 'note' && r.data && str(r.data.text).trim())
+    .sort((x, y) => (y.created_at || 0) - (x.created_at || 0))
+    .slice(0, 60)
+    .map((r) => {
+      const text = str(r.data.text).trim();
+      return {
+        cat: '', subject: '',
+        title: text.length > 42 ? text.slice(0, 42) + '…' : text,
+        detail: '',
+        who: str(r.author) || '匿名',
+        time: new Date(r.created_at || Date.now()).toISOString()
+      };
     });
-    req.on('error', () => resolve([]));
-    req.on('timeout', () => { req.destroy(); resolve([]); });
-    req.write(payload);
-    req.end();
-  });
 }
 
 let wallCache = { at: 0, data: null };
-async function wallHandler(res) {
+function wallHandler(res) {
   const now = Date.now();
   if (wallCache.data && now - wallCache.at < 60000) return json(res, wallCache.data);
-  const [questions_raw, works_raw, reviews] = await Promise.all([
-    wbCall('list_submissions', { source: 'question' }),
-    wbCall('list_submissions', { source: 'achieve' }),
-    wbCall('list_reviews', {})
-  ]);
-  const status = {};
-  const reviewOf = {};
-  (reviews || []).forEach((r) => {
-    const id = str(r['提交ID']);
-    if (id) { status[id] = str(r['状态']); reviewOf[id] = r; }
-  });
-  const works = (works_raw || [])
-    .filter((s) => status[s._id] === '通过')
-    .map((s) => ({
-      id: s._id,
-      type: label(s['成果类型']), subject: label(s['学科']),
-      title: str(s['成果名称']).trim() || '（未填标题）',
-      summary: str(s['一句话简介']).trim(), link: str(s['资源链接']).trim(),
-      who: joinWho(s, ['作者', '学校', '所属小组']),
-      time: str((reviewOf[s._id] || {})['审核时间']),
-      likes: (db.likes[s._id] && db.likes[s._id].count) || 0
-    }));
-  const questions = (questions_raw || [])
-    .filter((s) => status[s._id] === '通过')
-    .map((s) => ({
-      cat: label(s['问题类别']), subject: label(s['任教学科']),
-      title: str(s['问题标题']).trim() || '（未填标题）',
-      detail: str(s['问题详述']).trim(),
-      who: joinWho(s, ['姓名', '学校'])
-    }));
-  wallCache = { at: now, data: { works: works, questions: questions, updated_at: new Date().toISOString() } };
-  return json(res, wallCache.data);
+  const data = {
+    works: db.works.slice().sort((x, y) => (y.created_at || 0) - (x.created_at || 0)),
+    questions: liveQuestions(),
+    updated_at: new Date().toISOString()
+  };
+  wallCache = { at: now, data: data };
+  return json(res, data);
 }
 
 /* ---------------- 静态文件（扩展名白名单） ---------------- */
@@ -446,13 +490,15 @@ const server = http.createServer((req, res) => {
     try { return decodeURIComponent(s); } catch (e) { return s; }
   });
   if (seg[0] === 'api' && seg[1] === 'wall.json') {
-    wallHandler(res).catch((e) => {
+    try {
+      wallHandler(res);
+    } catch (e) {
       console.error('[ty-api] wall 聚合失败：', e && e.message);
       if (!res.headersSent) json(res, { works: [], questions: [], updated_at: null });
-    });
+    }
     return;
   }
-  if (seg[0] === 'courses' || seg[0] === 'boards' || seg[0] === 'submissions' || seg[0] === 'likes') {
+  if (seg[0] === 'courses' || seg[0] === 'boards' || seg[0] === 'submissions' || seg[0] === 'likes' || seg[0] === 'works' || seg[0] === 'pending') {
     api(req, res, seg, url.searchParams).catch((e) => {
       console.error('[ty-api]', e && e.message);
       if (!res.headersSent) fail(res, e && e.message ? e.message : 'internal error', 500);

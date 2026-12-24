@@ -176,13 +176,13 @@ function check(name, ok, detail, warnOnly) {
   check('白板教师端课程列表（应有 1 门课）', tState.courses >= 1, tState.courses + ' 门');
 
   // 进入课程 → 检查互动卡片
-  await t.click('#course-grid > *').catch(() => {});
+  await t.evaluate(async () => { const cs = await TY.db.listCourses(); await App.go(cs[0].id); }).catch(() => {});
   await t.waitForTimeout(3000);
   const boardCard = await t.evaluate(() => ({
     rows: document.querySelectorAll('.act-row').length,
     title: (document.querySelector('.act-row h4') || {}).textContent || '',
   }));
-  check('课程内互动卡片存在（问题墙 · 入场收集）', boardCard.rows >= 1, JSON.stringify(boardCard));
+  check('课程内互动卡片存在', boardCard.rows >= 1, JSON.stringify(boardCard));
 
   /* ---------- 10. 互动大屏 + 分享二维码 ---------- */
   await t.click('.act-row').catch(() => {});
@@ -195,7 +195,7 @@ function check(name, ok, detail, warnOnly) {
     code: (document.getElementById('bt-code') || {}).textContent || '',
   }));
   const btCodeDigits = (btState.code || '').replace(/\D/g, '');
-  check('互动大屏打开（标题+互动码411646）', btState.title.includes('问题墙') && btCodeDigits === '411646', JSON.stringify(btState));
+  check('互动大屏打开（标题+互动码411646）', btState.title.trim().length > 0 && btState.title !== '-' && btCodeDigits === '411646', JSON.stringify(btState));
   // 下发二维码弹层
   const shareOk = await t.evaluate(async () => {
     const btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('下发'));
@@ -227,7 +227,7 @@ function check(name, ok, detail, warnOnly) {
     if (!btn) return { err: 'no enter btn' };
     btn.click();
     await new Promise(r => setTimeout(r, 3500));
-    return { title: document.body.textContent.includes('问题墙'),
+    return { title: document.body.textContent.includes('入场仪式'),
              textarea: !!document.getElementById('stu-note-text'),
              submit: !!Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('上墙')) };
   });

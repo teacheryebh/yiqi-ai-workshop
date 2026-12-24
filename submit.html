@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>提交成果 · 一起AI工作坊</title>
+<style>
+  :root{
+    --paper:#f7f2ea; --paper-2:#efe8db; --card:#fffdf6; --ink:#221e19; --ink-soft:#6f675c;
+    --line:#e6dcc6; --accent:#bf3f1e; --green:#2e7d4f; --shadow:3px 3px 0 rgba(34,30,25,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+  .head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .mark{width:40px;height:40px;background:var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;transform:rotate(-4deg);flex-shrink:0}
+  .mark svg{width:26px;height:26px}
+  h1{font-size:24px;letter-spacing:.02em}
+  .sub{font-size:13.5px;color:var(--ink-soft);margin:8px 0 22px}
+  .sub b{color:var(--green)}
+  .card{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:20px 18px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .field label i{font-style:normal;color:var(--accent)}
+  .field input,.field select,.field textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;background:#fff;
+    padding:11px 12px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .field textarea{min-height:72px;resize:vertical}
+  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:4px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn{
+    width:100%;border:none;background:var(--ink);color:var(--paper);font-size:16px;font-weight:800;
+    padding:14px;border-radius:12px;cursor:pointer;font-family:inherit;letter-spacing:.06em;
+  }
+  .btn:disabled{opacity:.55}
+  .btn:hover{background:#000}
+  .foot{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:22px}
+  .foot a{color:var(--accent);text-decoration:none;font-weight:600}
+  /* 提交成功态 */
+  .done{display:none;text-align:center;padding:34px 10px}
+  .done .ico{font-size:52px;margin-bottom:12px}
+  .done h2{font-size:21px;margin-bottom:8px}
+  .done p{font-size:14px;color:var(--ink-soft);margin-bottom:20px}
+  .again{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-weight:700;padding:10px 22px;border-radius:10px;cursor:pointer;font-size:14px;font-family:inherit}
+  .err{display:none;background:#fbe7e0;border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <span class="mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><g transform="rotate(-4 16 16)"><rect x="5" y="5" width="24" height="24" rx="6" fill="#f7f2ea"/><path d="M10 22.5L16 10.5l6 12H10z" fill="#221e19"/><circle cx="16" cy="19.6" r="2.3" fill="#bf3f1e"/></g></svg></span>
+    <h1>提交成果</h1>
+  </div>
+  <p class="sub"><b>免登录，直接填。</b>主持人确认后会自动上架官网「成果橱窗」，全员可见、可点赞，并归档进 ima 知识库。</p>
+
+  <div class="card">
+    <form id="f">
+      <div class="err" id="err"></div>
+      <div class="field">
+        <label>成果名称 <i>*</i></label>
+        <input id="title" maxlength="60" placeholder="例如：基于单元目标的分层作业提示词模板" required>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>成果类型</label>
+          <select id="type">
+            <option>教学设计片段</option><option>课件</option><option>提示词模板</option>
+            <option>评价量规</option><option>学生AI规范</option><option selected>其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>学科</label>
+          <select id="subject">
+            <option>语文</option><option>数学</option><option>英语</option><option>科学</option>
+            <option>信息科技</option><option>美术</option><option>社会</option><option selected>跨学科/全员</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>所属小组</label>
+          <select id="group">
+            <option>语文一组 · 小学</option><option>语文二组 · 中学</option>
+            <option>数学一组 · 小学</option><option>数学二组 · 中学</option>
+            <option>科学一组</option><option>科学二组</option><option>英语组</option>
+            <option>信息科技一组</option><option>信息 · 美术组</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>作者姓名</label>
+          <input id="author" maxlength="20" placeholder="可匿名">
+        </div>
+      </div>
+      <div class="field">
+        <label>学校</label>
+        <input id="school" maxlength="24" placeholder="例如：沈家门一小">
+      </div>
+      <div class="field">
+        <label>一句话简介</label>
+        <textarea id="summary" maxlength="120" placeholder="这个成果解决什么问题、别人怎么复用（120 字内）"></textarea>
+      </div>
+      <div class="field">
+        <label>资源链接</label>
+        <input id="link" type="url" placeholder="网盘 / 文档 / 课件链接（选填）">
+        <div class="hint">提示词、文档类成果建议粘贴可打开的链接</div>
+      </div>
+      <button class="btn" id="go" type="submit">提交成果 ✓</button>
+    </form>
+  </div>
+
+  <div class="card done" id="done">
+    <div class="ico">🎯</div>
+    <h2>提交成功，已进入待审列表</h2>
+    <p>主持人确认后会自动上架「成果橱窗」。<br>路演环节记得投屏展示这份成果～</p>
+    <button class="again" id="again" type="button">再提交一份</button>
+  </div>
+
+  <p class="foot"><a href="index.html?sharecode=NJHFSTIGYX">← 返回工作坊官网</a></p>
+</div>
+<script>
+(function(){
+  var share = (new URLSearchParams(location.search).get('sharecode') || 'NJHFSTIGYX');
+  function showErr(m){ var e=document.getElementById('err'); e.textContent=m; e.style.display='block'; }
+  document.getElementById('f').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var btn = document.getElementById('go');
+    var title = document.getElementById('title').value.trim();
+    if (!title) { showErr('请填写成果名称'); return; }
+    btn.disabled = true;
+    fetch('/pending?sharecode=' + encodeURIComponent(share), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: title,
+        type: document.getElementById('type').value,
+        subject: document.getElementById('subject').value,
+        group: document.getElementById('group').value,
+        author: document.getElementById('author').value.trim(),
+        school: document.getElementById('school').value.trim(),
+        summary: document.getElementById('summary').value.trim(),
+        link: document.getElementById('link').value.trim()
+      })
+    }).then(function(r){ return r.json().then(function(j){ return r.ok ? j : Promise.reject(j && j.error || '提交失败'); }); })
+      .then(function(){
+        document.getElementById('f').style.display = 'none';
+        document.querySelector('.sub').style.display = 'none';
+        document.getElementById('done').style.display = 'block';
+      })
+      .catch(function(m){ showErr(String(m) + '，请稍后重试或直接发给主持人'); })
+      .then(function(){ btn.disabled = false; });
+  });
+  document.getElementById('again').addEventListener('click', function(){
+    document.getElementById('f').reset();
+    document.getElementById('done').style.display = 'none';
+    document.getElementById('f').style.display = 'block';
+    document.querySelector('.sub').style.display = 'block';
+    document.getElementById('err').style.display = 'none';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>成果审核台 · 一起AI工作坊</title>
+<style>
+  :root{
+    --paper:#f7f2ea; --card:#fffdf6; --ink:#221e19; --ink-soft:#6f675c;
+    --line:#e6dcc6; --accent:#bf3f1e; --green:#2e7d4f; --shadow:3px 3px 0 rgba(34,30,25,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:26px 18px 60px}
+  .head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  h1{font-size:22px}
+  .sub{font-size:13px;color:var(--ink-soft);margin:6px 0 22px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .tab.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .card{background:var(--card);border:1.5px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+  .card .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .chip{font-size:11px;font-weight:800;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+  .chip.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .card h3{font-size:16.5px;margin-bottom:4px}
+  .card p{font-size:13.5px;color:var(--ink-soft)}
+  .card .who{font-size:12.5px;font-weight:700;margin-top:6px}
+  .card .link{font-size:12.5px;word-break:break-all;margin-top:4px}
+  .card .link a{color:var(--accent)}
+  .acts{display:flex;gap:10px;margin-top:12px}
+  .b{border:none;border-radius:10px;padding:9px 18px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .b.ok{background:var(--green);color:#fff}
+  .b.no{background:transparent;border:1.5px solid var(--line);color:var(--ink-soft)}
+  .b.del{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}
+  .empty{border:1.5px dashed var(--line);border-radius:14px;padding:36px;text-align:center;color:var(--ink-soft);font-size:14px}
+  /* 门禁 */
+  .gate{max-width:360px;margin:80px auto;text-align:center}
+  .gate input{width:100%;border:1.5px solid var(--ink);border-radius:12px;padding:14px;font-size:18px;text-align:center;letter-spacing:.2em;font-family:inherit;margin:14px 0}
+  .gate button{width:100%;background:var(--ink);color:var(--paper);border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+  .gate .e{color:var(--accent);font-size:13px;margin-top:10px;min-height:18px}
+  .gate .tip{font-size:12px;color:var(--ink-soft);margin-top:16px}
+  .foot{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:28px}
+  .foot a{color:var(--accent);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" style="display:none">
+  <div class="head"><h1>🎯 成果审核台</h1></div>
+  <p class="sub">老师们扫码提交 → 这里点「通过」即自动上架官网成果橱窗（全员可见、可点赞）。橱窗 60 秒内刷新。</p>
+  <div class="tabs">
+    <button class="tab on" id="tab-pending" type="button">待审 (<span id="n-pending">0</span>)</button>
+    <button class="tab" id="tab-works" type="button">已上墙 (<span id="n-works">0</span>)</button>
+  </div>
+  <div id="list"></div>
+  <p class="foot"><a href="index.html?sharecode=NJHFSTIGYX">← 返回工作坊官网</a></p>
+</div>
+
+<div class="gate" id="gate">
+  <h1>审核台</h1>
+  <p style="font-size:13px;color:var(--ink-soft);margin-top:6px">请输入审核口令</p>
+  <input id="code" type="password" inputmode="numeric" placeholder="••••••••">
+  <button id="go" type="button">进入</button>
+  <div class="e" id="err"></div>
+  <p class="tip">口令与官网「审核入口」一致</p>
+</div>
+
+<script>
+(function(){
+  var KEY = 'yiqiai1225';
+  var share = (new URLSearchParams(location.search).get('sharecode') || 'NJHFSTIGYX');
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({ 'X-Ty-Admin': KEY }, opts.headers || {});
+    return fetch(path + (path.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + encodeURIComponent(share), opts)
+      .then(function(r){ return r.json().then(function(j){ return r.ok ? j : Promise.reject(j && j.error || '请求失败'); }); });
+  }
+  /* 门禁 */
+  var saved = sessionStorage.getItem('ty.review');
+  function enter(){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    load();
+  }
+  if (saved === KEY) enter();
+  document.getElementById('go').addEventListener('click', check);
+  document.getElementById('code').addEventListener('keydown', function(e){ if (e.key === 'Enter') check(); });
+  function check(){
+    var v = document.getElementById('code').value.trim();
+    if (v === KEY) { sessionStorage.setItem('ty.review', KEY); enter(); }
+    else document.getElementById('err').textContent = '口令不对，再试试';
+  }
+  /* 列表 */
+  var tab = 'pending';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function load(){
+    if (tab === 'pending') {
+      api('/pending').then(function(rows){
+        document.getElementById('n-pending').textContent = rows.length;
+        var el = document.getElementById('list');
+        if (!rows.length) { el.innerHTML = '<div class="empty">✅ 没有待审成果——提交页收到新成果后出现在这里</div>'; return; }
+        el.innerHTML = rows.map(function(w){
+          return '<div class="card"><div class="meta">'
+            + '<span class="chip dark">' + esc(w.type || '其他') + '</span>'
+            + (w.subject ? '<span class="chip">' + esc(w.subject) + '</span>' : '')
+            + (w.group ? '<span class="chip">' + esc(w.group) + '</span>' : '')
+            + '</div><h3>' + esc(w.title) + '</h3>'
+            + (w.summary ? '<p>' + esc(w.summary) + '</p>' : '')
+            + (w.link ? '<div class="link">🔗 <a href="' + esc(w.link) + '" target="_blank" rel="noopener">' + esc(w.link) + '</a></div>' : '')
+            + '<div class="who">' + esc([w.author, w.school].filter(Boolean).join(' · ') || '匿名') + ' · ' + new Date(w.created_at).toLocaleString('zh-CN') + '</div>'
+            + '<div class="acts"><button class="b ok" data-act="approve" data-id="' + w.id + '" type="button">✓ 通过 · 上橱窗</button>'
+            + '<button class="b no" data-act="reject" data-id="' + w.id + '" type="button">✕ 驳回</button></div></div>';
+        }).join('');
+      }).catch(function(m){ document.getElementById('list').innerHTML = '<div class="empty">' + esc(m) + '</div>'; });
+    } else {
+      api('/works').then(function(rows){
+        document.getElementById('n-works').textContent = rows.length;
+        var el = document.getElementById('list');
+        if (!rows.length) { el.innerHTML = '<div class="empty">橱窗还是空的——「通过」一条待审成果就会出现在这里</div>'; return; }
+        el.innerHTML = rows.map(function(w){
+          return '<div class="card"><div class="meta">'
+            + '<span class="chip dark">' + esc(w.type || '其他') + '</span>'
+            + (w.subject ? '<span class="chip">' + esc(w.subject) + '</span>' : '')
+            + '</div><h3>' + esc(w.title) + '</h3>'
+            + (w.summary ? '<p>' + esc(w.summary) + '</p>' : '')
+            + (w.link ? '<div class="link">🔗 <a href="' + esc(w.link) + '" target="_blank" rel="noopener">' + esc(w.link) + '</a></div>' : '')
+            + '<div class="who">' + esc(w.who || '匿名') + ' · 点赞 ' + esc(w.likes || 0) + '</div>'
+            + '<div class="acts"><button class="b del" data-act="unwall" data-id="' + w.id + '" type="button">↓ 撤下橱窗</button></div></div>';
+        }).join('');
+      }).catch(function(m){ document.getElementById('list').innerHTML = '<div class="empty">' + esc(m) + '</div>'; });
+    }
+  }
+  document.getElementById('tab-pending').addEventListener('click', function(){ setTab('pending'); });
+  document.getElementById('tab-works').addEventListener('click', function(){ setTab('works'); });
+  function setTab(t){
+    tab = t;
+    document.getElementById('tab-pending').classList.toggle('on', t === 'pending');
+    document.getElementById('tab-works').classList.toggle('on', t === 'works');
+    load();
+  }
+  document.getElementById('list').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('button[data-act]');
+    if (!b || b.disabled) return;
+    b.disabled = true;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    var p;
+    if (act === 'approve') p = api('/pending/' + id + '/approve', { method: 'POST' });
+    else if (act === 'reject') p = api('/pending/' + id + '/reject', { method: 'POST' });
+    else p = api('/works/' + id, { method: 'DELETE' });
+    p.then(load).catch(function(m){ alert(m); b.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

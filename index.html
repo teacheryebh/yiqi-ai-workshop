@@ -687,8 +687,8 @@
       <li><a href="#resources">资源库</a></li>
     </ul>
     <div class="nav-right">
-      <a class="btn btn-ghost btn-sm" href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提问</a>
-      <a class="btn btn-dark btn-sm" href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
+      <a class="btn btn-ghost btn-sm" href="board/student.html?c=411646&sharecode=NJHFSTIGYX" target="_blank" rel="noopener">提问</a>
+      <a class="btn btn-dark btn-sm" href="submit.html?sharecode=NJHFSTIGYX" id="nav-work-form" target="_blank" rel="noopener">提交成果</a>
     </div>
   </div>
 </nav>
@@ -781,22 +781,21 @@
     <div class="tab-panel" id="panel-live">
       <div id="liveWall" style="display:none">
         <h3 style="margin:0 0 6px">已上墙问题 · 实时</h3>
-        <p style="font-size:13px;color:var(--ink-soft);margin:0 0 18px">以下问题经主持人审核通过，来自现场与线上收集。</p>
+        <p style="font-size:13px;color:var(--ink-soft);margin:0 0 18px">以下问题来自现场互动白板（教师端可即时管理），贴一张便签即上墙。</p>
         <div class="q-grid" id="liveWallGrid" style="margin-bottom:36px"></div>
       </div>
       <div class="live-empty">
         <canvas class="qr" id="liveQr" title="现场提问二维码"></canvas>
         <h3>现场收集问题 · 扫码即上墙</h3>
-        <p>每期现场开启。手机扫码填写你的问题，主持人审核后实时投屏上墙。</p>
+        <p>无需登录、无需申请权限。手机扫码打开互动白板，贴一张便签，大屏和官网问题墙实时上墙。</p>
         <div class="live-strip">
-          <span class="chip chip-blue">匿名可选</span>
+          <span class="chip chip-blue">免登录</span>
           <span class="chip chip-green">现场实时</span>
           <span class="chip chip-orange">可认领回应</span>
-          <span class="chip chip-violet">自动生成问题清单</span>
+          <span class="chip chip-violet">教师端可管理</span>
         </div>
         <div class="hero-actions" style="justify-content:center;margin-top:26px;gap:12px">
-          <a class="btn btn-dark" href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" id="btn-question-form" target="_blank" rel="noopener">填写问题收集表</a>
-          <a class="btn btn-ghost" href="https://www.workbuddy.cn/space/d/dBeLEGIJTNsXmSq5hR88Pz" target="_blank" rel="noopener">查看已上墙问题 →</a>
+          <a class="btn btn-dark" href="board/student.html?c=411646&sharecode=NJHFSTIGYX" id="btn-question-form" target="_blank" rel="noopener">打开互动白板 · 贴便签提问</a>
         </div>
       </div>
     </div>
@@ -861,7 +860,7 @@
             <span class="chip chip-gray">橱窗与审核台实时同步</span>
           </div>
           <h3>还没有已上架的成果</h3>
-          <p>老师们的提交经主持人审核通过后，会自动出现在这里——不用改版、不用重新上线。</p>
+          <p>老师们扫码填写成果收集表（免登录），主持人确认后上架橱窗——不用改版、不用重新上线。</p>
         </div>
         <div class="w-foot">
           <span class="author">提交入口在下方按钮</span>
@@ -871,10 +870,15 @@
     </div>
 
     <div style="margin-top:36px;text-align:center">
-      <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px">黑客松产出 + 日常教研沉淀，扫码填写成果收集表，审核后上架橱窗；成果文件由主持人归档进 ima 知识库对应学科文件夹。</p>
+      <div style="display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+        <div style="text-align:center">
+          <canvas class="qr" id="worksQr" title="提交成果二维码" style="width:170px;height:170px"></canvas>
+          <div style="font-size:12.5px;color:var(--ink-soft);margin-top:8px">扫码提交成果 · 免登录</div>
+        </div>
+      </div>
+      <p style="font-size:14px;color:var(--ink-soft);margin-bottom:16px">黑客松产出 + 日常教研沉淀，扫码填写成果提交表（免登录），主持人确认后上架橱窗；成果文件由主持人归档进 ima 知识库对应学科文件夹。</p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-        <a class="btn btn-dark" href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" id="btn-work-form" target="_blank" rel="noopener">提交我的成果</a>
-        <a class="btn btn-ghost" href="https://www.workbuddy.cn/space/d/dBeLEGIJTNsXmSq5hR88Pz" target="_blank" rel="noopener">查看已上架成果 →</a>
+        <a class="btn btn-dark" href="submit.html?sharecode=NJHFSTIGYX" id="btn-work-form" target="_blank" rel="noopener">提交我的成果</a>
       </div>
     </div>
   </div>
@@ -1034,8 +1038,8 @@
         </div>
         <div class="foot-col">
           <h4>参与</h4>
-          <a href="https://www.workbuddy.cn/space/d/6EXuUXZEp9J6uyWKNPxo4d" target="_blank" rel="noopener">提交问题</a>
-          <a href="https://www.workbuddy.cn/space/d/JJg3qpqqKNSqgW4fuumQ5I" target="_blank" rel="noopener">提交成果</a>
+          <a href="board/student.html?c=411646&sharecode=NJHFSTIGYX" target="_blank" rel="noopener">提交问题</a>
+          <a href="submit.html?sharecode=NJHFSTIGYX" target="_blank" rel="noopener">提交成果</a>
           <a href="board/teacher.html?sharecode=NJHFSTIGYX">互动白板</a>
           <a href="#events">系列研训</a>
           <a href="#" id="admin-entry" style="font-size:12px;opacity:.55">审核入口</a>
@@ -1475,7 +1479,7 @@ var CAT_STYLE = [
        注意：必须跳资料库内页（space/d/…，带登录身份），不能跳 workbuddy.link 公开页——
        公开页是匿名视图，右上角没有账户入口，会卡在「请先登录」却无处登录 */
     var REVIEW_CODE = 'yiqiai1225';
-    var WORKBENCH = 'https://www.workbuddy.cn/space/d/dBeLEGIJTNsXmSq5hR88Pz#admin';
+    var WORKBENCH = 'review.html?sharecode=NJHFSTIGYX';
     function openGate(){
       modal.classList.add('open');
       modal.setAttribute('aria-hidden','false');
@@ -1742,42 +1746,45 @@ var CAT_STYLE = [
     });
   })();
 
-  /* ===== 现场收集问题：真二维码（问题收集表公开页），本地生成不依赖外部服务 =====
+  /* ===== 二维码（本地生成不依赖外部服务）=====
      画法与互动白板分享弹层同款：微圆角模块 + 同心圆角定位角，ECC H 容错最高 */
   (function(){
-    var LIVE_QR_URL = 'https://workbuddy.link/p/6EXuUXZEp9J6uyWKNPxo4d';
-    var cv = document.getElementById('liveQr');
-    if (!cv || typeof qrcode !== 'function') return;
-    try {
-      var qr = qrcode(0, 'H');
-      qr.addData(LIVE_QR_URL);
-      qr.make();
-      var n = qr.getModuleCount(), quiet = 4, size = 420, scale = size / (n + quiet * 2);
-      cv.width = size; cv.height = size;
-      var ctx = cv.getContext('2d');
-      ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, size, size);
-      var isFinder = function(r, c){ return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); };
-      var finder = function(fr, fc){
-        var x = (fc + quiet) * scale, y = (fr + quiet) * scale, u = scale;
-        var b = function(k, rad, fill){
-          var off = (7 - k) / 2 * u;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(x + off, y + off, k * u, k * u, rad);
-          else ctx.rect(x + off, y + off, k * u, k * u);
-          ctx.fillStyle = fill; ctx.fill();
+    function drawQR(id, url) {
+      var cv = document.getElementById(id);
+      if (!cv || typeof qrcode !== 'function') return;
+      try {
+        var qr = qrcode(0, 'H');
+        qr.addData(url);
+        qr.make();
+        var n = qr.getModuleCount(), quiet = 4, size = 420, scale = size / (n + quiet * 2);
+        cv.width = size; cv.height = size;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, size, size);
+        var isFinder = function(r, c){ return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); };
+        var finder = function(fr, fc){
+          var x = (fc + quiet) * scale, y = (fr + quiet) * scale, u = scale;
+          var b = function(k, rad, fill){
+            var off = (7 - k) / 2 * u;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x + off, y + off, k * u, k * u, rad);
+            else ctx.rect(x + off, y + off, k * u, k * u);
+            ctx.fillStyle = fill; ctx.fill();
+          };
+          b(7, u * 1.25, '#221e19'); b(5, u * 0.9, '#fffdf6'); b(3, u * 0.55, '#221e19');
         };
-        b(7, u * 1.25, '#221e19'); b(5, u * 0.9, '#fffdf6'); b(3, u * 0.55, '#221e19');
-      };
-      finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
-      var r = scale * 0.3;
-      for (var row = 0; row < n; row++) for (var col = 0; col < n; col++) {
-        if (!qr.isDark(row, col) || isFinder(row, col)) continue;
-        var x = (col + quiet) * scale, y = (row + quiet) * scale;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(x, y, scale, scale, r); else ctx.rect(x, y, scale, scale);
-        ctx.fillStyle = '#221e19'; ctx.fill();
-      }
-    } catch (e) { /* 生成失败时静默，占位样式不再存在，留白即可 */ }
+        finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+        var r = scale * 0.3;
+        for (var row = 0; row < n; row++) for (var col = 0; col < n; col++) {
+          if (!qr.isDark(row, col) || isFinder(row, col)) continue;
+          var x = (col + quiet) * scale, y = (row + quiet) * scale;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, scale, scale, r); else ctx.rect(x, y, scale, scale);
+          ctx.fillStyle = '#221e19'; ctx.fill();
+        }
+      } catch (e) { /* 生成失败时静默留白 */ }
+    }
+    drawQR('liveQr', 'https://yiqi-ai-workshop.app.workbuddy.host/board/student.html?c=411646&sharecode=NJHFSTIGYX');
+    drawQR('worksQr', 'https://yiqi-ai-workshop.app.workbuddy.host/submit.html?sharecode=NJHFSTIGYX');
   })();
 </script>
 
