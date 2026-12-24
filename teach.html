@@ -157,17 +157,34 @@
   .rule-card .hl{background:var(--sticky-yellow);padding:0 4px;font-weight:700}
   .src-note{font-size:12px;color:var(--ink-soft)}
 
-  /* 黑客松任务 */
-  .task-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:stretch}
-  .task-card{background:var(--card);border:1.5px solid var(--ink);border-radius:2px;padding:26px 28px;box-shadow:var(--shadow)}
-  .task-card h3{font-size:20px;margin-bottom:10px}
-  .task-card li{margin-left:18px;font-size:14.5px;margin-bottom:8px}
-  .out-list{list-style:none;margin-left:0}
-  .out-list li{
-    margin:0 0 10px;padding:12px 14px;background:var(--paper-2);border:1px dashed var(--line);
-    border-radius:2px;font-size:14px;list-style:none;
+  /* 一条主线 · 八个环节 */
+  .steps-block{background:var(--card);border:1.5px solid var(--ink);border-radius:2px;padding:20px 24px;box-shadow:var(--shadow)}
+  .steps-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .steps-head b{font-size:19px;letter-spacing:.04em}
+  .steps-head span{font-family:var(--font-mono);font-size:11.5px;color:var(--accent);font-weight:700;letter-spacing:.14em}
+  .steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stp{background:var(--paper-2);border:1px dashed var(--line);border-radius:2px;padding:10px 12px}
+  .stp .k{font-family:var(--font-mono);font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+  .stp h4{font-size:14px;margin:2px 0 3px;font-weight:700}
+  .stp p{font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+
+  /* 黑客松任务：一个问题 + 六种指令问题 + 推进四步 */
+  .prob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .prob{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:14px 16px;box-shadow:var(--shadow)}
+  .prob .k{font-family:var(--font-mono);font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:.12em}
+  .prob h4{font-size:15.5px;margin:3px 0 4px;font-weight:700}
+  .prob p{font-size:12px;color:var(--ink-soft);line-height:1.6}
+  .how-row{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+  .how-row .hp{
+    flex:1;min-width:150px;background:var(--ink);color:var(--paper);border-radius:2px;
+    padding:12px 16px;text-align:center;margin-right:10px;margin-bottom:10px;
   }
-  .out-list li b{display:block;font-size:12px;font-family:var(--font-mono);color:var(--accent);letter-spacing:.1em;margin-bottom:2px}
+  .how-row .hp:last-child{margin-right:0}
+  .how-row .hp .k{font-family:var(--font-mono);font-size:10px;color:var(--accent);font-weight:700;letter-spacing:.14em}
+  .how-row .hp b{display:block;font-size:15px;margin-top:2px}
+  .how-row .hp span{display:block;font-size:11px;color:rgba(242,239,230,.65);margin-top:2px}
+  .q-link{font-size:12px;color:var(--ink-soft);word-break:break-all}
+  .q-link a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}
   .timer-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--ink);color:var(--paper);border-radius:2px;padding:30px 24px;text-align:center}
   .timer-panel .tl{font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.2em;background:var(--accent);color:#fff;padding:4px 14px;border-radius:999px}
   .timer-panel .timer-digits{background:transparent;color:var(--paper);border-color:var(--paper);box-shadow:none}
@@ -192,10 +209,11 @@
   @media(max-width:900px){
     .notes{grid-template-columns:1fr 1fr}
     .rule-grid,.next-grid{grid-template-columns:1fr}
-    .task-grid{grid-template-columns:1fr}
+    .prob-grid{grid-template-columns:1fr 1fr}
+    .steps-grid{grid-template-columns:1fr 1fr}
     .note{min-height:150px}
   }
-  @media(max-width:600px){.notes{grid-template-columns:1fr}.slide{padding-top:96px}}
+  @media(max-width:600px){.notes{grid-template-columns:1fr}.prob-grid,.steps-grid{grid-template-columns:1fr}.slide{padding-top:96px}}
 </style>
 </head>
 <body>
@@ -338,6 +356,23 @@
       </ul>
     </div>
   </div>
+  <div class="steps-block">
+    <div class="steps-head">
+      <b>活动形式：一条主线，八个环节</b>
+      <span>ONE LINE · 8 STEPS</span>
+    </div>
+    <div class="steps-grid">
+      <div class="stp"><span class="k">01</span><h4>问题征集</h4><p>向一线教师征集日常教育问题并报名</p></div>
+      <div class="stp"><span class="k">02</span><h4>问题整理</h4><p>梳理真实、有价值、有普适性的问题</p></div>
+      <div class="stp"><span class="k">03</span><h4>挑战卡</h4><p>约 20 张，把问题汇总成挑战卡</p></div>
+      <div class="stp"><span class="k">04</span><h4>公布赛题</h4><p>提前发布，选手结合需求选题</p></div>
+      <div class="stp"><span class="k">05</span><h4>自选思考研究</h4><p>带着与自身工作相关的问题提前准备</p></div>
+      <div class="stp"><span class="k">06</span><h4>现场解题</h4><p>单人或两人一组，做出可体验的原型</p></div>
+      <div class="stp"><span class="k">07</span><h4>画廊式路演</h4><p>互相看作品、讲解、扫码点赞和留言</p></div>
+      <div class="stp"><span class="k">08</span><h4>最受启发或欢迎</h4><p>Top 5 上台分享，观察家即兴点评</p></div>
+    </div>
+    <p class="src-note" style="margin-top:10px">围绕一线真实问题展开研究，形成可试用的原型，现场分享最受启发或欢迎的作品。</p>
+  </div>
   <p class="src-note">规则参考：张琪《到底什么是黑客松？参加黑客松有什么价值？》（AI关我什么事儿，2026-12-17）｜青春西湖《2026首届教师黑客松大赛，12月25日杭州见》（2026-12-04）</p>
 </div>
 </section>
@@ -349,27 +384,22 @@
     <div class="act-tag">ACT 04 · AI黑客松 · 备课</div>
     <div class="act-meta">按学科组作战 · 50 MIN</div>
   </div>
-  <p class="h2">选一个真问题，用 AI 备出一节课</p>
-  <div class="task-grid">
-    <div class="task-card">
-      <h3>怎么做（建议路径）</h3>
-      <ul>
-        <li><b>① 选题</b>——从本组便签/问题墙里挑一个真实教学痛点，越具体越好</li>
-        <li><b>② 拆解</b>——这个问题拆成「学情 → 目标 → 环节 → 评价」，哪里最需要 AI？</li>
-        <li><b>③ 调教</b>——写提示词、喂材料、多轮追问，把 AI 产出调到能直接用</li>
-        <li><b>④ 打磨</b>——人工把关：课标对不对？学情合不合？AI 说的要核验</li>
-        <li><b>⑤ 备演</b>——想好 2 分钟怎么讲：问题是什么、AI 怎么用、带回什么</li>
-      </ul>
-    </div>
-    <div class="task-card" style="background:var(--paper-2)">
-      <h3>交什么（三件套）</h3>
-      <ul class="out-list">
-        <li><b>OUTPUT 01</b>解决的教学问题（一句话）</li>
-        <li><b>OUTPUT 02</b>提示词 / 工作流（可复制带走）</li>
-        <li><b>OUTPUT 03</b>成果本身：教学设计片段 · 课件 · 评价量规……</li>
-      </ul>
-      <p style="font-size:12.5px;color:var(--ink-soft);margin-top:6px">填入「提交成果」收集表，审核通过即上网站橱窗 + ima 知识库。</p>
-    </div>
+  <p class="h2">今天只解一个问题：使用 AI 工具备课，遇到的大多数情形</p>
+  <p class="lead" style="max-width:1100px">教案、课件、分层练习十几分钟就出齐了，格式漂亮、板块齐全——可你翻两页就发现：导入换哪个单元都能用，讲解给的是书上原话，练习时长和讲授比例明显失衡。你拿着一份完整的稿子，却说不出哪儿不对，又不知道从哪里改。<b>这不是工具不行，而是提示词输入过于理想。</b></p>
+  <p class="q-link">情形与解法全文：<a href="https://mp.weixin.qq.com/s/0NjP7igZN2Mds48PrTbPjw" target="_blank" rel="noopener">mp.weixin.qq.com/s/0NjP7igZN2Mds48PrTbPjw</a>（六种指令，复制提示词即可快速纠正答案）</p>
+  <div class="prob-grid">
+    <div class="prob"><span class="k">指令问题 1</span><h4>正确的废话</h4><p>满篇「培养素养、激发兴趣」，读不出学生到底要做什么</p></div>
+    <div class="prob"><span class="k">指令问题 2</span><h4>结构错</h4><p>板块齐全但位置全不对，练习堆最后、环节平均分，看不出重心</p></div>
+    <div class="prob"><span class="k">指令问题 3</span><h4>年级不符</h4><p>给初二的设计像给高二，只给年级数字，AI 没有学情刻度</p></div>
+    <div class="prob"><span class="k">指令问题 4</span><h4>学科硬伤</h4><p>知识点错、公式条件漏、年代搞错，还藏得跟正确内容一样深</p></div>
+    <div class="prob"><span class="k">指令问题 5</span><h4>过度冗长</h4><p>五千多字还带教学反思，可你带上讲台的其实只有 1000 字</p></div>
+    <div class="prob"><span class="k">指令问题 6</span><h4>凭空编造</h4><p>数据、出处、文号看着扎实，其实查不到、对不上</p></div>
+  </div>
+  <div class="how-row">
+    <div class="hp"><span class="k">STEP 1</span><b>分析</b><span>对照六种情形，看看自己踩过哪个坑</span></div>
+    <div class="hp"><span class="k">STEP 2</span><b>小组讨论</b><span>按学科组交流：你的情形是哪一种</span></div>
+    <div class="hp"><span class="k">STEP 3</span><b>确定方案</b><span>选定本组的真实备课问题与提示词策略</span></div>
+    <div class="hp"><span class="k">STEP 4</span><b>每人尝试</b><span>人人动手，用 AI 备出可用的一段教学设计</span></div>
   </div>
   <div class="timer-panel">
     <span class="tl">50 MIN HACK TIMER</span>
