@@ -442,6 +442,10 @@
     background:var(--ink);color:var(--paper);border-radius:2px;
     font-family:var(--font-kai);font-size:12.5px;font-weight:600;line-height:1.35;padding:4px 6px;
   }
+  .row-tag.reserved{
+    background:transparent;border:1px dashed rgba(34,30,25,.45);
+    color:var(--ink-soft);font-weight:400;
+  }
   .row-seats{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;min-width:0}
   .seat{
     display:flex;align-items:center;justify-content:center;text-align:center;
@@ -1139,7 +1143,7 @@
       </div>
 
       <div class="preview-pane" id="pane-groups" style="display:none">
-        <p class="modal-lead">51 位参会老师按学科分组：语文、数学人数多按学段拆两组，信息科技不分学段按人数拆两组，科学整组，英语与美术合并——同学科相邻就座。下方即机房座位图：讲台在前，左右两列，每排 5 人，名单就是座位，进场对号入座。</p>
+        <p class="modal-lead">51 位参会老师按学科分组：语文按学段拆两组（每排 5 人），数学两组各 6 人挤一排，信息科技一组 5 人、二组与美术合坐 6 人一排，科学拆两组各 4 人，英语整组——同学科相邻就座。靠讲台前 2 排（左右列各 2 排）留给中小学教研员。下方即机房座位图，名单就是座位，进场对号入座。</p>
         <div class="room">
           <div class="podium">讲台</div>
           <div class="room-cols">
@@ -1148,8 +1152,7 @@
           </div>
         </div>
         <p style="margin-top:16px;font-size:12.5px;color:var(--ink-soft)">
-          * 名单依据正式通知（49 人）+ 补报 2 人，共 51 人；虚线空位为机动座位，分组以报到签到为准，如有临时调整现场公布。
-        </p>
+          * 名单依据正式通知（49 人）+ 补报 2 人，共 51 人；虚线空位为机动座位，分组以报到签到为准，如有临时调整现场公布。        </p>
       </div>
 
     </div>
@@ -1278,59 +1281,78 @@ var CAT_STYLE = [
   });
   renderQWall();
 
-  /* 现场分组 → 机房座位图（2026-12-24 用户给实拍布局：讲台在前、左右两列、每排 5 人）
-     分组规则（2026-12-24 定版）：
-       · 语文 15 / 数学 12：人数多，按学段拆两组（一组·小学 / 二组·中学）
-       · 信息科技 9：不分学段，按人数拆两组（一组 5 人 / 二组 4 人）
-       · 科学 8：整组；英语 5 + 美术 2：合并为「英语·美术组」
-     渲染：每组按 5 人一行切排，排号连续编（左列在前、右列在后），不足一排补虚线空位 */
+  /* 现场分组 → 机房座位图（2026-12-24 用户给实拍布局：讲台在前、左右两列）
+     分组规则（2026-12-24 二次定版）：
+       · 语文 15：按学段拆两组（一组·小学 10 / 二组·中学 5），每排 5 人
+       · 数学 12：按学段拆两组各 6 人，6 人挤一排（一行 6 座）
+       · 信息科技 9：不分学段按人数拆——一组 5 人；二组 4 人 + 美术 2 人 = 6 人挤一排
+       · 科学 8：拆两组，每组 4 人（4 座 + 1 机动空位）
+       · 英语 5：整组（美术已并入信息二组）
+       · 靠讲台前 2 排（左右列各 2 排）留给中小学教研员，不排组
+     渲染：左列 7 排 / 右列 7 排，与机房实拍布局一致 */
   var bySub = {};
   QUESTIONS.forEach(function(q){
     (bySub[q.x] = bySub[q.x] || []).push(q);
   });
-  var groups = [];
-  ['语文','数学'].forEach(function(sub){
-    var list = bySub[sub] || [];
-    if (!list.length) return;
-    ['小学','中学'].forEach(function(stage, idx){
-      var m = list.filter(function(q){ return q.g === stage; });
-      if (m.length) groups.push({ name: sub + (idx === 0 ? '一组 · 小学' : '二组 · 中学'), members: m });
-    });
-  });
-  var info = bySub['信息科技'] || [];
-  if (info.length > 5){
-    groups.push({ name: '信息科技一组', members: info.slice(0, 5) });
-    groups.push({ name: '信息科技二组', members: info.slice(5) });
-  } else if (info.length){
-    groups.push({ name: '信息科技组', members: info });
-  }
-  if (bySub['科学'] && bySub['科学'].length) groups.push({ name: '科学组', members: bySub['科学'] });
-  var enArt = (bySub['英语'] || []).concat(bySub['美术'] || []);
-  if (enArt.length) groups.push({ name: '英语 · 美术组', members: enArt });
+  function subList(sub){ return bySub[sub] || []; }
+  function namesOf(list){ return list.map(function(q){ return q.n; }); }
 
-  /* 组 → 排：每排 5 人 */
-  var rows = [];
-  groups.forEach(function(g){
-    for (var i = 0; i < g.members.length; i += 5){
-      var chunk = g.members.slice(i, i + 5);
-      var seats = chunk.map(function(q){ return '<span class="seat"><b>' + esc(q.n) + '</b></span>'; });
-      for (var p = chunk.length; p < 5; p++) seats.push('<span class="seat empty" aria-hidden="true">空</span>');
-      rows.push({ tag: g.name, html: seats.join('') });
-    }
-  });
-  /* 左右两列：前一半排进左列（靠讲台），其余进右列 */
-  var half = Math.ceil(rows.length / 2);
-  function colHtml(list, side, offset){
-    var html = '<div class="col-tag">' + side + ' · 每排 5 人</div>';
-    list.forEach(function(r, i){
-      html += '<div class="seat-row"><span class="row-no">' + side.slice(0, 1) + (offset + i + 1) + '</span>'
-        + '<span class="row-tag">' + esc(r.tag) + '</span>'
-        + '<div class="row-seats">' + r.html + '</div></div>';
+  var yuwen = subList('语文'), shuxue = subList('数学'), xinxi = subList('信息科技');
+  var kexue = subList('科学'), yingyu = subList('英语'), meishu = subList('美术');
+
+  function rowHtml(names){
+    var seats = names.map(function(n){ return '<span class="seat"><b>' + esc(n) + '</b></span>'; });
+    /* 每排按 5 座规格，6 人挤一排时行内 6 座（grid 列数随人数走） */
+    return seats.join('');
+  }
+  function makeRow(tag, names, reserved){
+    return { tag: tag, html: rowHtml(names), n: names.length, reserved: !!reserved };
+  }
+
+  /* 各组 → 排（排内人数即座位数；6 人组挤一排） */
+  var R = [
+    /* 左列 7 排 */
+    { col: 'L', tag: '教研员席 · 预留', reserved: true, names: [] },
+    { col: 'L', tag: '教研员席 · 预留', reserved: true, names: [] },
+    { col: 'L', tag: '语文一组 · 小学', names: namesOf(yuwen.filter(function(q){ return q.g === '小学'; })).slice(0, 5) },
+    { col: 'L', tag: '语文一组 · 小学', names: namesOf(yuwen.filter(function(q){ return q.g === '小学'; })).slice(5, 10) },
+    { col: 'L', tag: '语文二组 · 中学', names: namesOf(yuwen.filter(function(q){ return q.g === '中学'; })) },
+    { col: 'L', tag: '数学一组 · 小学', names: namesOf(shuxue.filter(function(q){ return q.g === '小学'; })) },
+    { col: 'L', tag: '数学二组 · 中学', names: namesOf(shuxue.filter(function(q){ return q.g === '中学'; })) },
+    /* 右列 7 排 */
+    { col: 'R', tag: '教研员席 · 预留', reserved: true, names: [] },
+    { col: 'R', tag: '教研员席 · 预留', reserved: true, names: [] },
+    { col: 'R', tag: '信息科技一组', names: namesOf(xinxi).slice(0, 5) },
+    { col: 'R', tag: '信息科技二组', names: namesOf(xinxi).slice(5).concat(namesOf(meishu)) },
+    { col: 'R', tag: '科学一组', names: namesOf(kexue).slice(0, 4) },
+    { col: 'R', tag: '科学二组', names: namesOf(kexue).slice(4, 8) },
+    { col: 'R', tag: '英语组', names: namesOf(yingyu) }
+  ];
+
+  /* 排号：每列各自从 1 数到 7（与机房两列块一致） */
+  var counters = { L: 0, R: 0 };
+  function colHtml(side, rows){
+    var key = side === '左列' ? 'L' : 'R';
+    var html = '<div class="col-tag">' + side + ' · 前 2 排为教研员席</div>';
+    rows.forEach(function(r){
+      counters[key]++;
+      var names = r.names || [];
+      var cells = rowHtml(names);
+      var n = names.length;
+      if (n > 5){
+        /* 6 人挤一排，不补空位 */
+      } else {
+        for (var p = n; p < 5; p++) cells += '<span class="seat empty" aria-hidden="true">空</span>';
+      }
+      var cols = Math.max(n, 5);
+      html += '<div class="seat-row"><span class="row-no">' + key + counters[key] + '</span>'
+        + '<span class="row-tag' + (r.reserved ? ' reserved' : '') + '">' + esc(r.tag) + '</span>'
+        + '<div class="row-seats" style="grid-template-columns:repeat(' + cols + ',1fr)">' + cells + '</div></div>';
     });
     return html;
   }
-  document.getElementById('colLeft').innerHTML = colHtml(rows.slice(0, half), '左列', 0);
-  document.getElementById('colRight').innerHTML = colHtml(rows.slice(half), '右列', 0);
+  document.getElementById('colLeft').innerHTML = colHtml('左列', R.filter(function(r){ return r.col === 'L'; }));
+  document.getElementById('colRight').innerHTML = colHtml('右列', R.filter(function(r){ return r.col === 'R'; }));
 })();
 </script>
 <script src="board/vendor/qrcode.js"></script>
