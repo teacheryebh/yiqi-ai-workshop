@@ -86,18 +86,9 @@
   .h2{font-size:clamp(26px,4vw,40px);line-height:1.35;letter-spacing:.02em;font-weight:700}
   .lead{font-size:clamp(14px,1.6vw,17px);color:var(--ink-soft);max-width:900px}
 
-  /* 封面 */
-  .cover-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
-  .cover-slot{
-    width:min(880px,92%);aspect-ratio:16/7.8;border:2px dashed var(--line);border-radius:2px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink-soft);
-    background:repeating-linear-gradient(45deg,transparent 0 14px,rgba(34,30,25,.025) 14px 28px);
-  }
-  .cover-slot b{font-size:16px;letter-spacing:.15em}
-  .cover-slot small{font-family:var(--font-mono);font-size:11.5px}
-  .cover-title{font-size:clamp(30px,5vw,52px);letter-spacing:.08em;font-weight:700}
-  .cover-title i{font-style:normal;color:var(--accent)}
-  .cover-sub{font-family:var(--font-mono);font-size:clamp(12px,1.4vw,14px);color:var(--ink-soft);letter-spacing:.12em}
+  /* 封面：整图铺满（标题/日期已设计进图内） */
+  .cover-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
+  .cover-wrap img{box-shadow:var(--shadow)}
 
   /* 便签卡 */
   .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -215,15 +206,11 @@
 </nav>
 <div class="pageno"><span id="pgCur">1</span> / <span id="pgAll">6</span></div>
 
-<!-- 01 封面：图像生成后，把下方 .cover-slot 整块替换为 <img src="cover.jpg" style="width:min(880px,92%);border-radius:2px;box-shadow:var(--shadow)"> -->
+<!-- 01 封面：标题/日期/地点均已设计进封面图，直接铺满展示 -->
 <section class="slide" id="s1">
   <div class="cover-wrap">
-    <div class="cover-slot">
-      <b>封面图 · 待放置</b>
-      <small>建议 16:9 / 1600×780，生成后替换此占位块</small>
-    </div>
-    <div class="cover-title">一起AI<i>.</i>智汇共研</div>
-    <div class="cover-sub">第一次研训活动 · 2026.12.25 · 进修学校 213 机房</div>
+    <img src="img/teach-cover.jpg" alt="一起AI.智汇共研 · 2026.12.25 · 普陀区教师进修学校 213 机房"
+      style="width:100%;height:100%;object-fit:contain;border-radius:2px">
   </div>
 </section>
 
