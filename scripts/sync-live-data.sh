@@ -16,11 +16,15 @@ def get(path):
         return json.load(r)
 
 courses = get('/courses')
-out = {'courses': courses, 'boards': [], 'submissions': []}
+out = {'courses': courses, 'boards': [], 'submissions': [], 'likes': {}}
 for c in courses:
     out['boards'] += get(f'/boards?course_id={c["id"]}')
 for b in out['boards']:
     out['submissions'] += get(f'/submissions?board_id={b["id"]}')
+try:
+    out['likes'] = get('/likes')
+except Exception:
+    pass
 
 n_live = len(out['boards']) + len(out['submissions']) + len(out['courses'])
 local = json.load(open('data.json'))
@@ -29,6 +33,6 @@ if n_live < n_local:
     print(f'线上条目数({n_live})少于本地({n_local})，保持本地不动（可能线上刚被重置）')
 else:
     json.dump(out, open('data.json', 'w'), ensure_ascii=False)
-    print(f'已用线上数据同步本地 data.json：courses={len(out["courses"])} boards={len(out["boards"])} submissions={len(out["submissions"])}')
+    print(f'已用线上数据同步本地 data.json：courses={len(out["courses"])} boards={len(out["boards"])} submissions={len(out["submissions"])} likes={len(out["likes"])}')
 EOF
 echo "完成。备份在 data.json.bak"
