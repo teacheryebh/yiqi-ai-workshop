@@ -23,7 +23,19 @@ const TY_NOTE_COLORS = {
   pink:    { bg: '#efd9df', fg: '#96445c' }
 };
 const EMOJIS = ['📘', '📚', '🧪', '🎤', '🎨', '🧠', '💡', '🌍', '🧮', '🎮', '🎬', '🌱'];
-/* 便签形状：颜色之外的第二维度区分度 */
+/* 便签颜色解析：预设键走 TY_NOTE_COLORS；'#xxxxxx' 自定义色按背景亮度自动配文字色
+ * （2026-12-24 用户要求颜色支持自定义） */
+TY.noteColorOf = function (d) {
+  const key = d && d.color;
+  if (key && key[0] === '#' && /^#[0-9a-fA-F]{6}$/.test(key)) {
+    const v = parseInt(key.slice(1), 16);
+    const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;   // 相对亮度：亮底配深字、暗底配浅字
+    return { bg: key, fg: lum > 0.62 ? '#3a342c' : '#fdfbf6' };
+  }
+  return TY_NOTE_COLORS[key] || TY_NOTE_COLORS.yellow;
+};
+/* 便签形状：2026-12-24 定版统一方形（圆形交互问题不修了），字段与旧数据保留但渲染不再区分 */
 const NOTE_SHAPES = [
   { k: 'square', name: '方形', icon: '▢' },
   { k: 'round',  name: '圆形', icon: '◯' },
@@ -393,15 +405,9 @@ function arrangeLayout(mode, rows, anchors, center, box) {
     const n = arr.length;
     const bw = (box && box.w) || NC_BASE_W;
     const bh = (box && box.h) || NC_BASE_H;
-    /* 圆/胶囊默认宽与渲染处（下方 autoW）同口径：字数自适应，手动缩放过的 d.w 优先 */
-    const shapeAutoW = (r) => {
-      const sh = (r.data && r.data.shape) || 'square';
-      if (sh !== 'round' && sh !== 'pill') return 170;
-      const len = String((r.data && r.data.text) || '').length;
-      return sh === 'round' ? clampNum(96 + len * 15, 150, 320) : clampNum(72 + len * 13, 132, 380);
-    };
-    const effW = (r) => clampNum((r.data && r.data.w) || shapeAutoW(r), 90, 560);
-    const effH = (r) => ((r.data && r.data.shape === 'round') ? effW(r) : 224);
+    /* 形状统一方形（2026-12-24 定版）：布局一律按 170×224 估算，手动缩放过的 d.w 优先 */
+    const effW = (r) => clampNum((r.data && r.data.w) || 170, 90, 560);
+    const effH = (r) => 224;
     const maxW = arr.reduce((m, r) => Math.max(m, effW(r)), 170);
     const maxH = arr.reduce((m, r) => Math.max(m, effH(r)), 224);
     const CW = Math.max(240, maxW + 72);        // 单格宽（含横向间距）
@@ -1014,15 +1020,10 @@ function renderNotes(holder, unit, rows, opts) {
   const placed = [];   // 已落位便签包围盒（渲染兜底去重叠用，见 declutterPos）
   rows.forEach((n, idx) => {
     const d = n.data || {};
-    const c = TY_NOTE_COLORS[d.color] || TY_NOTE_COLORS.yellow;
-    const shape = NOTE_SHAPES.some((s) => s.k === d.shape) ? d.shape : 'square';
-    /* 圆/胶囊按字数给默认宽：字多形大、字少形小（用户手动缩放过的 d.w 优先），避免字硬塞进固定形状 */
-    const textLen = String(d.text || '').length;
-    const autoW = shape === 'round' ? clampNum(96 + textLen * 15, 150, 320)
-                : shape === 'pill'  ? clampNum(72 + textLen * 13, 132, 380)
-                : 170;
-    const w = clampNum(d.w || autoW, 90, 560);
-    const estH = (shape === 'round') ? w : 224;   // 展示估算高：圆形按正方，其余按最高卡片
+    const c = TY.noteColorOf(d);
+    /* 形状统一方形：旧数据里的 round/pill/tag 不再生效（shape 字段保留在库里） */
+    const w = clampNum(d.w || 170, 90, 560);
+    const estH = 224;
     /* 存储坐标 → 世界坐标；没被手动拖过（data.moved）且互相压住时，渲染时挪到空位 */
     const raw = noteWorldPos(n, idx, total, anchors);   // 世界坐标：可为负、可远超基准区（自动散点避开中心词）
     const pos = d.moved ? raw : declutterPos(raw, w, estH, placed, anchors);
@@ -1030,7 +1031,7 @@ function renderNotes(holder, unit, rows, opts) {
     const r = noteRot(n.author + (n.id || ''));
     const isTeacher = (d.role === 'teacher');
     const el = document.createElement('div');
-    el.className = 'note-mini note-free ns-' + shape + (isTeacher ? ' is-teacher' : '');
+    el.className = 'note-mini note-free ns-square' + (isTeacher ? ' is-teacher' : '');
     el.style.background = c.bg; el.style.color = c.fg;
     el.style.left = Math.round(toCvX(pos.x)) + 'px';
     el.style.top = Math.round(toCvY(pos.y)) + 'px';

@@ -1307,7 +1307,7 @@ const App = {
   buildNoteDock() {
     const colors = ['yellow', 'red', 'green', 'blue', 'purple', 'orange', 'pink'];
     const me = localStorage.getItem('ty_teacher_name') || '老师';
-    let selColor = 'yellow', selShape = 'square', imgData = '';
+    let selColor = 'yellow', imgData = '';
     const wrap = document.createElement('div');
     wrap.className = 'note-dock-wrap';
     wrap.innerHTML = '<button type="button" class="dk-fab" title="老师也可以直接贴便签">✍️ 我也贴一张</button>'
@@ -1321,11 +1321,10 @@ const App = {
       +   '<div class="dk-row"><span class="dk-hint">颜色</span><div class="dk-swatches">'
       +     colors.map((c, i) => {
               const col = TY_NOTE_COLORS[c] || TY_NOTE_COLORS.yellow;
-              return '<button type="button" class="dk-sw' + (i === 0 ? ' on' : '') + '" data-c="' + c + '" style="background:' + col.bg + '"></button>';
+              return '<button type="button" class="dk-sw" data-c="' + c + '" style="background:' + col.bg + '"></button>';
             }).join('')
-      +   '</div></div>'
-      +   '<div class="dk-row"><span class="dk-hint">形状</span><div class="dk-shapes">'
-      +     NOTE_SHAPES.map((s, i) => '<button type="button" class="dk-sh' + (i === 0 ? ' on' : '') + '" data-s="' + s.k + '" title="' + s.name + '">' + s.icon + '</button>').join('')
+      +     '<button type="button" class="dk-sw dk-sw-custom" title="自定义颜色" style="background:conic-gradient(#f2825c,#f6c344,#7fb069,#5f8fb4,#a186c4,#ef8ba5,#f2825c)">＋</button>'
+      +     '<input type="color" class="dk-custom-input" value="#f6e7a1" style="position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0">'
       +   '</div></div>'
       +   '<button type="button" class="btn btn-primary btn-sm dk-send">贴上 ✨</button>'
       + '</div>';
@@ -1345,8 +1344,17 @@ const App = {
       setTimeout(() => { const t = dock.querySelector('.dk-text'); if (t) t.focus(); }, 60);
     };
     dock.querySelector('.dk-close').onclick = () => setOpen(false);
-    dock.querySelectorAll('.dk-sw').forEach((x) => { x.onclick = () => { selColor = x.dataset.c; dock.querySelectorAll('.dk-sw').forEach((y) => y.classList.remove('on')); x.classList.add('on'); }; });
-    dock.querySelectorAll('.dk-sh').forEach((x) => { x.onclick = () => { selShape = x.dataset.s; dock.querySelectorAll('.dk-sh').forEach((y) => y.classList.remove('on')); x.classList.add('on'); }; });
+    /* 预设色：只绑 data-c 的块（自定义块走取色器）；形状已统一方形，不再提供选择 */
+    dock.querySelectorAll('.dk-sw[data-c]').forEach((x) => { x.onclick = () => { selColor = x.dataset.c; dock.querySelectorAll('.dk-sw').forEach((y) => y.classList.remove('on')); x.classList.add('on'); }; });
+    const customInput = dock.querySelector('.dk-custom-input');
+    dock.querySelector('.dk-sw-custom').onclick = () => customInput.click();
+    customInput.onchange = () => {
+      selColor = customInput.value;
+      const sw = dock.querySelector('.dk-sw-custom');
+      sw.style.background = selColor; sw.textContent = '';
+      dock.querySelectorAll('.dk-sw').forEach((y) => y.classList.remove('on'));
+      sw.classList.add('on');
+    };
 
     dock.querySelector('.dk-file').onclick = () => dock.querySelector('.dk-file-input').click();
     dock.querySelector('.dk-file-input').onchange = (e) => {
@@ -1366,7 +1374,7 @@ const App = {
       const who = (dock.querySelector('.dk-name').value || '').trim() || '老师';
       localStorage.setItem('ty_teacher_name', who);
       const spot = findFreeSpot(this.noteRows(), TY._ncCenterLast, null, (this.ctx.board.config || {}).anchors);
-      const data = { text, color: selColor, shape: selShape, px: spot.x, py: spot.y, w: imgData ? 230 : 190, role: 'teacher' };
+      const data = { text, color: selColor, shape: 'square', px: spot.x, py: spot.y, w: imgData ? 230 : 190, role: 'teacher' };
       if (imgData) data.img = imgData;
       TY.db.submit({ boardId: this.ctx.board.id, type: 'note', partIdx: 0, author: who, data })
         .then(() => { ta.value = ''; imgData = ''; setPreview(); setOpen(false); toast('贴好啦 ✨'); return this.refreshBoard(true); })
