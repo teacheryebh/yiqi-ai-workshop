@@ -86,9 +86,27 @@
   .h2{font-size:clamp(26px,4vw,40px);line-height:1.35;letter-spacing:.02em;font-weight:700}
   .lead{font-size:clamp(14px,1.6vw,17px);color:var(--ink-soft);max-width:900px}
 
-  /* 封面：整图铺满（标题/日期已设计进图内） */
+  /* 封面：整图铺满（标题/日期已设计进图内）+ 持续微动效层（灯泡呼吸/×=雷达/?闪光/粒子上升） */
   .cover-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
-  .cover-wrap img{box-shadow:var(--shadow)}
+  .cover-stage{position:relative;flex:1;width:100%;height:100%;min-height:0}
+  .cover-stage img{width:100%;height:100%;object-fit:contain;border-radius:2px;box-shadow:var(--shadow)}
+  .cover-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .fx-halo{transform-box:fill-box;transform-origin:center;animation:fxHalo 3.2s ease-in-out infinite}
+  .fx-ping{transform-box:fill-box;transform-origin:center;animation:fxPing 2.8s ease-out infinite;opacity:0}
+  .fx-ping.p2{animation-delay:1.4s}
+  .fx-twinkle{transform-box:fill-box;transform-origin:center;animation:fxTwinkle 2.4s ease-in-out infinite;opacity:0}
+  .fx-twinkle.t2{animation-delay:.8s}
+  .fx-twinkle.t3{animation-delay:1.6s}
+  .fx-rise{transform-box:fill-box;transform-origin:center;animation:fxRise 6s linear infinite;opacity:0}
+  .fx-rise.r2{animation-delay:1.2s}
+  .fx-rise.r3{animation-delay:2.4s}
+  .fx-rise.r4{animation-delay:3.6s}
+  .fx-rise.r5{animation-delay:4.8s}
+  @keyframes fxHalo{0%,100%{opacity:.12;transform:scale(1)}50%{opacity:.5;transform:scale(1.07)}}
+  @keyframes fxPing{0%{opacity:.65;transform:scale(.35)}75%{opacity:0;transform:scale(1.55)}100%{opacity:0;transform:scale(1.55)}}
+  @keyframes fxTwinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0deg)}50%{opacity:.95;transform:scale(1) rotate(45deg)}}
+  @keyframes fxRise{0%{opacity:0;transform:translateY(0)}12%{opacity:.7}80%{opacity:.18}100%{opacity:0;transform:translateY(-170px)}}
+  @media (prefers-reduced-motion: reduce){.cover-fx{display:none}}
 
   /* 便签卡 */
   .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -206,11 +224,29 @@
 </nav>
 <div class="pageno"><span id="pgCur">1</span> / <span id="pgAll">6</span></div>
 
-<!-- 01 封面：标题/日期/地点均已设计进封面图，直接铺满展示 -->
+<!-- 01 封面：标题/日期/地点均已设计进封面图，直接铺满展示；SVG 层持续微动效 -->
 <section class="slide" id="s1">
   <div class="cover-wrap">
-    <img src="img/teach-cover.jpg" alt="一起AI.智汇共研 · 2026.12.25 · 普陀区教师进修学校 213 机房"
-      style="width:100%;height:100%;object-fit:contain;border-radius:2px">
+    <div class="cover-stage">
+      <img src="img/teach-cover.jpg" alt="一起AI.智汇共研 · 2026.12.25 · 普陀区教师进修学校 213 机房">
+      <svg class="cover-fx" viewBox="0 0 1920 1071" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <!-- 灯泡呼吸（对齐图顶部灯泡） -->
+        <circle class="fx-halo" cx="987" cy="155" r="78" fill="none" stroke="#4A7C59" stroke-width="4"/>
+        <!-- ✖️ = 雷达扩散（对齐公式符号） -->
+        <circle class="fx-ping"    cx="1017" cy="342" r="36" fill="none" stroke="#C94F44" stroke-width="5"/>
+        <circle class="fx-ping p2" cx="1379" cy="360" r="32" fill="none" stroke="#2F6B3C" stroke-width="5"/>
+        <!-- ？周围闪光 -->
+        <g transform="translate(1655,295)"><g class="fx-twinkle"><path d="M0 -20 L5 -5 L20 0 L5 5 L0 20 L-5 5 L-20 0 L-5 -5 Z" fill="#C94F44"/></g></g>
+        <g transform="translate(1452,552)"><g class="fx-twinkle t2"><path d="M0 -14 L3.5 -3.5 L14 0 L3.5 3.5 L0 14 L-3.5 3.5 L-14 0 L-3.5 -3.5 Z" fill="#2F6B3C"/></g></g>
+        <g transform="translate(1688,508)"><g class="fx-twinkle t3"><path d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z" fill="#221E19"/></g></g>
+        <!-- 键盘区粒子缓缓上升 -->
+        <g transform="translate(430,985)"><g class="fx-rise"><rect x="-3" y="-11" width="6" height="22" rx="1.5" fill="#C94F44"/><rect x="-11" y="-3" width="22" height="6" rx="1.5" fill="#C94F44"/></g></g>
+        <g transform="translate(765,1015)"><g class="fx-rise r2"><rect x="-2.5" y="-9" width="5" height="18" rx="1.5" fill="#2F6B3C"/><rect x="-9" y="-2.5" width="18" height="5" rx="1.5" fill="#2F6B3C"/></g></g>
+        <g transform="translate(1235,1020)"><g class="fx-rise r3"><circle r="5" fill="#C94F44"/></g></g>
+        <g transform="translate(1565,990)"><g class="fx-rise r4"><rect x="-3" y="-10" width="6" height="20" rx="1.5" fill="#2F6B3C"/><rect x="-10" y="-3" width="20" height="6" rx="1.5" fill="#2F6B3C"/></g></g>
+        <g transform="translate(985,1045)"><g class="fx-rise r5"><rect x="-2.5" y="-8" width="5" height="16" rx="1.5" fill="#C94F44"/><rect x="-8" y="-2.5" width="16" height="5" rx="1.5" fill="#C94F44"/></g></g>
+      </svg>
+    </div>
   </div>
 </section>
 
