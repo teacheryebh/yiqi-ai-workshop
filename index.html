@@ -421,7 +421,7 @@
   .chip-teal{background:#d5e3e0;color:var(--ink)}
   .chip-sand{background:#eae3d3;color:var(--ink)}
 
-  /* ===== 现场分组（按学科，大学科拆两组） ===== */
+  /* ===== 现场分组（唯一入口：往期活动 → 分组情况弹层；2026-12-24 用户确认不设独立页签） ===== */
   .g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
   .g-card{
     position:relative;background:#fffdf6;border:1px solid rgba(34,30,25,.15);
@@ -431,7 +431,14 @@
     background:rgba(242,239,230,.85);transform:rotate(-2.5deg);box-shadow:0 1px 2px rgba(34,30,25,.12)}
   .g-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .g-cnt{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft)}
-  .g-list{font-size:13.5px;line-height:2.1;color:var(--ink);margin:0}
+  /* 组内座位名单：机房 5 人一排，每行 5 个座位，空位用虚线框示意 */
+  .g-rows{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .g-rows .seat{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    background:rgba(242,239,230,.55);border:1px solid rgba(34,30,25,.18);border-radius:2px;
+    padding:7px 2px;font-size:12.5px;line-height:1.4;color:var(--ink);
+  }
+  .g-rows .seat.empty{background:transparent;border-style:dashed;color:transparent}
   @media(max-width:900px){.g-grid{grid-template-columns:1fr 1fr}}
   @media(max-width:600px){.g-grid{grid-template-columns:1fr}}
   .q-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -529,25 +536,6 @@
     font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);
   }
   .w-foot .author{font-weight:600;color:var(--ink)}
-
-  /* ===== GROUPS ===== */
-  .g-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-  .g-card{
-    background:#fffdf6;border:1px solid rgba(34,30,25,.25);border-radius:2px;
-    padding:22px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);
-  }
-  .g-card .g-icon{
-    width:40px;height:40px;border-radius:2px;
-    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;
-    border:1px solid rgba(34,30,25,.25);
-  }
-  .g-card h3{font-family:var(--font-kai);font-size:16px;letter-spacing:.01em;font-weight:600}
-  .g-card .num{font-family:var(--font-mono);font-size:26px;font-weight:600;line-height:1}
-  .g-card .num span{font-family:var(--font-kai);font-size:12px;font-weight:400;color:var(--ink-soft);margin-left:3px}
-  /* 组员名单：一行一个姓名，进场扫一眼就能对号入座（2026-12-23 用户要求去掉学校标签直出姓名） */
-  .g-names{margin-top:10px;display:flex;flex-direction:column;gap:4px}
-  .g-names span{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
-  .g-names .pending{color:var(--ink-soft);font-size:12px}
 
   /* ===== TIMELINE（弹层内：缝线描画） ===== */
   .timeline{position:relative;padding-left:34px}
@@ -662,7 +650,6 @@
     <ul class="nav-links">
       <li><a href="#questions">问题墙</a></li>
       <li><a href="#board">互动白板</a></li>
-      <li><a href="#groups">参会分组</a></li>
       <li><a href="#works">成果展示</a></li>
       <li><a href="#events">往期活动</a></li>
       <li><a href="#resources">资源库</a></li>
@@ -782,20 +769,6 @@
     </div>
   </div>
 </section>
-<!-- ===== 现场分组 ===== -->
-<section id="groups">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow">TEAMS</div>
-      <h2>现场分组</h2>
-      <p class="section-desc">51 位参会老师按学科分组，大学科拆成小学 / 中学两组——同学科坐一起，问题更聚焦，成果可直接带回学校。</p>
-    </div>
-    <div class="g-grid" id="groupGrid"></div>
-  </div>
-</section>
-
-
-
 <!-- 成果展示 -->
 <!-- 互动白板 -->
 <section id="board">
@@ -916,7 +889,7 @@
               </button>
               <button class="ev-mat" data-open="groups" type="button">
                 <h4>分组情况</h4>
-                <p>学科横向 × 学校纵向的矩阵分组，活动详情页里查看。</p>
+                <p>51 人按学科分组，大学科按学段拆组，名单按机房 5 人一排排布。</p>
                 <span class="go">预览 →</span>
               </button>
             </div>
@@ -1145,45 +1118,10 @@
       </div>
 
       <div class="preview-pane" id="pane-groups" style="display:none">
-        <p class="modal-lead">按学科分五个大组：同学科教师充分研讨、共同带走成果。各组名单直接列姓名，进场对号入座。</p>
-        <div class="g-grid">
-          <div class="g-card">
-            <div class="g-icon" style="background:var(--sticky-blue);color:var(--ink)">文</div>
-            <h3>语文组</h3>
-            <div class="num">15<span>人</span></div>
-            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
-          </div>
-
-          <div class="g-card">
-            <div class="g-icon" style="background:var(--sticky-green);color:var(--ink)">数</div>
-            <h3>数学组</h3>
-            <div class="num">12<span>人</span></div>
-            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
-          </div>
-
-          <div class="g-card">
-            <div class="g-icon" style="background:var(--sticky-yellow);color:var(--ink)">科</div>
-            <h3>科学组</h3>
-            <div class="num">8<span>人</span></div>
-            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
-          </div>
-
-          <div class="g-card">
-            <div class="g-icon" style="background:var(--sticky-pink);color:var(--ink)">信</div>
-            <h3>信息科技组</h3>
-            <div class="num">10<span>人</span></div>
-            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
-          </div>
-
-          <div class="g-card">
-            <div class="g-icon" style="background:var(--paper-2);color:var(--ink)">综</div>
-            <h3>综合组</h3>
-            <div class="num">6<span>人</span></div>
-            <div class="g-names"><span class="pending">名单确认后此处列出组员姓名</span></div>
-          </div>
-        </div>
+        <p class="modal-lead">51 位参会老师按学科分组，人数多的学科按学段拆成两组（如语文一组·小学 / 语文二组·中学），英语等小学科整组合并——同学科坐一起，问题更聚焦。机房座位 5 人一排，各组名单按座位顺序排列，空位以虚线框示意，进场对号入座。</p>
+        <div class="g-grid" id="groupGrid"></div>
         <p style="margin-top:16px;font-size:12.5px;color:var(--ink-soft)">
-          * 各组成员姓名待教研室正式名单确认后即刻更新（本页直接按组列名，无需再点开查看）。
+          * 名单依据正式通知（49 人）+ 补报 2 人，共 51 人；分组以报到签到为准，如有临时调整现场公布。
         </p>
       </div>
 
@@ -1272,7 +1210,9 @@ var CAT_STYLE = [
   });
   document.getElementById('qWall').innerHTML = whtml;
 
-  /* 现场分组：按学科；人数 > 8 拆小学/中学两组 */
+  /* 现场分组：按学科；学科人数 > 8 按学段拆两组（小学一组 / 中学二组），小学科整组合并。
+     渲染在「往期活动 → 分组情况」弹层内（唯一入口，2026-12-24 用户确认）；
+     机房座位 5 人一排，组内名单按每行 5 座排布，不足补空位 */
   var bySub = {};
   QUESTIONS.forEach(function(q){
     (bySub[q.x] = bySub[q.x] || []).push(q);
@@ -1283,9 +1223,9 @@ var CAT_STYLE = [
     var list = bySub[sub] || [];
     if (!list.length) return;
     if (list.length > 8){
-      ['小学','中学'].forEach(function(stage){
+      ['小学','中学'].forEach(function(stage, idx){
         var m = list.filter(function(q){ return q.g === stage; });
-        if (m.length) groups.push({ name: sub + (stage === '小学' ? '一组 · 小学' : '二组 · 中学'), members: m });
+        if (m.length) groups.push({ name: sub + (idx === 0 ? '一组 · 小学' : '二组 · 中学'), members: m });
       });
     } else {
       groups.push({ name: sub + '组', members: list });
@@ -1293,11 +1233,13 @@ var CAT_STYLE = [
   });
   var ghtml = '';
   groups.forEach(function(g){
-    var members = g.members.map(function(q){ return '<b>' + esc(q.n) + '</b>（' + esc(q.s) + '）'; }).join('、');
+    var seats = g.members.map(function(q){ return '<span class="seat"><b>' + esc(q.n) + '</b></span>'; });
+    var pad = (5 - (g.members.length % 5)) % 5;
+    for (var p = 0; p < pad; p++) seats.push('<span class="seat empty" aria-hidden="true">空</span>');
     ghtml += '<div class="g-card"><div class="g-head">'
       + '<span class="chip chip-orange">' + esc(g.name) + '</span>'
       + '<span class="g-cnt">' + g.members.length + ' 人</span></div>'
-      + '<p class="g-list">' + members + '</p></div>';
+      + '<div class="g-rows">' + seats.join('') + '</div></div>';
   });
   document.getElementById('groupGrid').innerHTML = ghtml;
 })();
