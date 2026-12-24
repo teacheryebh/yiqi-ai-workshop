@@ -126,7 +126,7 @@
 <!-- ===== 发起互动（两步） ===== -->
 <div id="m-board" class="mask" style="display:none">
   <div class="modal" style="width:640px">
-    <h3><span class="m-ico">🚀</span>发起课堂互动</h3>
+    <h3><span class="m-ico">🚀</span><span id="mb-heading">发起课堂互动</span></h3>
     <div class="m-sub" id="mb-sub"></div>
     <div id="mb-step1">
       <div class="type-cards" id="mb-types"></div>
@@ -136,12 +136,12 @@
       </div>
     </div>
     <div id="mb-step2" style="display:none">
-      <div class="step-crumbs" style="cursor:pointer" onclick="App.boardStep(1)">← 重新选择形式</div>
+      <div class="step-crumbs" id="mb-crumbs" style="cursor:pointer" onclick="App.boardStep(1)">← 重新选择形式</div>
       <div class="field"><label>互动标题（可选）</label><input id="b-title" placeholder="例如：第 3 步 · 开放麦投票"></div>
       <div id="b-config"></div>
       <div class="modal-foot">
         <button class="btn btn-ghost" onclick="App.hide('m-board')">取消</button>
-        <button class="btn btn-primary" onclick="App.createBoard()">✓ 确定，发布互动</button>
+        <button class="btn btn-primary" id="mb-save" onclick="App.createBoard()">✓ 确定，发布互动</button>
       </div>
     </div>
   </div>
@@ -257,7 +257,14 @@ const App = {
     const p = [];
     if (courseId) p.push('c=' + courseId);
     if (boardId) p.push('b=' + boardId);
-    location.hash = p.join('&');
+    const h = '#' + p.join('&');
+    if (h === location.hash) {
+      /* 同一 hash 再赋值不会触发 hashchange（如课程页内改完互动回来），
+         直接手动路由重渲染，否则页面停留在旧数据 */
+      this.router();
+      return;
+    }
+    location.hash = h;
   },
   parseHash() {
     const h = location.hash.replace(/^#/, '');
@@ -396,6 +403,7 @@ const App = {
           </div>
           <div class="ar-actions">
             <button class="drag-handle" title="按住上下拖动，调整课堂顺序" aria-label="拖动调整顺序">⠿</button>
+            <button class="edit" title="修改标题与内容" onclick="event.stopPropagation();App.editBoard('${cid}','${b.id}')">✏️</button>
             <button class="del" title="删除" onclick="event.stopPropagation();App.delOneBoard('${cid}','${b.id}')">🗑</button>
           </div>`;
         list.appendChild(el);
@@ -500,10 +508,50 @@ const App = {
 
   /* ============ 发起互动 ============ */
   newType: 'choice',
+  editingId: null,   // 非空 = 修改模式：复用发起弹层回填已有内容（2026-12-24 用户要求卡片可修改，不然只能删除重建）
   async openNewBoard() {
+    this.editingId = null;
+    document.getElementById('mb-heading').textContent = '发起课堂互动';
+    document.getElementById('mb-save').textContent = '✓ 确定，发布互动';
+    document.getElementById('mb-crumbs').style.display = '';
     this.boardStep(1);
     this.show('m-board');
     document.getElementById('b-title').value = '';
+  },
+  async editBoard(cid, bid) {
+    const b = (this.ctx.boards || []).find((x) => x.id === bid);
+    if (!b) { toast('未找到该互动，请刷新后重试'); return; }
+    this.editingId = bid; this._editCid = cid;
+    this._prefillParts = null;
+    this.newType = b.type;
+    document.getElementById('mb-heading').textContent = '修改互动 · ' + TYPES[b.type].name;
+    document.getElementById('mb-save').textContent = '✓ 保存修改';
+    document.getElementById('mb-crumbs').style.display = 'none';  // 形式不可改，改形式 = 删了重发
+    this.boardStep(2);   // 跳过选型，直接进内容回填
+    document.getElementById('b-title').value = b.title || '';
+    this.prefillConfig(b);
+    this.show('m-board');
+  },
+  prefillConfig(b) {
+    const cfg = b.config || {};
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    if (b.type === 'rollcall') {
+      set('cfg-q', cfg.question || '');
+    } else if (b.type === 'notes') {
+      set('cfg-qs', (cfg.anchors || []).map((a) => a.label).join('\n'));
+    } else if (b.type === 'choice') {
+      set('cfg-q', cfg.question || '');
+      set('cfg-opts', (cfg.options || []).join('\n'));
+      const m = document.getElementById('cfg-multi');
+      if (m) { m.checked = !!cfg.multi; m.closest('label').classList.toggle('on', !!cfg.multi); }
+    } else if (b.type === 'blank' || b.type === 'cloud') {
+      set('cfg-q', cfg.question || '');
+    } else if (b.type === 'material') {
+      const mt = cfg.material || {};
+      set('cfg-kind', mt.kind || 'article');
+      set('cfg-mt', mt.title || ''); set('cfg-mu', mt.url || ''); set('cfg-md', mt.desc || '');
+      this._prefillParts = cfg.parts || [];   // renderConfig 里回填到配套问题行
+    }
   },
   boardStep(step) {
     this.show('mb-step' + step);
@@ -558,9 +606,20 @@ const App = {
         row('材料链接', `<input id="cfg-mu" placeholder="https://mp.weixin.qq.com/... 或视频链接">`) +
         row('阅读提示（可选）', `<input id="cfg-md" placeholder="先看完材料，再回答下面的问题">`) +
         `<div class="field"><label>配套问题（每个问题独立作答）</label><div id="parts"></div><button class="btn btn-ghost btn-sm" onclick="App.addPart()">＋ 添加一个问题</button></div>`;
-      this.parts = [];
-      this.addPart();
-      this.addPart();
+      this.parts = (this._prefillParts || []).map((p) => ({
+        ptype: p.ptype || 'blank', question: p.question || '', options: (p.options || []).join(', '), multi: false
+      }));
+      this._prefillParts = null;
+      if (!this.parts.length) {
+        this.addPart(); this.addPart();
+      } else {
+        // 修改模式：已有配套问题逐行回填（refreshPart 会按 ptype 渲染对应输入框）
+        this.parts.forEach((_, i) => {
+          const el = document.createElement('div'); el.className = 'part-row'; el.id = 'part-' + i;
+          document.getElementById('parts').appendChild(el);
+          this.refreshPart(i);
+        });
+      }
     }
     this._bindChips();
   },
@@ -623,6 +682,10 @@ const App = {
     const cfg = {};
     let title = document.getElementById('b-title').value.trim();
     const t = this.newType;
+    if (!title && this.editingId) {
+      const old = (this.ctx.boards || []).find((x) => x.id === this.editingId);
+      if (old && old.title) title = old.title;   // 修改模式：留空 = 保持原标题
+    }
     const v = (id) => (document.getElementById(id) || {}).value || '';
     try {
       if (t === 'rollcall') {
@@ -630,7 +693,13 @@ const App = {
         if (!title) title = '随机点名 · 先报名';
       } else if (t === 'notes') {
         const qs = txtRows(v('cfg-qs'));
-        cfg.anchors = qs.map((label, i) => ({ id: 'a' + i, label }));
+        /* 修改模式：label 未变的中心词保留原 id 与拖拽位置（x/y），只增删变化的行 */
+        const prevB = (this.editingId && (this.ctx.boards || []).find((x) => x.id === this.editingId)) || null;
+        const prevAnchors = (prevB && prevB.config && prevB.config.anchors) || [];
+        cfg.anchors = qs.map((label, i) => {
+          const old = prevAnchors.find((a) => a.label === label);
+          return old ? Object.assign({}, old) : { id: 'a' + i, label };
+        });
         if (!title) title = '便签墙 · ' + (qs[0] || '自由表达');
       } else if (t === 'choice') {
         const q = v('cfg-q').trim(); const opts = txtRows(v('cfg-opts'));
@@ -663,6 +732,19 @@ const App = {
         if (!parts.length) throw new Error('请至少添加一个有内容的配套问题');
         cfg.parts = parts;
         if (!title) title = '材料学习 · ' + mt.slice(0, 18);
+      }
+      if (this.editingId) {
+        /* 修改模式：原地更新，不动 status/step/code，已提交内容不受影响 */
+        const bid = this.editingId;
+        const cidE = this._editCid || this.parseHash().c;
+        await TY.db.updateBoard(bid, { title, config: cfg });
+        const lb = (this.ctx.boards || []).find((x) => x.id === bid);
+        if (lb) { lb.title = title; lb.config = cfg; }
+        this.hide('m-board');
+        this.editingId = null;
+        toast('修改已保存 ✅ 已提交的访客内容不受影响');
+        this.go(cidE);   // 从课程卡片进来，保存后回到课程列表（刷新卡片）
+        return;
       }
       const cid = this.parseHash().c;
       const { id, step, code } = await TY.db.createBoard({ courseId: cid, type: t, title, config: cfg });
