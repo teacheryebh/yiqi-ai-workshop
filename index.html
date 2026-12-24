@@ -474,6 +474,16 @@
 
   /* ===== WORKS ===== */
   .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  /* 问题墙翻页：右下角 ‹ x/y ›，每页 6 张（2026-12-24 用户要求不整页铺开） */
+  .q-pager{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:28px}
+  .pager-btn{
+    width:36px;height:36px;border:1px solid rgba(34,30,25,.35);background:transparent;
+    color:var(--ink);border-radius:2px;font-size:16px;line-height:1;cursor:pointer;
+    transition:all .18s ease;display:flex;align-items:center;justify-content:center;
+  }
+  .pager-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .pager-btn[disabled]{opacity:.3;pointer-events:none}
+  .pager-info{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);letter-spacing:.05em}
   .filter{
     padding:6px 14px;border-radius:2px;font-family:var(--font-kai);font-size:12.5px;font-weight:600;
     border:1px solid rgba(34,30,25,.4);background:transparent;color:var(--ink-soft);cursor:pointer;
@@ -743,6 +753,7 @@
       <div class="filter-row" id="qFilter"></div>
 
       <div class="q-grid" id="qWall"></div>
+      <div class="q-pager" id="qPager" style="display:none"></div>
     </div>
 
     <div class="tab-panel" id="panel-live">
@@ -1196,19 +1207,60 @@ var CAT_STYLE = [
   });
   document.getElementById('qFilter').innerHTML = fhtml;
 
-  /* 问题便签：底部 = 学校 姓名 学科 */
-  var whtml = '';
-  QUESTIONS.forEach(function(q, i){
+  /* 问题便签：底部 = 学校 姓名 学科；每页 6 张 + 右下角左右翻页（2026-12-24 用户要求） */
+  var PAGE_SIZE = 6, qCat = '全部', qPage = 1;
+  function filteredQuestions(){
+    if (qCat === '全部') return QUESTIONS.slice();
+    if (qCat === '其他'){
+      var known = CAT_STYLE.map(function(cs){ return cs[0]; });
+      return QUESTIONS.filter(function(q){ return known.indexOf(q.c) < 0; });
+    }
+    return QUESTIONS.filter(function(q){ return q.c === qCat; });
+  }
+  function qCardHtml(q, i){
     var st = styleOf[q.c] || CAT_STYLE[7];
     var tilt = ((i % 5) - 2) * 0.35;
-    whtml += '<article class="q-card qb-' + st[2] + '" style="--i:' + (i % 6) + ';--tilt:' + tilt.toFixed(2) + 'deg">'
+    return '<article class="q-card qb-' + st[2] + '" style="--i:' + (i % 6) + ';--tilt:' + tilt.toFixed(2) + 'deg">'
       + '<div class="q-meta"><span class="chip ' + st[1] + '">' + esc(q.c) + '</span></div>'
       + '<h3>' + esc(q.t) + '</h3>'
       + '<p class="quote">\u201c' + esc(q.q) + '\u201d</p>'
       + '<div class="q-foot"><span>' + esc(q.s) + ' · ' + esc(q.n) + ' · ' + esc(q.x) + '</span><span class="like">▲</span></div>'
       + '</article>';
+  }
+  function renderQWall(){
+    var list = filteredQuestions();
+    var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (qPage > pages) qPage = pages;
+    var start = (qPage - 1) * PAGE_SIZE;
+    document.getElementById('qWall').innerHTML =
+      list.slice(start, start + PAGE_SIZE).map(function(q, i){ return qCardHtml(q, start + i); }).join('');
+    /* 新渲染的卡片不在首屏 IO 观察名单里，直接点亮防停留在 reveal 隐藏态 */
+    document.querySelectorAll('#qWall .q-card').forEach(function(c){ c.classList.add('is-on'); });
+    var pager = document.getElementById('qPager');
+    if (pages <= 1){ pager.style.display = 'none'; pager.innerHTML = ''; return; }
+    pager.style.display = '';
+    pager.innerHTML = '<button class="pager-btn" data-act="prev" aria-label="上一页"' + (qPage <= 1 ? ' disabled' : '') + '>‹</button>'
+      + '<span class="pager-info">' + qPage + ' / ' + pages + '</span>'
+      + '<button class="pager-btn" data-act="next" aria-label="下一页"' + (qPage >= pages ? ' disabled' : '') + '>›</button>';
+  }
+  document.getElementById('qFilter').addEventListener('click', function(e){
+    var btn = e.target.closest('.filter');
+    if (!btn) return;
+    this.querySelectorAll('.filter').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    qCat = btn.textContent.replace(/\s*\d+\s*$/, '').trim();
+    qPage = 1;
+    renderQWall();
   });
-  document.getElementById('qWall').innerHTML = whtml;
+  document.getElementById('qPager').addEventListener('click', function(e){
+    var btn = e.target.closest('.pager-btn');
+    if (!btn) return;
+    var pages = Math.max(1, Math.ceil(filteredQuestions().length / PAGE_SIZE));
+    if (btn.getAttribute('data-act') === 'prev' && qPage > 1) qPage--;
+    if (btn.getAttribute('data-act') === 'next' && qPage < pages) qPage++;
+    renderQWall();
+  });
+  renderQWall();
 
   /* 现场分组：按学科；学科人数 > 8 按学段拆两组（小学一组 / 中学二组），小学科整组合并。
      渲染在「往期活动 → 分组情况」弹层内（唯一入口，2026-12-24 用户确认）；
@@ -1293,8 +1345,9 @@ var CAT_STYLE = [
     });
   });
 
-  /* ===== 筛选页签：问题墙 / 成果展示（2026-12-23 之前是摆设，现在真正过滤卡片） ===== */
+  /* ===== 筛选页签：问题墙 / 成果展示（问题墙 #qFilter 已改分页渲染，单独处理，不走这里） ===== */
   document.querySelectorAll('.filter-row').forEach(function(row){
+    if (row.id === 'qFilter') return; /* 问题墙：分页版逻辑见上方 renderQWall */
     var scope = row.closest('section') || document.body;
     var cats = Array.prototype.slice.call(row.querySelectorAll('.filter')).map(function(b){
       return b.textContent.replace(/\s*\d+\s*$/, '').trim();
