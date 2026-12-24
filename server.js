@@ -22,14 +22,15 @@ const DATA_FILE = path.join(ROOT, 'data.json');
 const PORT = Number(process.env.PORT) || 3000;
 
 /* ---------------- 持久化（JSON，写穿 + 原子替换） ---------------- */
-let db = { courses: [], boards: [], submissions: [] };
+let db = { courses: [], boards: [], submissions: [], likes: {} };
 try {
   if (fs.existsSync(DATA_FILE)) {
     const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     db = {
       courses: Array.isArray(raw.courses) ? raw.courses : [],
       boards: Array.isArray(raw.boards) ? raw.boards : [],
-      submissions: Array.isArray(raw.submissions) ? raw.submissions : []
+      submissions: Array.isArray(raw.submissions) ? raw.submissions : [],
+      likes: (raw.likes && typeof raw.likes === 'object' && !Array.isArray(raw.likes)) ? raw.likes : {}
     };
     console.log('[ty-api] 已载入 data.json：课程 %d / 互动 %d / 提交 %d',
       db.courses.length, db.boards.length, db.submissions.length);
@@ -273,6 +274,32 @@ async function api(req, res, seg, query) {
     }
   }
 
+  /* ---- likes：成果橱窗点赞（按 uid 翻转，落盘 data.json；成果来自收集表，不在 submissions 里） ---- */
+  if (a === 'likes') {
+    if (m === 'GET' && !id) {
+      const out = {};
+      Object.keys(db.likes).forEach((k) => { out[k] = (db.likes[k] && db.likes[k].count) || 0; });
+      return json(res, out);
+    }
+    if (m === 'POST' && !id) {
+      const body = await readBody(req);
+      const wid = str(body.id).trim();
+      if (!wid) return fail(res, '缺少成果 id');
+      const uid = uidOf(req);
+      if (!uid) return fail(res, '缺少 x-ty-uid');
+      const row = db.likes[wid] || (db.likes[wid] = { count: 0, uids: [] });
+      const arr = Array.isArray(row.uids) ? row.uids : [];
+      const i = arr.indexOf(uid);
+      let liked;
+      if (i >= 0) { arr.splice(i, 1); liked = false; }
+      else { arr.push(uid); liked = true; }
+      row.uids = arr;
+      row.count = arr.length;
+      saveDb();
+      return json(res, { liked: liked, count: row.count });
+    }
+  }
+
   return fail(res, 'not found', 404);
 }
 
@@ -338,11 +365,13 @@ async function wallHandler(res) {
   const works = (works_raw || [])
     .filter((s) => status[s._id] === '通过')
     .map((s) => ({
+      id: s._id,
       type: label(s['成果类型']), subject: label(s['学科']),
       title: str(s['成果名称']).trim() || '（未填标题）',
       summary: str(s['一句话简介']).trim(), link: str(s['资源链接']).trim(),
       who: joinWho(s, ['作者', '学校', '所属小组']),
-      time: str((reviewOf[s._id] || {})['审核时间'])
+      time: str((reviewOf[s._id] || {})['审核时间']),
+      likes: (db.likes[s._id] && db.likes[s._id].count) || 0
     }));
   const questions = (questions_raw || [])
     .filter((s) => status[s._id] === '通过')
@@ -423,7 +452,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  if (seg[0] === 'courses' || seg[0] === 'boards' || seg[0] === 'submissions') {
+  if (seg[0] === 'courses' || seg[0] === 'boards' || seg[0] === 'submissions' || seg[0] === 'likes') {
     api(req, res, seg, url.searchParams).catch((e) => {
       console.error('[ty-api]', e && e.message);
       if (!res.headersSent) fail(res, e && e.message ? e.message : 'internal error', 500);
